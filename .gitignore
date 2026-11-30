@@ -1,15 +1,74 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Built application files / packages
+*.apk
+*.aar
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Built directories
+/bin/
+/gen/
+/out/
+build/
+*/build/
+**/build/
+
+# Gradle files & caches
+.gradle/
+.gradletasknamecache
+
+# Local configuration & user properties
 local.properties
+secrets.properties
+*.env
+
+# Kotlin compiler & internal cache files
+.kotlin/
+*.klib
+
+# NDK & Native Build
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ IDEA
+*.iml
+*.ipr
+*.iws
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/deploymentTargetSelector.xml
+.idea/appInsightsSettings.xml
+.idea/deviceManager.xml
+.idea/shelf/
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/dictionaries
+/app/google-services.json
+
+# Captures, dumps, & logs
+/captures/
+*.hprof
+*.log
+
+# Key stores & signing files
+*.jks
+*.keystore
+*.pepk
+*.p12
+*.key
+*.pem
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini

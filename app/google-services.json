@@ -12,7 +12,20 @@
           "package_name": "com.org.debrebirhan.eventpulse"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "790739257404-go90t0cftnv77g71h6os3fer6kukam02.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.org.debrebirhan.eventpulse",
+            "certificate_hash": "a910a4c93d2e821014a7810aaadbcb5093f50637"
+          }
+        },
+        {
+          "client_id": "790739257404-1sjr49mh2tm6kv5kq7qc8cvu5s967ktm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCYmCrR4fdkoX2Vmp_YOPqjiNnj1XPBtVw"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "790739257404-1sjr49mh2tm6kv5kq7qc8cvu5s967ktm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

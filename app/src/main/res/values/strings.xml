@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">EventPulse</string>
+    <string name="default_web_client_id">790739257404-1sjr49mh2tm6kv5kq7qc8cvu5s967ktm.apps.googleusercontent.com</string>
 </resources>

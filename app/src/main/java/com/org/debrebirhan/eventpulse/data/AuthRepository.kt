@@ -2,6 +2,7 @@ package com.org.debrebirhan.eventpulse.data
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 
 class AuthRepository(
@@ -10,6 +11,67 @@ class AuthRepository(
 ) {
 
     fun getCurrentUser(): FirebaseUser? = auth.currentUser
+
+    fun signInWithGoogle(
+        idToken: String,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        auth.signInWithCredential(credential)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val firebaseUser = auth.currentUser
+                    if (firebaseUser != null) {
+                        val uid = firebaseUser.uid
+                        val userRef = db.collection("users").document(uid)
+
+                        userRef.get().addOnSuccessListener { document ->
+                            val photoUrlStr = firebaseUser.photoUrl?.toString() ?: ""
+                            val displayName = firebaseUser.displayName ?: "Attendee"
+
+                            if (document.exists()) {
+                                val updates = mutableMapOf<String, Any>()
+                                val existingImg = document.getString("profileImageUrl")
+                                val existingName = document.getString("fullName")
+
+                                if (existingImg.isNullOrEmpty() && photoUrlStr.isNotEmpty()) {
+                                    updates["profileImageUrl"] = photoUrlStr
+                                }
+                                if (existingName.isNullOrEmpty() && displayName.isNotEmpty()) {
+                                    updates["fullName"] = displayName
+                                }
+
+                                if (updates.isNotEmpty()) {
+                                    userRef.update(updates)
+                                }
+                                onResult(true, null)
+                            } else {
+                                val userMap = mutableMapOf<String, Any>(
+                                    "uid" to uid,
+                                    "fullName" to displayName,
+                                    "email" to (firebaseUser.email ?: ""),
+                                    "phone" to (firebaseUser.phoneNumber ?: ""),
+                                    "phoneNumber" to (firebaseUser.phoneNumber ?: ""),
+                                    "profileImageUrl" to photoUrlStr,
+                                    "role" to "Attendee",
+                                    "isApproved" to true,
+                                    "createdAt" to System.currentTimeMillis()
+                                )
+                                userRef.set(userMap)
+                                    .addOnSuccessListener { onResult(true, null) }
+                                    .addOnFailureListener { e -> onResult(false, e.message) }
+                            }
+                        }.addOnFailureListener { e ->
+                            onResult(false, e.message)
+                        }
+                    } else {
+                        onResult(false, "User verification failed")
+                    }
+                } else {
+                    onResult(false, task.exception?.localizedMessage ?: "Google Sign In failed")
+                }
+            }
+    }
 
     fun signUp(
         name: String,

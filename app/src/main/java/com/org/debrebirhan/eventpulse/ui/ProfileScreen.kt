@@ -20,11 +20,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,6 +67,9 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
             Spacer(modifier = Modifier.height(24.dp))
 
 
+            val profileImageUrl = userData?.get("profileImageUrl")?.toString()
+                ?: userData?.get("photoUrl")?.toString()
+
             Box(
                 modifier = Modifier
                     .size(120.dp)
@@ -76,16 +81,26 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    modifier = Modifier.size(70.dp),
-                    tint = eventPulseOrange
-                )
+                if (!profileImageUrl.isNullOrEmpty()) {
+                    AsyncImage(
+                        model = profileImageUrl,
+                        contentDescription = "Profile Picture",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        modifier = Modifier.size(70.dp),
+                        tint = eventPulseOrange
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-
 
             Text(
                 text = userData?.get("fullName")?.toString() ?: "Loading...",
@@ -94,14 +109,18 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 color = Color(0xFF2D3436)
             )
 
+            val roleText = userData?.get("role")?.toString() ?: "Attendee"
             Text(
-                text = "Event Enthusiast",
+                text = if (roleText == "Attendee") "Attendee (Event Enthusiast)" else roleText,
                 fontSize = 14.sp,
                 color = Color.Gray
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            val userPhone = userData?.get("phoneNumber")?.toString()
+                ?: userData?.get("phone")?.toString()
+                ?: "Not set"
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -115,7 +134,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                     InfoRow(
                         icon = Icons.Default.Phone,
                         label = "Phone Number",
-                        value = userData?.get("phoneNumber")?.toString() ?: "Not set"
+                        value = if (userPhone.isEmpty()) "Not set" else userPhone
                     )
                 }
             }

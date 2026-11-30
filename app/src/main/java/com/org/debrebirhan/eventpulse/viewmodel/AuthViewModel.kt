@@ -176,6 +176,21 @@ class AuthViewModel : ViewModel() {
             }
     }
 
+    fun signInWithGoogle(idToken: String, onResult: (Boolean, String?) -> Unit) {
+        loginError = null
+        val repository = com.org.debrebirhan.eventpulse.data.AuthRepository(auth, db)
+        repository.signInWithGoogle(idToken) { success, error ->
+            if (success) {
+                fetchUserProfile()
+                fetchUserTickets()
+                onResult(true, null)
+            } else {
+                loginError = error
+                onResult(false, error)
+            }
+        }
+    }
+
     fun logout() {
         auth.signOut()
         _userData.value = null
