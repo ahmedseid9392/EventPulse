@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "1026326199432",
-    "project_id": "eventpulse-96b67",
-    "storage_bucket": "eventpulse-96b67.firebasestorage.app"
+    "project_number": "790739257404",
+    "project_id": "eventpulse-510ee",
+    "storage_bucket": "eventpulse-510ee.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1026326199432:android:403f2ff803eb7a8494b33d",
+        "mobilesdk_app_id": "1:790739257404:android:afc165fbb5fddb2359db39",
         "android_client_info": {
           "package_name": "com.org.debrebirhan.eventpulse"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBAjKsfJaLTLIv1FA-R-Tjm5NtZbftSutI"
+          "current_key": "AIzaSyCYmCrR4fdkoX2Vmp_YOPqjiNnj1XPBtVw"
         }
       ],
       "services": {
