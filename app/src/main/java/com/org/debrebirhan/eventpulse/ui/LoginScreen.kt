@@ -96,6 +96,9 @@ fun LoginScreen(
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
 
+    var emailError by remember { mutableStateOf<String?>(null) }
+    var passwordError by remember { mutableStateOf<String?>(null) }
+
     val context = LocalContext.current
     val eventPulseOrange = Color(0xFFD35400)
 
@@ -146,9 +149,9 @@ fun LoginScreen(
     }
 
     LaunchedEffect(email, password) {
-        if (errorMessage.isNotEmpty()) {
-            errorMessage = ""
-        }
+        if (errorMessage.isNotEmpty()) errorMessage = ""
+        if (emailError != null && isValidEmail(email)) emailError = null
+        if (passwordError != null && password.isNotBlank()) passwordError = null
     }
 
     Column(
@@ -168,27 +171,53 @@ fun LoginScreen(
         )
 
         // Email Field
-        TextField(
+        OutlinedTextField(
             value = email,
-            onValueChange = { email = it },
+            onValueChange = { email = it; emailError = null },
             label = { Text("Email") },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            singleLine = true
+            singleLine = true,
+            isError = emailError != null,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = eventPulseOrange,
+                focusedLabelColor = eventPulseOrange
+            )
         )
+        if (emailError != null) {
+            Text(
+                text = emailError!!,
+                color = Color.Red,
+                fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Password Field
-        TextField(
+        OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = { password = it; passwordError = null },
             label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            singleLine = true
+            singleLine = true,
+            isError = passwordError != null,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = eventPulseOrange,
+                focusedLabelColor = eventPulseOrange
+            )
         )
+        if (passwordError != null) {
+            Text(
+                text = passwordError!!,
+                color = Color.Red,
+                fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp)
+            )
+        }
 
         if (errorMessage.isNotEmpty()) {
             Text(
@@ -207,9 +236,17 @@ fun LoginScreen(
         } else {
             Button(
                 onClick = {
-                    if (email.isEmpty() || password.isEmpty()) {
-                        errorMessage = "Please enter both email and password"
-                    } else {
+                    var valid = true
+                    if (email.isBlank() || !isValidEmail(email)) {
+                        emailError = "Please enter a valid email address"
+                        valid = false
+                    }
+                    if (password.isBlank()) {
+                        passwordError = "Please enter your password"
+                        valid = false
+                    }
+
+                    if (valid) {
                         isLoading = true
                         errorMessage = ""
 

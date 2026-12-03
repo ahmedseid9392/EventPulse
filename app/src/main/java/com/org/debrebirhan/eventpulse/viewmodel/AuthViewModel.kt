@@ -27,7 +27,6 @@ class AuthViewModel : ViewModel() {
     private val _userData = MutableStateFlow<Map<String, Any>?>(null)
     val userData: StateFlow<Map<String, Any>?> = _userData.asStateFlow()
 
-
     private val _userTickets = MutableStateFlow<List<Booking>>(emptyList())
     val userTickets: StateFlow<List<Booking>> = _userTickets.asStateFlow()
 
@@ -35,7 +34,6 @@ class AuthViewModel : ViewModel() {
         private set
 
     init {
-
         if (isUserLoggedIn()) {
             fetchUserProfile()
             fetchUserTickets()
@@ -68,7 +66,6 @@ class AuthViewModel : ViewModel() {
             }
     }
 
-
     fun fetchUserTickets() {
         val uid = auth.currentUser?.uid ?: return
 
@@ -76,7 +73,6 @@ class AuthViewModel : ViewModel() {
             .whereEqualTo("userId", uid)
             .get()
             .addOnSuccessListener { result ->
-
                 val tickets = result.mapNotNull { it.toObject(Booking::class.java) }
                 _userTickets.value = tickets
             }
@@ -84,7 +80,6 @@ class AuthViewModel : ViewModel() {
                 _userTickets.value = emptyList()
             }
     }
-
 
     fun uploadImage(context: Context, imageUri: Uri, onResult: (String?) -> Unit) {
         val apiKey = "60b3c6cbf5294deb0a5aea8b1c90a7d0"
@@ -151,11 +146,22 @@ class AuthViewModel : ViewModel() {
                             fetchUserProfile()
                             onResult(true, null)
                         }
-                        .addOnFailureListener { e ->
-                            onResult(false, e.message)
+                        .addOnFailureListener {
+                            onResult(false, "Failed to save user profile. Please try again.")
                         }
                 } else {
-                    onResult(false, task.exception?.localizedMessage ?: "Registration failed")
+                    val msg = task.exception?.message?.lowercase() ?: ""
+                    val customError = when {
+                        msg.contains("email-already-in-use") || msg.contains("already in use") ->
+                            "An account with this email already exists. Please log in or use a different email."
+                        msg.contains("invalid-email") || msg.contains("badly formatted") ->
+                            "Please enter a valid and working email address."
+                        msg.contains("weak-password") ->
+                            "Password is too weak. Please choose a stronger password."
+                        else ->
+                            "Registration failed. Please check your details and try again."
+                    }
+                    onResult(false, customError)
                 }
             }
     }
@@ -169,9 +175,9 @@ class AuthViewModel : ViewModel() {
                     fetchUserTickets()
                     onResult(true, null)
                 } else {
-                    val errorMsg = task.exception?.localizedMessage ?: "Login failed"
-                    loginError = errorMsg
-                    onResult(false, errorMsg)
+                    val customError = "Incorrect email or password. Please check your credentials and try again."
+                    loginError = customError
+                    onResult(false, customError)
                 }
             }
     }
@@ -185,8 +191,9 @@ class AuthViewModel : ViewModel() {
                 fetchUserTickets()
                 onResult(true, null)
             } else {
-                loginError = error
-                onResult(false, error)
+                val customError = "Google Sign-In failed. Please try again."
+                loginError = customError
+                onResult(false, customError)
             }
         }
     }
