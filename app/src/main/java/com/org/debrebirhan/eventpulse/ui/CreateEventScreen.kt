@@ -9,10 +9,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddAPhoto
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,9 +25,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.google.firebase.auth.FirebaseAuth
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 import com.org.debrebirhan.eventpulse.data.Event
@@ -45,6 +49,8 @@ fun CreateEventScreen(
     val context = LocalContext.current
     val eventPulseOrange = Color(0xFFD35400)
 
+    val currentOrgId = organizerId.ifBlank { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
+
     // --- State Variables ---
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -54,6 +60,16 @@ fun CreateEventScreen(
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     var existingImageUrl by remember { mutableStateOf("") }
     var dateText by remember { mutableStateOf("") }
+    var timeText by remember { mutableStateOf("") }
+
+    // --- Field Error States ---
+    var titleError by remember { mutableStateOf<String?>(null) }
+    var descriptionError by remember { mutableStateOf<String?>(null) }
+    var locationError by remember { mutableStateOf<String?>(null) }
+    var priceError by remember { mutableStateOf<String?>(null) }
+    var capacityError by remember { mutableStateOf<String?>(null) }
+    var dateError by remember { mutableStateOf<String?>(null) }
+    var timeError by remember { mutableStateOf<String?>(null) }
 
     // --- Category Dropdown State ---
     val categories = listOf("Concerts", "Culture", "Seminars", "Festivals", "Sports", "Exhibitions", "Other")
@@ -63,6 +79,10 @@ fun CreateEventScreen(
     // --- Date Picker State ---
     val datePickerState = rememberDatePickerState()
     var showDatePicker by remember { mutableStateOf(false) }
+
+    // --- Time Picker State ---
+    val timePickerState = rememberTimePickerState(initialHour = 10, initialMinute = 0, is24Hour = false)
+    var showTimePicker by remember { mutableStateOf(false) }
 
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
@@ -78,6 +98,7 @@ fun CreateEventScreen(
                 price = it.price
                 capacity = it.capacity
                 dateText = it.date
+                timeText = it.time
                 selectedCategory = it.category
                 existingImageUrl = it.imageUrl
             }
@@ -98,6 +119,7 @@ fun CreateEventScreen(
                         SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(it))
                     } ?: ""
                     dateText = date
+                    dateError = null
                     showDatePicker = false
                 }) { Text("OK", color = eventPulseOrange) }
             },
@@ -105,6 +127,37 @@ fun CreateEventScreen(
                 TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
             }
         ) { DatePicker(state = datePickerState) }
+    }
+
+    // Time Picker Dialog UI
+    if (showTimePicker) {
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    val hour = timePickerState.hour
+                    val minute = timePickerState.minute
+                    val amPm = if (hour >= 12) "PM" else "AM"
+                    val hour12 = when {
+                        hour == 0 -> 12
+                        hour > 12 -> hour - 12
+                        else -> hour
+                    }
+                    val minuteStr = String.format(Locale.getDefault(), "%02d", minute)
+                    timeText = "$hour12:$minuteStr $amPm"
+                    timeError = null
+                    showTimePicker = false
+                }) { Text("OK", color = eventPulseOrange) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+            },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    TimePicker(state = timePickerState)
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -130,7 +183,7 @@ fun CreateEventScreen(
                 .padding(padding)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // IMAGE PICKER SECTION
             Box(
@@ -165,10 +218,14 @@ fun CreateEventScreen(
             // EVENT TITLE
             OutlinedTextField(
                 value = title,
-                onValueChange = { title = it },
+                onValueChange = { title = it; titleError = null },
                 label = { Text("Event Title") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isError = titleError != null
             )
+            if (titleError != null) {
+                Text(titleError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+            }
 
             // CATEGORY DROPDOWN
             ExposedDropdownMenuBox(
@@ -199,52 +256,102 @@ fun CreateEventScreen(
                 }
             }
 
-            // DATE PICKER FIELD
-            OutlinedTextField(
-                value = dateText,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Event Date") },
-                modifier = Modifier.fillMaxWidth(),
-                trailingIcon = {
-                    IconButton(onClick = { showDatePicker = true }) {
-                        Icon(Icons.Default.CalendarMonth, contentDescription = "Pick Date")
+            // DATE & TIME ROW
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    OutlinedTextField(
+                        value = dateText,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Event Date") },
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = dateError != null,
+                        trailingIcon = {
+                            IconButton(onClick = { showDatePicker = true }) {
+                                Icon(Icons.Default.CalendarMonth, contentDescription = "Pick Date")
+                            }
+                        }
+                    )
+                    if (dateError != null) {
+                        Text(dateError!!, color = Color.Red, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
                     }
                 }
-            )
+
+                Column(modifier = Modifier.weight(1f)) {
+                    OutlinedTextField(
+                        value = timeText,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Event Time") },
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = timeError != null,
+                        trailingIcon = {
+                            IconButton(onClick = { showTimePicker = true }) {
+                                Icon(Icons.Default.AccessTime, contentDescription = "Pick Time")
+                            }
+                        }
+                    )
+                    if (timeError != null) {
+                        Text(timeError!!, color = Color.Red, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
+                    }
+                }
+            }
 
             // PRICE & CAPACITY ROW
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = price,
-                    onValueChange = { price = it },
-                    label = { Text("Price (ETB)") },
-                    modifier = Modifier.weight(1f)
-                )
-                OutlinedTextField(
-                    value = capacity,
-                    onValueChange = { capacity = it },
-                    label = { Text("Capacity") },
-                    modifier = Modifier.weight(1f)
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    OutlinedTextField(
+                        value = price,
+                        onValueChange = { price = it; priceError = null },
+                        label = { Text("Price (ETB)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = priceError != null
+                    )
+                    if (priceError != null) {
+                        Text(priceError!!, color = Color.Red, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    OutlinedTextField(
+                        value = capacity,
+                        onValueChange = { capacity = it; capacityError = null },
+                        label = { Text("Capacity") },
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = capacityError != null
+                    )
+                    if (capacityError != null) {
+                        Text(capacityError!!, color = Color.Red, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
+                    }
+                }
             }
 
             // LOCATION & DESCRIPTION
             OutlinedTextField(
                 value = location,
-                onValueChange = { location = it },
+                onValueChange = { location = it; locationError = null },
                 label = { Text("Venue Location") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isError = locationError != null
             )
+            if (locationError != null) {
+                Text(locationError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+            }
+
             OutlinedTextField(
                 value = description,
-                onValueChange = { description = it },
+                onValueChange = { description = it; descriptionError = null },
                 label = { Text("Description") },
                 modifier = Modifier.fillMaxWidth(),
-                minLines = 3
+                minLines = 3,
+                isError = descriptionError != null
             )
+            if (descriptionError != null) {
+                Text(descriptionError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+            }
 
-            // ERROR MESSAGE
+            // GENERAL ERROR MESSAGE
             if (errorMessage.isNotEmpty()) {
                 Text(
                     errorMessage,
@@ -259,10 +366,47 @@ fun CreateEventScreen(
             // PUBLISH / UPDATE BUTTON
             Button(
                 onClick = {
-                    if (title.isBlank() || dateText.isBlank() || location.isBlank()) {
-                        errorMessage = "Title, Date and Location are required!"
+                    var valid = true
+
+                    if (title.isBlank() || title.length < 3) {
+                        titleError = "Title must be at least 3 characters"
+                        valid = false
+                    }
+                    if (dateText.isBlank()) {
+                        dateError = "Please select a date"
+                        valid = false
+                    } else if (!isDateNotInPast(dateText)) {
+                        dateError = "Event date cannot be in the past"
+                        valid = false
+                    }
+                    if (timeText.isBlank()) {
+                        timeError = "Please select event time"
+                        valid = false
+                    }
+                    val priceVal = price.toDoubleOrNull()
+                    if (price.isBlank() || priceVal == null || priceVal < 0) {
+                        priceError = "Enter a valid non-negative price"
+                        valid = false
+                    }
+                    val capVal = capacity.toIntOrNull()
+                    if (capacity.isBlank() || capVal == null || capVal <= 0) {
+                        capacityError = "Enter a valid capacity (> 0)"
+                        valid = false
+                    }
+                    if (location.isBlank()) {
+                        locationError = "Location is required"
+                        valid = false
+                    }
+                    if (description.isBlank() || description.length < 10) {
+                        descriptionError = "Description must be at least 10 characters"
+                        valid = false
+                    }
+
+                    if (!valid) {
+                        errorMessage = "Please correct the validation errors above before publishing."
                         return@Button
                     }
+
                     isLoading = true
                     errorMessage = ""
 
@@ -273,10 +417,11 @@ fun CreateEventScreen(
                             description = description,
                             location = location,
                             date = dateText,
+                            time = timeText,
                             price = price,
                             capacity = capacity,
                             imageUrl = imageUrl,
-                            organizerId = organizerId,
+                            organizerId = currentOrgId,
                             category = selectedCategory,
                             status = "pending"
                         )
