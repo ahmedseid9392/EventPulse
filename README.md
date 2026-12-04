@@ -8,24 +8,24 @@ EventPulse is a modern Android application designed for discovering local events
 
 ### Login & Registration
 *Authenticate securely with Email/Password or Google Sign-In, or sign up as an Attendee or Event Organizer.*
-![ Registration Screens](docs/screenshots/login.png)
-![Login Screens](docs/screenshots/register.png)
+![Login Screen](Docs/login.png)
+![Registration Screen](Docs/register.png)
 
 ### Home & Event Listing
 *Browse upcoming events, search by category or keyword, and filter active listings.*
-![Home and Event Listing Screens](docs/screenshots/home_events.png)
+![Home and Event Listing Screens](Docs/home_event.png)
 
 ### Event Details & Booking
 *View comprehensive event information, date, venue, price, and complete ticket bookings with simulated checkout.*
-![Event Details and Booking Screens](docs/screenshots/event_detail_booking.png)
+![Event Details and Booking Screens](Docs/event_detail_booking.png)
 
 ### Organizer & Administrator Dashboards
 *Organizers can create and manage their events. Administrators can review event approvals, manage users, and oversee all system activities.*
-![Organizer and Administrator Dashboards](docs/screenshots/dashboards.png)
+![Organizer and Administrator Dashboards](Docs/dashboards.png)
 
 ### Ticket & QR Code
 *Access booked tickets offline with dynamically generated QR codes for event check-in, along with automated local notifications.*
-![Ticket and QR Code Screens](docs/screenshots/ticket_qrcode.png)
+![Ticket and QR Code Screens](Docs/ticket_qrcode.png)
 
 ---
 
