@@ -6,10 +6,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -20,6 +20,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.org.debrebirhan.eventpulse.data.Event
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
+import androidx.compose.material.icons.filled.Schedule
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,11 +83,11 @@ fun EventDetailScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // --- DATE ---
-                Row {
-                    Icon(Icons.Default.DateRange, contentDescription = null, tint = Color.Gray)
+                // --- DATE & TIME ---
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = eventColor, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = event.date, fontSize = 16.sp, color = Color.DarkGray)
+                    Text(text = "${event.date} • ${event.time}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.DarkGray)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))

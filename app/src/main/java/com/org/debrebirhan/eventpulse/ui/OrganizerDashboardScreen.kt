@@ -67,9 +67,30 @@ fun OrganizerDashboardScreen(
             }
         }
     ) { paddingValues ->
-        if (eventsList.isEmpty() && isLoading) {
-            Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = eventPulseOrange)
+        if (eventsList.isEmpty()) {
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = eventPulseOrange)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Loading your events...", color = Color.Gray)
+                    }
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.Event, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(64.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("No events created yet", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = onCreateEvent,
+                            colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                        ) {
+                            Text("Create Event", color = Color.White)
+                        }
+                    }
+                }
             }
         } else {
             LazyColumn(
@@ -80,18 +101,37 @@ fun OrganizerDashboardScreen(
                 item {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(text = "Welcome Back, Organizer!", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        Text(text = "Manage and Discover Events", fontSize = 16.sp, color = Color.Gray)
+                        Text(text = "Manage and Monitor Your Events", fontSize = 16.sp, color = Color.Gray)
+                    }
+                }
+
+                eventsList.firstOrNull()?.let { topEvent ->
+                    item {
+                        HeroEventBanner(event = topEvent, onClick = { onEventClick(topEvent.id) })
                     }
                 }
 
                 item {
                     Column {
-                        Text(text = "Your Featured Events", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(text = "Your Events", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "Refresh",
+                                color = eventPulseOrange,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clickable { eventViewModel.fetchEvents() }
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            items(eventsList.take(5)) { event ->
+                            items(eventsList) { event ->
                                 FeaturedEventItem(event = event, onClick = { onEventClick(event.id) })
                             }
                         }
@@ -102,7 +142,6 @@ fun OrganizerDashboardScreen(
                     Column(modifier = Modifier.padding(top = 8.dp)) {
                         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Categories", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                            Text(text = "Refresh", color = eventPulseOrange, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { eventViewModel.fetchEvents() })
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Column(modifier = Modifier.padding(horizontal = 8.dp)) {
