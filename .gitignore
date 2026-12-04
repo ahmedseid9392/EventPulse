@@ -57,6 +57,13 @@ secrets.properties
 .idea/.name
 /app/google-services.json
 
+# JSON secret keys, service accounts & credentials
+*service-account*.json
+*adminsdk*.json
+secrets.json
+*.secret.json
+credentials.json
+
 # Captures, dumps, & logs
 /captures/
 *.hprof
