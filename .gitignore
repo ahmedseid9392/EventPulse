@@ -25,6 +25,7 @@ secrets.properties
 
 # Kotlin compiler & internal cache files
 .kotlin/
+.kotlin/errors/
 *.klib
 
 # NDK & Native Build
@@ -35,8 +36,8 @@ secrets.properties
 *.iml
 *.ipr
 *.iws
-.idea/caches
-.idea/libraries
+.idea/caches/
+.idea/libraries/
 .idea/modules.xml
 .idea/workspace.xml
 .idea/navEditor.xml
@@ -47,7 +48,13 @@ secrets.properties
 .idea/shelf/
 .idea/tasks.xml
 .idea/usage.statistics.xml
-.idea/dictionaries
+.idea/dictionaries/
+.idea/net.sf.eclipser.core.prefs
+.idea/httpRequests/
+.idea/copilot/
+.idea/google-analytics.xml
+.idea/AndroidProjectSystem.xml
+.idea/.name
 /app/google-services.json
 
 # JSON secret keys, service accounts & credentials
