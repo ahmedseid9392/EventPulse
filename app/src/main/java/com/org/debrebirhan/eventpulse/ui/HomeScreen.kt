@@ -54,15 +54,11 @@ fun HomeScreen(
 
     val userMap by authViewModel.userData.collectAsState()
     val userName = userMap?.get("fullName")?.toString() ?: ""
-    val userRole = userMap?.get("role")?.toString() ?: "user"
-
     val isLoggedIn = authViewModel.isUserLoggedIn()
-
 
     LaunchedEffect(Unit) {
         eventViewModel.fetchEvents()
     }
-
 
     val categories = listOf(
         EventCategory("Concerts", Icons.Default.MusicNote, Color(0xFFE74C3C)),
@@ -104,20 +100,43 @@ fun HomeScreen(
                     }
                 }
             )
-        },
-
-        floatingActionButton = {}
+        }
     ) { paddingValues ->
 
-        if (eventsList.isEmpty() && isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(paddingValues),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = eventColor)
+        if (eventsList.isEmpty()) {
+            if (isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = eventColor)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Loading amazing events...", color = Color.Gray, fontSize = 14.sp)
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.EventBusy, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(64.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("No events found", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("Check back later or refresh the feed.", fontSize = 14.sp, color = Color.Gray)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { eventViewModel.fetchEvents() },
+                            colors = ButtonDefaults.buttonColors(containerColor = eventColor)
+                        ) {
+                            Text("Refresh Feed", color = Color.White)
+                        }
+                    }
+                }
             }
         } else {
-
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(paddingValues),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -126,18 +145,23 @@ fun HomeScreen(
 
                 item {
                     Column(modifier = Modifier.padding(16.dp)) {
-
-
                         Text(
                             text = if (isLoggedIn && userName.isNotEmpty()) "Welcome, $userName!" else "Welcome to Event Pulse!",
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = if (isLoggedIn) "Discover Amazing Events" else "Sign Up to book your favorite events",
+                            text = if (isLoggedIn) "Discover Amazing Events & Shows" else "Sign Up to book your favorite events",
                             fontSize = 16.sp,
                             color = Color.Gray
                         )
+                    }
+                }
+
+                // --- HERO EVENT BANNER ---
+                eventsList.firstOrNull()?.let { topEvent ->
+                    item {
+                        HeroEventBanner(event = topEvent, onClick = { onEventClick(topEvent.id) })
                     }
                 }
 
@@ -149,6 +173,7 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
 
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -198,6 +223,71 @@ fun HomeScreen(
 }
 
 @Composable
+fun HeroEventBanner(event: Event, onClick: () -> Unit) {
+    val eventColor = Color(0xFFD35400)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .padding(horizontal = 16.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AsyncImage(
+                model = event.imageUrl.ifEmpty { "https://via.placeholder.com/600x300?text=Featured+Event" },
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.4f))
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = eventColor
+                ) {
+                    Text(
+                        text = "FEATURED HERO",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = event.title,
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = Color.LightGray, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "${event.date} • ${event.time}",
+                        color = Color.LightGray,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun CategoryItem(category: EventCategory, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -223,31 +313,58 @@ fun CategoryItem(category: EventCategory, onClick: () -> Unit) {
 fun FeaturedEventItem(event: Event, onClick: () -> Unit) {
     val eventColor = Color(0xFFD35400)
     Card(
-        modifier = Modifier.width(260.dp).height(320.dp).clickable { onClick() },
-        shape = RoundedCornerShape(20.dp)
+        modifier = Modifier.width(260.dp).height(330.dp).clickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column {
-            AsyncImage(
-                model = event.imageUrl.ifEmpty { "https://via.placeholder.com/400x250?text=Event" },
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(150.dp),
-                contentScale = ContentScale.Crop
-            )
+            Box {
+                AsyncImage(
+                    model = event.imageUrl.ifEmpty { "https://via.placeholder.com/400x250?text=Event" },
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxWidth().height(150.dp),
+                    contentScale = ContentScale.Crop
+                )
+                Surface(
+                    modifier = Modifier.padding(8.dp).align(Alignment.TopEnd),
+                    shape = RoundedCornerShape(6.dp),
+                    color = when (event.status.lowercase()) {
+                        "approved" -> Color(0xFF27AE60)
+                        "rejected" -> Color(0xFFE74C3C)
+                        else -> Color(0xFFF39C12)
+                    }
+                ) {
+                    Text(
+                        text = event.status.replaceFirstChar { it.uppercase() },
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
             Column(modifier = Modifier.padding(12.dp)) {
-                Text(text = event.date, color = eventColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(text = event.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.Gray)
+                    Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(12.dp), tint = eventColor)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(event.location, fontSize = 12.sp, color = Color.Gray)
+                    Text(text = "${event.date} • ${event.time}", color = eventColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = event.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(12.dp), tint = Color.Gray)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(event.location, fontSize = 12.sp, color = Color.Gray, maxLines = 1)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Button(
                     onClick = onClick,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(36.dp),
+                    contentPadding = PaddingValues(0.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = eventColor)
                 ) {
-                    Text("View Detail", color = Color.White)
+                    Text("View Detail", color = Color.White, fontSize = 13.sp)
                 }
             }
         }
