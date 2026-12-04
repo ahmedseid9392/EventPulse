@@ -20,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.org.debrebirhan.eventpulse.notification.NotificationHelper
 import com.org.debrebirhan.eventpulse.ui.AppNavigation
+import com.org.debrebirhan.eventpulse.ui.theme.EventPulseTheme
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -33,7 +34,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            MaterialTheme {
+            EventPulseTheme {
                 RequestNotificationPermission()
 
                 Surface(
