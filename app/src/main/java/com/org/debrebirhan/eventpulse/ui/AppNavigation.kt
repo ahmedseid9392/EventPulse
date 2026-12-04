@@ -86,7 +86,15 @@ fun AppNavigation(
                 )
             }
             composable("signup") {
-                SignUpScreen(viewModel = authViewModel, onNavigateBack = { navController.popBackStack() })
+                SignUpScreen(
+                    viewModel = authViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onSignUpSuccess = {
+                        navController.navigate("check_role") {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    }
+                )
             }
 
             // 🔹 HOME SCREEN
