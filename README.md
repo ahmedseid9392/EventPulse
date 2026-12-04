@@ -8,7 +8,8 @@ EventPulse is a modern Android application designed for discovering local events
 
 ### Login & Registration
 *Authenticate securely with Email/Password or Google Sign-In, or sign up as an Attendee or Event Organizer.*
-![Login and Registration Screens](docs/screenshots/login_signup.png)
+![ Registration Screens](docs/screenshots/login.png)
+![Login Screens](docs/screenshots/register.png)
 
 ### Home & Event Listing
 *Browse upcoming events, search by category or keyword, and filter active listings.*
