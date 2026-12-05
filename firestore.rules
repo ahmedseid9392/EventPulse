@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin';
+    }
+
+    function isOrganizer() {
+      return isAuthenticated() && getUserData().role == 'Organizer';
+    }
+
+    // --- USERS COLLECTION ---
+    match /users/{userId} {
+      // Authenticated users can read profile documents
+      allow read: if isAuthenticated();
+      // Users can register/create their own profile document
+      allow create: if isOwner(userId);
+      // Users can update their own document; Admins can update any user profile
+      allow update: if isOwner(userId) || isAdmin();
+      // Only Admins can delete user profiles
+      allow delete: if isAdmin();
+    }
+
+    // --- EVENTS COLLECTION ---
+    match /events/{eventId} {
+      // Authenticated users can read events
+      allow read: if isAuthenticated();
+      // Organizers and Admins can create new events
+      allow create: if isAuthenticated() && (isOrganizer() || isAdmin())
+                    && request.resource.data.organizerId == request.auth.uid;
+      // Only the event organizer or an Admin can edit/approve/delete an event
+      allow update, delete: if isAuthenticated() &&
+                            (resource.data.organizerId == request.auth.uid || isAdmin());
+    }
+
+    // --- BOOKINGS COLLECTION ---
+    match /bookings/{bookingId} {
+      // Users can read their own bookings; Admins can read all bookings
+      allow read: if isAuthenticated() &&
+                  (resource.data.userId == request.auth.uid || isAdmin());
+      // Authenticated users can create bookings under their own userId
+      allow create: if isAuthenticated() &&
+                    request.resource.data.userId == request.auth.uid;
+      // Users can update/cancel their own bookings; Admins can modify/delete any booking
+      allow update, delete: if isAuthenticated() &&
+                            (resource.data.userId == request.auth.uid || isAdmin());
+    }
+  }
+}

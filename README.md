@@ -91,7 +91,24 @@ EventPulse follows a structured, role-based workflow:
 1. Create a Firebase project and register an Android app with the package name `com.org.debrebirhan.eventpulse`.
 2. Download that app's `google-services.json` and place it in the `app/` directory.
 3. Enable **Email/Password** and **Google** sign-in in Firebase Authentication and create a Cloud Firestore database.
-4. Configure Firestore security rules for your app's user, event, and booking data.
+4. Configure Firestore security rules for your app using the included [`firestore.rules`](./firestore.rules) file.
+
+### Deploying Firestore Security Rules
+
+You can deploy the [`firestore.rules`](./firestore.rules) security rules using either method below:
+
+* **Option A (Firebase Console):**
+  1. Open your [Firebase Console](https://console.firebase.google.com/) and navigate to **Firestore Database** > **Rules**.
+  2. Copy the contents of [`firestore.rules`](./firestore.rules) and paste them into the online editor.
+  3. Click **Publish**.
+
+* **Option B (Firebase CLI):**
+  1. Install Firebase CLI: `npm install -g firebase-tools`
+  2. Log in and deploy rules:
+     ```bash
+     firebase login
+     firebase deploy --only firestore:rules
+     ```
 
 ## Build and Run
 
@@ -110,14 +127,16 @@ Run local unit tests with:
 ## Project Layout
 
 ```text
-app/src/main/java/com/org/debrebirhan/eventpulse/
-├── data/          # Models and Firebase repositories
-├── navigation/    # Navigation items
-├── notification/  # Notification helper and reminder worker
-├── ui/            # Compose screens and app navigation
-└── viewmodel/     # Authentication, event, and admin state
+├── firestore.rules # Production Firestore Security Rules
+└── app/src/main/java/com/org/debrebirhan/eventpulse/
+    ├── data/          # Models and Firebase repositories
+    ├── navigation/    # Navigation items
+    ├── notification/  # Notification helper and reminder worker
+    ├── ui/            # Compose screens and app navigation
+    └── viewmodel/     # Authentication, event, and admin state
 ```
 
 ## Payment Status
 
 The checkout screen currently presents payment choices but does not connect to a real payment gateway. Tapping **Pay Now** runs a simulated success flow and saves a confirmed booking in Firestore.
+
