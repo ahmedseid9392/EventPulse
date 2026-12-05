@@ -142,7 +142,7 @@ fun EventDetailScreen(
                         if (authViewModel.isUserLoggedIn()) {
 
 
-                            navController.navigate("payment/${event.title}/${event.price}/${event.date}")
+                            navController.navigate("payment/${event.title}/${event.price}/${event.date}/${event.time}")
                         } else {
 
                             navController.navigate("login")
