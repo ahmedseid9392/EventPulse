@@ -180,11 +180,12 @@ fun AppNavigation(
 
             // 🔹 PAYMENT SCREEN
             composable(
-                route = "payment/{eventName}/{price}/{eventDate}",
+                route = "payment/{eventName}/{price}/{eventDate}/{eventTime}",
                 arguments = listOf(
                     navArgument("eventName") { type = NavType.StringType },
                     navArgument("price") { type = NavType.StringType },
-                    navArgument("eventDate") { type = NavType.StringType }
+                    navArgument("eventDate") { type = NavType.StringType },
+                    navArgument("eventTime") { type = NavType.StringType }
                 )
             ) { backStackEntry ->
                 PaymentScreen(
@@ -192,6 +193,7 @@ fun AppNavigation(
                     eventName = backStackEntry.arguments?.getString("eventName") ?: "",
                     price = backStackEntry.arguments?.getString("price") ?: "",
                     eventDate = backStackEntry.arguments?.getString("eventDate") ?: "",
+                    eventTime = backStackEntry.arguments?.getString("eventTime") ?: "",
                     onBack = { navController.popBackStack() },
                     onPaymentSuccess = {
                         navController.navigate(BottomNavItem.Tickets.route) {
