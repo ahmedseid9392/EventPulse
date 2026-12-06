@@ -45,8 +45,8 @@ fun EventDetailScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color.Black
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground
                 )
             )
         }
@@ -87,7 +87,7 @@ fun EventDetailScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Schedule, contentDescription = null, tint = eventColor, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = "${event.date} • ${event.time}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.DarkGray)
+                    Text(text = "${event.date} • ${event.time}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -96,7 +96,7 @@ fun EventDetailScreen(
                 Row {
                     Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color.Gray)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = event.location, fontSize = 16.sp, color = Color.DarkGray)
+                    Text(text = event.location, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -130,7 +130,7 @@ fun EventDetailScreen(
                 Text(
                     text = event.description.ifEmpty { "No description available for this event." },
                     fontSize = 16.sp,
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 24.sp
                 )
 
