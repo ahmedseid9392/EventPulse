@@ -7,7 +7,15 @@ data class User(
     val email: String = "",
     val phoneNumber: String = "",
     val profileImageUrl: String = "",
-    val role: String = "Attendee"
+    val role: String = "Attendee",
+    val isApproved: Boolean = false,
+    val approvalStatus: String = "pending",
+    val approvalDocumentUrl: String = "",
+    val approvalNotes: String = "",
+    val isSubscribed: Boolean = false,
+    val subscriptionPlan: String = "free",
+    val orgName: String = "",
+    val orgPhone: String = ""
 )
 
 // EVENT

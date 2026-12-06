@@ -36,6 +36,8 @@ fun AppNavigation(
             currentRoute != "signup" &&
             currentRoute != "admin_dashboard" &&
             currentRoute != "organizer_dashboard" &&
+            currentRoute != "organizer_waiting" &&
+            currentRoute != "subscription" &&
             currentRoute != "approvals" &&
             currentRoute != "manage_users" &&
             currentRoute != "create_event" &&
@@ -72,9 +74,16 @@ fun AppNavigation(
                     if (userData == null) authViewModel.fetchUserProfile()
                     userData?.let { data ->
                         val role = data["role"] as? String
+                        val isApproved = data["isApproved"] as? Boolean ?: false
                         when (role) {
                             "admin" -> navController.navigate("admin_dashboard") { popUpTo("check_role") { inclusive = true } }
-                            "Organizer" -> navController.navigate("organizer_dashboard") { popUpTo("check_role") { inclusive = true } }
+                            "Organizer" -> {
+                                if (isApproved) {
+                                    navController.navigate("organizer_dashboard") { popUpTo("check_role") { inclusive = true } }
+                                } else {
+                                    navController.navigate("organizer_waiting") { popUpTo("check_role") { inclusive = true } }
+                                }
+                            }
                             else -> navController.navigate(BottomNavItem.Home.route) { popUpTo("check_role") { inclusive = true } }
                         }
                     }
@@ -116,7 +125,6 @@ fun AppNavigation(
                     },
                     onEventClick = { eventId -> navController.navigate("detail/$eventId") },
                     onAddEventClick = {
-
                         navController.navigate("create_event")
                     }
                 )
@@ -201,16 +209,57 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 ORGANIZER DASHBOARD
-            composable("organizer_dashboard") {
-                OrganizerDashboardScreen(
-                    eventViewModel = eventViewModel,
+            // 🔹 ORGANIZER WAITING SCREEN
+            composable("organizer_waiting") {
+                OrganizerWaitingScreen(
+                    authViewModel = authViewModel,
+                    onApproved = {
+                        navController.navigate("organizer_dashboard") {
+                            popUpTo("organizer_waiting") { inclusive = true }
+                        }
+                    },
                     onLogout = {
                         authViewModel.logout()
                         navController.navigate("login") { popUpTo(0) { inclusive = true } }
-                    },
-                    onCreateEvent = { navController.navigate("create_event") },
-                    onEventClick = { eventId -> navController.navigate("detail/$eventId") }
+                    }
+                )
+            }
+
+            // 🔹 ORGANIZER DASHBOARD
+            composable("organizer_dashboard") {
+                val isApproved = userData?.get("isApproved") as? Boolean ?: false
+                val role = userData?.get("role") as? String
+                if (role == "Organizer" && !isApproved) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate("organizer_waiting") {
+                            popUpTo("organizer_dashboard") { inclusive = true }
+                        }
+                    }
+                } else {
+                    OrganizerDashboardScreen(
+                        eventViewModel = eventViewModel,
+                        authViewModel = authViewModel,
+                        onLogout = {
+                            authViewModel.logout()
+                            navController.navigate("login") { popUpTo(0) { inclusive = true } }
+                        },
+                        onCreateEvent = { navController.navigate("create_event") },
+                        onSubscribe = { navController.navigate("subscription") },
+                        onEventClick = { eventId -> navController.navigate("detail/$eventId") }
+                    )
+                }
+            }
+
+            // 🔹 SUBSCRIPTION SCREEN
+            composable("subscription") {
+                SubscriptionScreen(
+                    authViewModel = authViewModel,
+                    onBack = { navController.popBackStack() },
+                    onSubscriptionSuccess = {
+                        navController.navigate("organizer_dashboard") {
+                            popUpTo("subscription") { inclusive = true }
+                        }
+                    }
                 )
             }
 
@@ -234,12 +283,12 @@ fun AppNavigation(
                     eventViewModel = eventViewModel,
                     organizerId = authViewModel.currentUserId ?: "",
                     onBack = { navController.popBackStack() },
-                    onSuccess = { navController.popBackStack() }
+                    onSuccess = { navController.popBackStack() },
+                    onRequireSubscription = { navController.navigate("subscription") }
                 )
             }
             composable("approvals") { ApprovalsScreen(adminViewModel = adminViewModel, onBack = { navController.popBackStack() }) }
             composable("manage_users") { ManageUsersScreen(adminViewModel = adminViewModel, onBack = { navController.popBackStack() }) }
-
 
             composable("manage_events_crud") {
                 AllEventsScreen(
@@ -251,7 +300,6 @@ fun AppNavigation(
                     onBack = { navController.popBackStack() }
                 )
             }
-
 
             composable("update_event/{eventId}") { backStackEntry ->
                 val eventId = backStackEntry.arguments?.getString("eventId")

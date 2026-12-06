@@ -44,12 +44,56 @@ fun CreateEventScreen(
     organizerId: String,
     eventId: String? = null,
     onBack: () -> Unit,
-    onSuccess: () -> Unit
+    onSuccess: () -> Unit,
+    onRequireSubscription: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val eventPulseOrange = Color(0xFFD35400)
 
     val currentOrgId = organizerId.ifBlank { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
+    val userData by authViewModel.userData.collectAsState()
+    val isSubscribed = userData?.get("isSubscribed") as? Boolean ?: false
+    val createdEventsCount = remember(eventViewModel.events.value) {
+        eventViewModel.events.value.count { it.organizerId == currentOrgId }
+    }
+    var showSubscriptionDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(createdEventsCount, isSubscribed, eventId) {
+        if (eventId == null && createdEventsCount >= 3 && !isSubscribed) {
+            showSubscriptionDialog = true
+        }
+    }
+
+    if (showSubscriptionDialog) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text("Free Limit Reached", fontWeight = FontWeight.Bold) },
+            text = {
+                Text("You have reached the free limit of 3 events. Please subscribe to Organizer Pro (500 ETB/month via Chapa) to post more events.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showSubscriptionDialog = false
+                        onRequireSubscription()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                ) {
+                    Text("Subscribe via Chapa", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showSubscriptionDialog = false
+                        onBack()
+                    }
+                ) {
+                    Text("Go Back")
+                }
+            }
+        )
+    }
 
     // --- State Variables ---
     var title by remember { mutableStateOf("") }
@@ -366,6 +410,11 @@ fun CreateEventScreen(
             // PUBLISH / UPDATE BUTTON
             Button(
                 onClick = {
+                    if (eventId == null && createdEventsCount >= 3 && !isSubscribed) {
+                        showSubscriptionDialog = true
+                        return@Button
+                    }
+
                     var valid = true
 
                     if (title.isBlank() || title.length < 3) {

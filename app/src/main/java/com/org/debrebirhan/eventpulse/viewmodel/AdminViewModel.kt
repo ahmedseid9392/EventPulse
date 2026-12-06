@@ -126,6 +126,33 @@ class AdminViewModel : ViewModel() {
             }
     }
 
+    // ---------------- ORGANIZER APPROVAL MANAGEMENT ----------------
+    fun approveOrganizer(uid: String, onSuccess: () -> Unit) {
+        val updates = mapOf(
+            "isApproved" to true,
+            "approvalStatus" to "approved"
+        )
+        db.collection("users").document(uid)
+            .update(updates)
+            .addOnSuccessListener {
+                fetchAllUsers()
+                onSuccess()
+            }
+    }
+
+    fun rejectOrganizer(uid: String, onSuccess: () -> Unit) {
+        val updates = mapOf(
+            "isApproved" to false,
+            "approvalStatus" to "rejected"
+        )
+        db.collection("users").document(uid)
+            .update(updates)
+            .addOnSuccessListener {
+                fetchAllUsers()
+                onSuccess()
+            }
+    }
+
     // ---------------- DELETE EVENT (CRUD Action) ----------------
     fun deleteEvent(eventId: String, onSuccess: () -> Unit = {}) {
         db.collection("events").document(eventId)
