@@ -36,9 +36,16 @@ fun SearchScreen(
     var searchQuery by remember { mutableStateOf("") }
     val eventsList = eventViewModel.events.value
 
+    LaunchedEffect(Unit) {
+        eventViewModel.fetchEvents()
+    }
+
     val filteredEvents = eventsList.filter {
-        it.title.contains(searchQuery, ignoreCase = true) ||
-                it.location.contains(searchQuery, ignoreCase = true)
+        searchQuery.isBlank() ||
+                it.title.contains(searchQuery.trim(), ignoreCase = true) ||
+                it.description.contains(searchQuery.trim(), ignoreCase = true) ||
+                it.location.contains(searchQuery.trim(), ignoreCase = true) ||
+                it.category.contains(searchQuery.trim(), ignoreCase = true)
     }
 
     val categories = listOf(

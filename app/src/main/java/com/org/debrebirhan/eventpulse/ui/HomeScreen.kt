@@ -329,7 +329,8 @@ fun FeaturedEventItem(event: Event, onClick: () -> Unit) {
                     modifier = Modifier.padding(8.dp).align(Alignment.TopEnd),
                     shape = RoundedCornerShape(6.dp),
                     color = when (event.status.lowercase()) {
-                        "approved" -> Color(0xFF27AE60)
+                        "published", "approved" -> Color(0xFF27AE60)
+                        "draft" -> Color(0xFF7F8C8D)
                         "rejected" -> Color(0xFFE74C3C)
                         else -> Color(0xFFF39C12)
                     }

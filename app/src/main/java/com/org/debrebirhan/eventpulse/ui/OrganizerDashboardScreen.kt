@@ -17,7 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.org.debrebirhan.eventpulse.data.Event
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -29,17 +32,66 @@ fun OrganizerDashboardScreen(
     onLogout: () -> Unit,
     onCreateEvent: () -> Unit,
     onSubscribe: () -> Unit,
-    onEventClick: (String) -> Unit
+    onEventClick: (String) -> Unit,
+    onEditEvent: (String) -> Unit
 ) {
     val eventPulseOrange = Color(0xFFD35400)
-    val eventsList = eventViewModel.events.value
-    val isLoading = eventViewModel.isFetching.value
+    val context = LocalContext.current
     val userData by authViewModel.userData.collectAsState()
 
     val isSubscribed = userData?.get("isSubscribed") as? Boolean ?: false
     val currentUserId = authViewModel.currentUserId ?: ""
-    val myCreatedEventsCount = remember(eventsList, currentUserId) {
-        eventsList.count { it.organizerId == currentUserId }
+
+    LaunchedEffect(currentUserId) {
+        if (currentUserId.isNotEmpty()) {
+            eventViewModel.fetchOrganizerEvents(currentUserId)
+        }
+    }
+
+    val eventsList = eventViewModel.organizerEvents.value
+    val isLoading = eventViewModel.isFetching.value
+
+    val myCreatedEventsCount = eventsList.size
+    val publishedCount = eventsList.count {
+        it.status.equals("published", ignoreCase = true) ||
+                it.status.equals("approved", ignoreCase = true)
+    }
+    val draftCount = eventsList.count { it.status.equals("draft", ignoreCase = true) }
+    var eventToDelete by remember { mutableStateOf<Event?>(null) }
+
+    if (eventToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { eventToDelete = null },
+            title = { Text("Delete event?") },
+            text = { Text("Delete '${eventToDelete?.title}' permanently?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val event = eventToDelete
+                        eventToDelete = null
+                        if (event != null) {
+                            eventViewModel.deleteEvent(
+                                eventId = event.id,
+                                organizerId = currentUserId,
+                                onSuccess = {
+                                    Toast.makeText(context, "Event deleted.", Toast.LENGTH_SHORT).show()
+                                },
+                                onError = { error ->
+                                    Toast.makeText(context, "Could not delete event: $error", Toast.LENGTH_LONG).show()
+                                }
+                            )
+                        }
+                    }
+                ) {
+                    Text("Delete", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { eventToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 
     val categories = listOf(
@@ -107,6 +159,44 @@ fun OrganizerDashboardScreen(
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(text = "Welcome Back, Organizer!", fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     Text(text = "Manage and Monitor Your Events", fontSize = 16.sp, color = Color.Gray)
+                    
+                    Spacer(modifier = Modifier.height(12.dp))
+                    
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Card(
+                            modifier = Modifier.weight(1f),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Total", fontSize = 12.sp, color = Color.Gray)
+                                Text("$myCreatedEventsCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = eventPulseOrange)
+                            }
+                        }
+                        Card(
+                            modifier = Modifier.weight(1f),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Published", fontSize = 12.sp, color = Color.Gray)
+                                Text("$publishedCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                            }
+                        }
+                        Card(
+                            modifier = Modifier.weight(1f),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1)),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Drafts", fontSize = 12.sp, color = Color.Gray)
+                                Text("$draftCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF39C12))
+                            }
+                        }
+                    }
                 }
             }
 
@@ -199,7 +289,11 @@ fun OrganizerDashboardScreen(
                                 text = "Refresh",
                                 color = eventPulseOrange,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.clickable { eventViewModel.fetchEvents() }
+                                modifier = Modifier.clickable {
+                                    if (currentUserId.isNotEmpty()) {
+                                        eventViewModel.fetchOrganizerEvents(currentUserId)
+                                    }
+                                }
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -208,7 +302,24 @@ fun OrganizerDashboardScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(eventsList) { event ->
-                                FeaturedEventItem(event = event, onClick = { onEventClick(event.id) })
+                                Column(modifier = Modifier.width(260.dp)) {
+                                    FeaturedEventItem(event = event, onClick = { onEventClick(event.id) })
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceEvenly
+                                    ) {
+                                        TextButton(onClick = { onEditEvent(event.id) }) {
+                                            Icon(Icons.Default.Edit, contentDescription = null)
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text("Edit")
+                                        }
+                                        TextButton(onClick = { eventToDelete = event }) {
+                                            Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red)
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text("Delete", color = Color.Red)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

@@ -35,13 +35,13 @@ fun AppNavigation(
     val showBottomBar = currentRoute != "login" &&
             currentRoute != "signup" &&
             currentRoute != "admin_dashboard" &&
-            currentRoute != "organizer_dashboard" &&
             currentRoute != "organizer_waiting" &&
             currentRoute != "subscription" &&
             currentRoute != "approvals" &&
             currentRoute != "manage_users" &&
             currentRoute != "create_event" &&
             currentRoute != "manage_events_crud" &&
+            currentRoute?.startsWith("edit_event") != true &&
             currentRoute?.startsWith("update_event") == false &&
             currentRoute != "check_role" &&
             currentRoute?.startsWith("payment") == false
@@ -173,13 +173,16 @@ fun AppNavigation(
             // 🔹 EVENT DETAIL
             composable("detail/{eventId}") { backStackEntry ->
                 val eventId = backStackEntry.arguments?.getString("eventId")
-                val events by eventViewModel.events
-                val event = events.find { it.id == eventId }
+                val approvedEvents by eventViewModel.events
+                val orgEvents by eventViewModel.organizerEvents
+                val allEvents = (approvedEvents + orgEvents).distinctBy { it.id }
+                val event = allEvents.find { it.id == eventId }
 
                 event?.let {
                     EventDetailScreen(
                         event = it,
                         authViewModel = authViewModel,
+                        eventViewModel = eventViewModel,
                         navController = navController,
                         onBack = { navController.popBackStack() }
                     )
@@ -188,8 +191,9 @@ fun AppNavigation(
 
             // 🔹 PAYMENT SCREEN
             composable(
-                route = "payment/{eventName}/{price}/{eventDate}",
+                route = "payment/{eventId}/{eventName}/{price}/{eventDate}",
                 arguments = listOf(
+                    navArgument("eventId") { type = NavType.StringType },
                     navArgument("eventName") { type = NavType.StringType },
                     navArgument("price") { type = NavType.StringType },
                     navArgument("eventDate") { type = NavType.StringType }
@@ -197,6 +201,7 @@ fun AppNavigation(
             ) { backStackEntry ->
                 PaymentScreen(
                     viewModel = authViewModel,
+                    eventId = backStackEntry.arguments?.getString("eventId") ?: "",
                     eventName = backStackEntry.arguments?.getString("eventName") ?: "",
                     price = backStackEntry.arguments?.getString("price") ?: "",
                     eventDate = backStackEntry.arguments?.getString("eventDate") ?: "",
@@ -245,7 +250,8 @@ fun AppNavigation(
                         },
                         onCreateEvent = { navController.navigate("create_event") },
                         onSubscribe = { navController.navigate("subscription") },
-                        onEventClick = { eventId -> navController.navigate("detail/$eventId") }
+                        onEventClick = { eventId -> navController.navigate("detail/$eventId") },
+                        onEditEvent = { eventId -> navController.navigate("edit_event/$eventId") }
                     )
                 }
             }
@@ -282,6 +288,18 @@ fun AppNavigation(
                     authViewModel = authViewModel,
                     eventViewModel = eventViewModel,
                     organizerId = authViewModel.currentUserId ?: "",
+                    onBack = { navController.popBackStack() },
+                    onSuccess = { navController.popBackStack() },
+                    onRequireSubscription = { navController.navigate("subscription") }
+                )
+            }
+            composable("edit_event/{eventId}") { backStackEntry ->
+                val eventId = backStackEntry.arguments?.getString("eventId")
+                CreateEventScreen(
+                    authViewModel = authViewModel,
+                    eventViewModel = eventViewModel,
+                    organizerId = authViewModel.currentUserId ?: "",
+                    eventId = eventId,
                     onBack = { navController.popBackStack() },
                     onSuccess = { navController.popBackStack() },
                     onRequireSubscription = { navController.navigate("subscription") }
