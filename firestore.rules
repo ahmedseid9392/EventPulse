@@ -23,6 +23,10 @@ service cloud.firestore {
       return isAuthenticated() && getUserData().role == 'Organizer';
     }
 
+    function isApprovedOrganizer() {
+      return isOrganizer() && getUserData().isApproved == true;
+    }
+
     // --- USERS COLLECTION ---
     match /users/{userId} {
       // Authenticated users can read profile documents
@@ -39,12 +43,12 @@ service cloud.firestore {
     match /events/{eventId} {
       // Authenticated users can read events
       allow read: if isAuthenticated();
-      // Organizers and Admins can create new events
-      allow create: if isAuthenticated() && (isOrganizer() || isAdmin())
+      // Approved Organizers and Admins can create new events
+      allow create: if isAuthenticated() && (isApprovedOrganizer() || isAdmin())
                     && request.resource.data.organizerId == request.auth.uid;
-      // Only the event organizer or an Admin can edit/approve/delete an event
+      // Only an approved event organizer or an Admin can edit/approve/delete an event
       allow update, delete: if isAuthenticated() &&
-                            (resource.data.organizerId == request.auth.uid || isAdmin());
+                            ((isApprovedOrganizer() && resource.data.organizerId == request.auth.uid) || isAdmin());
     }
 
     // --- BOOKINGS COLLECTION ---

@@ -98,6 +98,11 @@ class AuthRepository(
                         "email" to email,
                         "role" to role,
                         "isApproved" to (role == "Attendee"),
+                        "approvalStatus" to (if (role == "Attendee") "approved" else "pending"),
+                        "approvalDocumentUrl" to "",
+                        "approvalNotes" to "",
+                        "isSubscribed" to false,
+                        "subscriptionPlan" to "free",
                         "createdAt" to System.currentTimeMillis()
                     )
 

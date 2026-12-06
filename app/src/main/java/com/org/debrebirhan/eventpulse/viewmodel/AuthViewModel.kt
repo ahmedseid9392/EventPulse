@@ -55,14 +55,13 @@ class AuthViewModel : ViewModel() {
     fun fetchUserProfile() {
         val uid = auth.currentUser?.uid ?: return
 
-        db.collection("users").document(uid).get()
-            .addOnSuccessListener { document ->
-                if (document.exists()) {
+        db.collection("users").document(uid)
+            .addSnapshotListener { document, error ->
+                if (error == null && document != null && document.exists()) {
                     _userData.value = document.data
+                } else if (error != null) {
+                    _userData.value = null
                 }
-            }
-            .addOnFailureListener {
-                _userData.value = null
             }
     }
 
@@ -127,13 +126,18 @@ class AuthViewModel : ViewModel() {
                 if (task.isSuccessful) {
                     val uid = auth.currentUser?.uid ?: ""
 
-                    val userMap = mutableMapOf(
+                    val userMap = mutableMapOf<String, Any>(
                         "uid" to uid,
                         "fullName" to fullName,
                         "phoneNumber" to phoneNumber,
                         "email" to email,
                         "role" to role,
-                        "isApproved" to (role == "Attendee")
+                        "isApproved" to (role == "Attendee"),
+                        "approvalStatus" to (if (role == "Attendee") "approved" else "pending"),
+                        "approvalDocumentUrl" to "",
+                        "approvalNotes" to "",
+                        "isSubscribed" to false,
+                        "subscriptionPlan" to "free"
                     )
 
                     if (role == "Organizer") {
@@ -196,6 +200,57 @@ class AuthViewModel : ViewModel() {
                 onResult(false, customError)
             }
         }
+    }
+
+    fun submitOrganizerApproval(
+        documentUrl: String,
+        notes: String,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid.isNullOrEmpty()) {
+            onResult(false, "User not authenticated")
+            return
+        }
+
+        val updates = mapOf(
+            "approvalDocumentUrl" to documentUrl,
+            "approvalNotes" to notes,
+            "approvalStatus" to "pending",
+            "isApproved" to false
+        )
+
+        db.collection("users").document(uid).update(updates)
+            .addOnSuccessListener {
+                fetchUserProfile()
+                onResult(true, null)
+            }
+            .addOnFailureListener { e ->
+                onResult(false, e.localizedMessage ?: "Failed to submit approval document")
+            }
+    }
+
+    fun activateOrganizerSubscription(onResult: (Boolean, String?) -> Unit) {
+        val uid = auth.currentUser?.uid
+        if (uid.isNullOrEmpty()) {
+            onResult(false, "User not authenticated")
+            return
+        }
+
+        val updates = mapOf(
+            "isSubscribed" to true,
+            "subscriptionPlan" to "pro",
+            "subscriptionDate" to System.currentTimeMillis()
+        )
+
+        db.collection("users").document(uid).update(updates)
+            .addOnSuccessListener {
+                fetchUserProfile()
+                onResult(true, null)
+            }
+            .addOnFailureListener { e ->
+                onResult(false, e.localizedMessage ?: "Failed to activate subscription")
+            }
     }
 
     fun logout() {
