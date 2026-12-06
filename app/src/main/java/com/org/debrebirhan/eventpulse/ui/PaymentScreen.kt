@@ -65,6 +65,7 @@ fun PaymentScreen(
             }
         } catch (e: Exception) {
             e.printStackTrace()
+            Toast.makeText(context, "Notice: Reminder could not be scheduled due to unrecognized date format.", Toast.LENGTH_LONG).show()
         }
     }
 
