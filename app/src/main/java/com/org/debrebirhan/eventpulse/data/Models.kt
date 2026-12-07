@@ -31,20 +31,22 @@ data class Event(
     val imageUrl: String = "",
     val price: String = "0",
     val capacity: String = "0",
-    val status: String = "pending"
+    val status: String = "published",
+    val createdAt: Long = 0L
 )
 
 // BOOKING / TICKET
 data class Booking(
     val bookingId: String = "",
     val eventId: String = "",
+    val organizerId: String = "",
     val userId: String = "",
     val eventTitle: String = "",
     val eventDate: String = "",
     val eventLocation: String = "",
     val price: String = "0",
     val bookingDate: Long = System.currentTimeMillis(),
-    val status: String = "pending",
+    val status: String = "confirmed",
     val paymentId: String = "",
     val ticketNumber: String = ""
 )

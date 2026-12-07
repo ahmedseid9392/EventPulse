@@ -53,8 +53,8 @@ fun CreateEventScreen(
     val currentOrgId = organizerId.ifBlank { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
     val userData by authViewModel.userData.collectAsState()
     val isSubscribed = userData?.get("isSubscribed") as? Boolean ?: false
-    val createdEventsCount = remember(eventViewModel.events.value) {
-        eventViewModel.events.value.count { it.organizerId == currentOrgId }
+    val createdEventsCount = remember(eventViewModel.organizerEvents.value) {
+        eventViewModel.organizerEvents.value.count { it.organizerId == currentOrgId }
     }
     var showSubscriptionDialog by remember { mutableStateOf(false) }
 
@@ -105,6 +105,9 @@ fun CreateEventScreen(
     var existingImageUrl by remember { mutableStateOf("") }
     var dateText by remember { mutableStateOf("") }
     var timeText by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("published") }
+    var createdAt by remember { mutableStateOf(0L) }
+    var isEditEventLoaded by remember(eventId) { mutableStateOf(eventId == null) }
 
     // --- Field Error States ---
     var titleError by remember { mutableStateOf<String?>(null) }
@@ -119,6 +122,7 @@ fun CreateEventScreen(
     val categories = listOf("Concerts", "Culture", "Seminars", "Festivals", "Sports", "Exhibitions", "Other")
     var selectedCategory by remember { mutableStateOf(categories[0]) }
     var expanded by remember { mutableStateOf(false) }
+    var statusExpanded by remember { mutableStateOf(false) }
 
     // --- Date Picker State ---
     val datePickerState = rememberDatePickerState()
@@ -132,10 +136,18 @@ fun CreateEventScreen(
     var errorMessage by remember { mutableStateOf("") }
 
     // Edit Mode logic
-    LaunchedEffect(eventId) {
+    LaunchedEffect(eventId, currentOrgId) {
+        if (eventId != null && currentOrgId.isNotBlank()) {
+            eventViewModel.fetchOrganizerEvents(currentOrgId)
+        }
+    }
+
+    LaunchedEffect(eventId, eventViewModel.organizerEvents.value, eventViewModel.events.value) {
         if (eventId != null) {
-            val event = eventViewModel.events.value.find { it.id == eventId }
+            val event = (eventViewModel.organizerEvents.value + eventViewModel.events.value)
+                .firstOrNull { it.id == eventId && it.organizerId == currentOrgId }
             event?.let {
+                isEditEventLoaded = true
                 title = it.title
                 description = it.description
                 location = it.location
@@ -145,6 +157,10 @@ fun CreateEventScreen(
                 timeText = it.time
                 selectedCategory = it.category
                 existingImageUrl = it.imageUrl
+                status = if (it.status.equals("published", ignoreCase = true) ||
+                    it.status.equals("approved", ignoreCase = true)
+                ) "published" else "draft"
+                createdAt = it.createdAt
             }
         }
     }
@@ -300,6 +316,34 @@ fun CreateEventScreen(
                 }
             }
 
+            ExposedDropdownMenuBox(
+                expanded = statusExpanded,
+                onExpandedChange = { statusExpanded = !statusExpanded }
+            ) {
+                OutlinedTextField(
+                    value = status.replaceFirstChar { it.uppercase() },
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Event Status") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = statusExpanded) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                )
+                ExposedDropdownMenu(
+                    expanded = statusExpanded,
+                    onDismissRequest = { statusExpanded = false }
+                ) {
+                    listOf("published", "draft").forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option.replaceFirstChar { it.uppercase() }) },
+                            onClick = {
+                                status = option
+                                statusExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+
             // DATE & TIME ROW
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -405,6 +449,10 @@ fun CreateEventScreen(
                 )
             }
 
+            if (!isEditEventLoaded) {
+                Text("Loading event details...", color = Color.Gray, fontSize = 12.sp)
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             // PUBLISH / UPDATE BUTTON
@@ -452,7 +500,7 @@ fun CreateEventScreen(
                     }
 
                     if (!valid) {
-                        errorMessage = "Please correct the validation errors above before publishing."
+                        errorMessage = "Please correct the validation errors above before saving."
                         return@Button
                     }
 
@@ -472,7 +520,8 @@ fun CreateEventScreen(
                             imageUrl = imageUrl,
                             organizerId = currentOrgId,
                             category = selectedCategory,
-                            status = "pending"
+                            status = status,
+                            createdAt = createdAt
                         )
 
                         if (eventId == null) {
@@ -480,7 +529,11 @@ fun CreateEventScreen(
                                 eventToSave,
                                 onSuccess = {
                                     isLoading = false
-                                    Toast.makeText(context, "Event published! Waiting for admin approval.", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(
+                                        context,
+                                        if (status == "published") "Event published!" else "Event saved as draft.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
                                     onSuccess()
                                 },
                                 onError = {
@@ -494,7 +547,7 @@ fun CreateEventScreen(
                                 eventToSave,
                                 onSuccess = {
                                     isLoading = false
-                                    Toast.makeText(context, "Event updated! Waiting for re-approval.", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, "Event updated!", Toast.LENGTH_LONG).show()
                                     onSuccess()
                                 },
                                 onError = {
@@ -524,14 +577,18 @@ fun CreateEventScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(55.dp),
-                enabled = !isLoading,
+                enabled = !isLoading && isEditEventLoaded,
                 colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
                 } else {
                     Text(
-                        if (eventId == null) "Publish Event" else "Update Event",
+                        when {
+                            eventId != null -> "Save Changes"
+                            status == "draft" -> "Save Draft"
+                            else -> "Publish Event"
+                        },
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )

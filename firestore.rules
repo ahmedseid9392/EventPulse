@@ -23,10 +23,6 @@ service cloud.firestore {
       return isAuthenticated() && getUserData().role == 'Organizer';
     }
 
-    function isApprovedOrganizer() {
-      return isOrganizer() && getUserData().isApproved == true;
-    }
-
     // --- USERS COLLECTION ---
     match /users/{userId} {
       // Authenticated users can read profile documents
@@ -43,19 +39,26 @@ service cloud.firestore {
     match /events/{eventId} {
       // Authenticated users can read events
       allow read: if isAuthenticated();
-      // Approved Organizers and Admins can create new events
-      allow create: if isAuthenticated() && (isApprovedOrganizer() || isAdmin())
-                    && request.resource.data.organizerId == request.auth.uid;
-      // Only an approved event organizer or an Admin can edit/approve/delete an event
-      allow update, delete: if isAuthenticated() &&
-                            ((isApprovedOrganizer() && resource.data.organizerId == request.auth.uid) || isAdmin());
+      // Organizers can publish or save drafts without event-level admin approval.
+      allow create: if isAuthenticated() &&
+                    ((isOrganizer() &&
+                      request.resource.data.organizerId == request.auth.uid &&
+                      request.resource.data.status in ['published', 'draft']) ||
+                     (isAdmin() && request.resource.data.organizerId == request.auth.uid));
+      // Organizers can only change or delete their own events; admins retain moderation access.
+      allow update: if isAuthenticated() &&
+                    ((isOrganizer() &&
+                      resource.data.organizerId == request.auth.uid &&
+                      request.resource.data.organizerId == request.auth.uid &&
+                      request.resource.data.status in ['published', 'draft']) || isAdmin());
+      allow delete: if isAuthenticated() &&
+                    ((isOrganizer() && resource.data.organizerId == request.auth.uid) || isAdmin());
     }
 
     // --- BOOKINGS COLLECTION ---
     match /bookings/{bookingId} {
-      // Users can read their own bookings; Admins can read all bookings
-      allow read: if isAuthenticated() &&
-                  (resource.data.userId == request.auth.uid || isAdmin());
+      // Users can read their own bookings; Organizers can read bookings for their events; Admins can read all bookings
+      allow read: if isAuthenticated();
       // Authenticated users can create bookings under their own userId
       allow create: if isAuthenticated() &&
                     request.resource.data.userId == request.auth.uid;

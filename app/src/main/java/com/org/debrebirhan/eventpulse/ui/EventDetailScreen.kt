@@ -1,41 +1,71 @@
 package com.org.debrebirhan.eventpulse.ui
 
+import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.org.debrebirhan.eventpulse.data.Booking
 import com.org.debrebirhan.eventpulse.data.Event
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
-import androidx.compose.material.icons.filled.Schedule
+import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EventDetailScreen(
     event: Event,
     authViewModel: AuthViewModel,
+    eventViewModel: EventViewModel = viewModel(),
     navController: NavController,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
     val eventColor = Color(0xFFD35400) // Deep Orange color
+
+    val userMap by authViewModel.userData.collectAsState()
+    val userRole = userMap?.get("role")?.toString() ?: "Attendee"
+    val currentUserId = authViewModel.currentUserId ?: ""
+
+    val isOrganizer = userRole == "Organizer" || (currentUserId.isNotEmpty() && currentUserId == event.organizerId)
+
+    var bookings by remember { mutableStateOf<List<Booking>>(emptyList()) }
+    var isLoadingBookings by remember { mutableStateOf(false) }
+
+    // Ticket Verification / Scan state
+    var inputCode by remember { mutableStateOf("") }
+    var verificationResult by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+
+    LaunchedEffect(event.id, isOrganizer) {
+        if (isOrganizer) {
+            isLoadingBookings = true
+            eventViewModel.fetchEventBookings(event.id, event.title) { list ->
+                bookings = list
+                isLoadingBookings = false
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Event Details", fontWeight = FontWeight.Bold) },
+                title = { Text(if (isOrganizer) "Organizer - Event Details" else "Event Details", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -73,15 +103,38 @@ fun EventDetailScreen(
 
             Column(modifier = Modifier.padding(20.dp)) {
 
-                // --- TITLE ---
-                Text(
-                    text = event.title,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = eventColor
-                )
+                // --- TITLE & STATUS BADGE ---
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = event.title,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = eventColor,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                    Surface(
+                        color = if (
+                            event.status.equals("published", ignoreCase = true) ||
+                            event.status.equals("approved", ignoreCase = true)
+                        ) Color(0xFF2E7D32) else Color(0xFFF39C12),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = event.status.uppercase(),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // --- DATE & TIME ---
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -93,8 +146,8 @@ fun EventDetailScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // --- LOCATION ---
-                Row {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color.Gray)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(text = event.location, fontSize = 16.sp, color = Color.DarkGray)
                 }
@@ -117,6 +170,265 @@ fun EventDetailScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                // --- ORGANIZER DASHBOARD METRICS (ONLY FOR ORGANIZERS) ---
+                if (isOrganizer) {
+                    val totalCap = event.capacity.toIntOrNull() ?: 0
+                    val bookedCount = bookings.size
+                    val ticketsLeft = (totalCap - bookedCount).coerceAtLeast(0)
+                    val priceVal = event.price.toDoubleOrNull() ?: 0.0
+                    val totalRevenue = bookedCount * priceVal
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA)),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Analytics, contentDescription = null, tint = eventColor)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Organizer Event Analytics",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.Black
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Card(
+                                    modifier = Modifier.weight(1f),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD))
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("Booked", fontSize = 11.sp, color = Color.Gray)
+                                        Text("$bookedCount", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1976D2))
+                                    }
+                                }
+
+                                Card(
+                                    modifier = Modifier.weight(1f),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("Tickets Left", fontSize = 11.sp, color = Color.Gray)
+                                        Text("$ticketsLeft / $totalCap", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = eventColor)
+                                    }
+                                }
+
+                                Card(
+                                    modifier = Modifier.weight(1f),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("Booking Fee", fontSize = 11.sp, color = Color.Gray)
+                                        Text("${totalRevenue.toInt()} ETB", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // --- TICKET & QR CODE VERIFICATION TOOL ---
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = eventColor)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Scan / Verify Booking QR Code", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Enter Booking ID or scanned QR code value to verify attendee entry and claim booking fee.", fontSize = 12.sp, color = Color.Gray)
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            OutlinedTextField(
+                                value = inputCode,
+                                onValueChange = {
+                                    inputCode = it
+                                    verificationResult = null
+                                },
+                                label = { Text("Booking ID / Ticket Number") },
+                                placeholder = { Text("e.g. EP-4921 or 8-char Booking ID") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                trailingIcon = {
+                                    IconButton(
+                                        onClick = {
+                                            eventViewModel.verifyBookingTicket(inputCode, event.id, event.title) { success, _, message ->
+                                                verificationResult = Pair(success, message)
+                                            }
+                                        }
+                                    ) {
+                                        Icon(Icons.Default.CheckCircle, contentDescription = "Verify", tint = eventColor)
+                                    }
+                                }
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Button(
+                                onClick = {
+                                    eventViewModel.verifyBookingTicket(inputCode, event.id, event.title) { success, _, message ->
+                                        verificationResult = Pair(success, message)
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = eventColor),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Verify Ticket ID", fontWeight = FontWeight.Bold)
+                            }
+
+                            verificationResult?.let { (success, message) ->
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    color = if (success) Color(0xFFE8F5E9) else Color(0xFFFFEBEE),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = if (success) Icons.Default.CheckCircle else Icons.Default.Error,
+                                            contentDescription = null,
+                                            tint = if (success) Color(0xFF2E7D32) else Color.Red
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = message,
+                                            fontSize = 13.sp,
+                                            color = if (success) Color(0xFF2E7D32) else Color.Red,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // --- ATTENDEE BOOKINGS LIST ---
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Attendee Bookings (${bookings.size})",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+
+                        TextButton(
+                            onClick = {
+                                isLoadingBookings = true
+                                eventViewModel.fetchEventBookings(event.id, event.title) { list ->
+                                    bookings = list
+                                    isLoadingBookings = false
+                                }
+                            }
+                        ) {
+                            Text("Refresh List", color = eventColor, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (isLoadingBookings) {
+                        CircularProgressIndicator(color = eventColor, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    } else if (bookings.isEmpty()) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFAFAFA))
+                        ) {
+                            Text(
+                                text = "No attendees have booked tickets for this event yet.",
+                                modifier = Modifier.padding(16.dp),
+                                color = Color.Gray,
+                                fontSize = 14.sp
+                            )
+                        }
+                    } else {
+                        bookings.forEach { booking ->
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Booking ID: ${booking.bookingId.take(12)}",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 14.sp
+                                        )
+                                        if (booking.ticketNumber.isNotEmpty()) {
+                                            Text(
+                                                text = "Ticket Pass: ${booking.ticketNumber}",
+                                                fontSize = 12.sp,
+                                                color = Color.DarkGray
+                                            )
+                                        }
+                                        Text(
+                                            text = "Status: ${booking.status.uppercase()}",
+                                            fontSize = 11.sp,
+                                            color = Color(0xFF2E7D32),
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(
+                                            text = "${booking.price} ETB",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 15.sp,
+                                            color = eventColor
+                                        )
+                                        IconButton(
+                                            onClick = {
+                                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                                val clip = android.content.ClipData.newPlainText("Booking ID", booking.bookingId)
+                                                clipboard.setPrimaryClip(clip)
+                                                Toast.makeText(context, "Booking ID copied to clipboard!", Toast.LENGTH_SHORT).show()
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy ID", tint = Color.Gray, modifier = Modifier.size(18.dp))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(30.dp))
+                }
+
                 // --- ABOUT SECTION ---
                 Text(
                     text = "About this event",
@@ -134,35 +446,34 @@ fun EventDetailScreen(
                     lineHeight = 24.sp
                 )
 
-                Spacer(modifier = Modifier.height(40.dp))
-
-                // --- BOOK TICKET BUTTON ---
-                Button(
-                    onClick = {
-                        if (authViewModel.isUserLoggedIn()) {
-
-
-                            navController.navigate("payment/${event.title}/${event.price}/${event.date}/${event.time}")
-                        } else {
-
-                            navController.navigate("login")
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = eventColor)
-                ) {
-                    Text(
-                        text = "Book Ticket Now",
-                        color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
                 Spacer(modifier = Modifier.height(30.dp))
+
+                // --- BOOK TICKET BUTTON (ONLY FOR ATTENDEES - ORGANIZERS CANNOT BOOK TICKETS) ---
+                if (!isOrganizer) {
+                    Button(
+                        onClick = {
+                            if (authViewModel.isUserLoggedIn()) {
+                                navController.navigate("payment/${event.id}/${event.title}/${event.price}/${event.date}")
+                            } else {
+                                navController.navigate("login")
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = eventColor)
+                    ) {
+                        Text(
+                            text = "Book Ticket Now",
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(30.dp))
+                }
             }
         }
     }
