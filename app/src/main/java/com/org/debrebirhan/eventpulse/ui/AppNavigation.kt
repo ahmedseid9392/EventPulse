@@ -13,10 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.*
 import androidx.navigation.compose.*
+import androidx.camera.core.ExperimentalGetImage
 import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
+@ExperimentalGetImage
 @Composable
 fun AppNavigation(
     navController: NavHostController,
@@ -39,7 +41,8 @@ fun AppNavigation(
             route != "create_event" &&
             !route.startsWith("edit_event") &&
             route != "check_role" &&
-            !route.startsWith("payment")
+            !route.startsWith("payment") &&
+            !route.startsWith("qr_scanner")
 
     Scaffold(
         bottomBar = {
@@ -251,9 +254,36 @@ fun AppNavigation(
                         onCreateEvent = { navController.navigate("create_event") },
                         onSubscribe = { navController.navigate("subscription") },
                         onEventClick = { eventId -> navController.navigate("detail/$eventId") },
-                        onEditEvent = { eventId -> navController.navigate("edit_event/$eventId") }
+                        onEditEvent = { eventId -> navController.navigate("edit_event/$eventId") },
+                        onOpenScanner = { eventId ->
+                            if (eventId.isNullOrBlank()) {
+                                navController.navigate("qr_scanner")
+                            } else {
+                                navController.navigate("qr_scanner?eventId=$eventId")
+                            }
+                        }
                     )
                 }
+            }
+
+            // 🔹 QR SCANNER (ORGANIZER ATTENDEE CHECK-IN)
+            composable(
+                route = "qr_scanner?eventId={eventId}",
+                arguments = listOf(
+                    navArgument("eventId") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { backStackEntry ->
+                val eventId = backStackEntry.arguments?.getString("eventId")
+                QRScannerScreen(
+                    eventViewModel = eventViewModel,
+                    authViewModel = authViewModel,
+                    initialEventId = eventId,
+                    onBack = { navController.popBackStack() }
+                )
             }
 
             // 🔹 SUBSCRIPTION SCREEN

@@ -390,6 +390,21 @@ fun EventDetailScreen(
 
                             Button(
                                 onClick = {
+                                    navController.navigate("qr_scanner?eventId=${event.id}")
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Open Camera Scanner", fontWeight = FontWeight.Bold)
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Button(
+                                onClick = {
                                     eventViewModel.verifyBookingTicket(inputCode, event.id, event.title) { success, _, message ->
                                         verificationResult = Pair(success, message)
                                     }
@@ -400,7 +415,7 @@ fun EventDetailScreen(
                             ) {
                                 Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Verify Ticket ID", fontWeight = FontWeight.Bold)
+                                Text("Verify Manual Ticket ID", fontWeight = FontWeight.Bold)
                             }
 
                             verificationResult?.let { (success, message) ->

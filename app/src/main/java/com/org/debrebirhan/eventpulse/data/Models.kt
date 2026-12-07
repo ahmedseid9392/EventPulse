@@ -48,5 +48,7 @@ data class Booking(
     val bookingDate: Long = System.currentTimeMillis(),
     val status: String = "confirmed",
     val paymentId: String = "",
-    val ticketNumber: String = ""
+    val ticketNumber: String = "",
+    val checkedIn: Boolean = false,
+    val checkedInAt: Long? = null
 )

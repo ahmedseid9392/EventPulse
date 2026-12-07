@@ -279,6 +279,125 @@ class EventViewModel : ViewModel() {
             }
     }
 
+    // ---------------- VERIFY & CHECK-IN TICKET (ORGANIZER QR SCANNER) ----------------
+    fun verifyAndCheckInTicket(
+        inputCode: String,
+        targetEventId: String? = null,
+        targetEventTitle: String? = null,
+        onResult: (TicketValidationResult) -> Unit
+    ) {
+        val cleanCode = inputCode.trim().removePrefix("Ticket:").trim()
+        if (cleanCode.isBlank()) {
+            onResult(TicketValidationResult.Invalid("Scanned QR code is empty or invalid."))
+            return
+        }
+
+        onResult(TicketValidationResult.Validating)
+
+        fun processBooking(docId: String, booking: Booking) {
+            val finalBooking = booking.copy(bookingId = if (booking.bookingId.isNotBlank()) booking.bookingId else docId)
+
+            // Event association validation
+            if (!targetEventId.isNullOrBlank() && finalBooking.eventId.isNotBlank() && finalBooking.eventId != targetEventId) {
+                onResult(TicketValidationResult.Invalid("Ticket belongs to another event: '${finalBooking.eventTitle}'"))
+                return
+            }
+            if (!targetEventTitle.isNullOrBlank() && finalBooking.eventTitle.isNotBlank() && !finalBooking.eventTitle.equals(targetEventTitle, ignoreCase = true)) {
+                onResult(TicketValidationResult.Invalid("Ticket is for '${finalBooking.eventTitle}', not '$targetEventTitle'"))
+                return
+            }
+
+            // Status check
+            if (finalBooking.status.equals("cancelled", ignoreCase = true)) {
+                onResult(TicketValidationResult.Invalid("This booking has been cancelled."))
+                return
+            }
+
+            // Duplicate check-in verification
+            if (finalBooking.checkedIn) {
+                onResult(TicketValidationResult.AlreadyUsed(finalBooking, finalBooking.checkedInAt))
+                return
+            }
+
+            // Record check-in in Firestore
+            val checkInTime = System.currentTimeMillis()
+            val updates = mapOf(
+                "checkedIn" to true,
+                "checkedInAt" to checkInTime
+            )
+
+            db.collection("bookings")
+                .document(docId)
+                .update(updates)
+                .addOnSuccessListener {
+                    val checkedInBooking = finalBooking.copy(checkedIn = true, checkedInAt = checkInTime)
+                    onResult(
+                        TicketValidationResult.Valid(
+                            booking = checkedInBooking,
+                            message = "Valid Ticket! Check-in recorded for ${checkedInBooking.eventTitle}."
+                        )
+                    )
+                }
+                .addOnFailureListener { e ->
+                    onResult(TicketValidationResult.Invalid("Failed to update check-in state: ${e.message}"))
+                }
+        }
+
+        // Direct lookup by document ID
+        db.collection("bookings")
+            .document(cleanCode)
+            .get()
+            .addOnSuccessListener { doc ->
+                if (doc.exists()) {
+                    val booking = doc.toObject(Booking::class.java)?.copy(bookingId = doc.id)
+                    if (booking != null) {
+                        processBooking(doc.id, booking)
+                        return@addOnSuccessListener
+                    }
+                }
+
+                // Fallback query by bookingId
+                db.collection("bookings")
+                    .whereEqualTo("bookingId", cleanCode)
+                    .get()
+                    .addOnSuccessListener { queryResult ->
+                        if (!queryResult.isEmpty) {
+                            val matchDoc = queryResult.documents.first()
+                            val booking = matchDoc.toObject(Booking::class.java)?.copy(bookingId = matchDoc.id)
+                            if (booking != null) {
+                                processBooking(matchDoc.id, booking)
+                                return@addOnSuccessListener
+                            }
+                        }
+
+                        // Fallback query by ticketNumber
+                        db.collection("bookings")
+                            .whereEqualTo("ticketNumber", cleanCode)
+                            .get()
+                            .addOnSuccessListener { ticketQueryResult ->
+                                if (!ticketQueryResult.isEmpty) {
+                                    val matchDoc = ticketQueryResult.documents.first()
+                                    val booking = matchDoc.toObject(Booking::class.java)?.copy(bookingId = matchDoc.id)
+                                    if (booking != null) {
+                                        processBooking(matchDoc.id, booking)
+                                        return@addOnSuccessListener
+                                    }
+                                }
+                                onResult(TicketValidationResult.Invalid("Invalid Ticket. No booking found matching code: $cleanCode"))
+                            }
+                            .addOnFailureListener {
+                                onResult(TicketValidationResult.Invalid("Invalid Ticket. No booking found matching code: $cleanCode"))
+                            }
+                    }
+                    .addOnFailureListener {
+                        onResult(TicketValidationResult.Invalid("Error looking up booking: ${it.message}"))
+                    }
+            }
+            .addOnFailureListener { e ->
+                onResult(TicketValidationResult.Invalid("Database error: ${e.message}"))
+            }
+    }
+
     // ---------------- VERIFY BOOKING / QR SCAN (FOR ORGANIZER) ----------------
     fun verifyBookingTicket(
         inputCode: String,
@@ -286,23 +405,21 @@ class EventViewModel : ViewModel() {
         eventTitle: String,
         onResult: (Boolean, Booking?, String) -> Unit
     ) {
-        val cleanCode = inputCode.trim().removePrefix("Ticket:")
-        if (cleanCode.isBlank()) {
-            onResult(false, null, "Please enter a valid Booking ID or QR code value.")
-            return
-        }
-
-        fetchEventBookings(eventId, eventTitle) { bookings ->
-            val match = bookings.find {
-                it.bookingId.equals(cleanCode, ignoreCase = true) ||
-                it.ticketNumber.equals(cleanCode, ignoreCase = true) ||
-                it.bookingId.take(8).equals(cleanCode, ignoreCase = true)
-            }
-            if (match != null) {
-                onResult(true, match, "Valid Ticket! Booking ID: ${match.bookingId}")
-            } else {
-                onResult(false, null, "Invalid Ticket. No matching booking found for this event.")
+        verifyAndCheckInTicket(inputCode, eventId, eventTitle) { result ->
+            when (result) {
+                is TicketValidationResult.Valid -> onResult(true, result.booking, result.message)
+                is TicketValidationResult.AlreadyUsed -> onResult(false, result.booking, "ALREADY USED! Ticket was already checked in.")
+                is TicketValidationResult.Invalid -> onResult(false, null, result.reason)
+                TicketValidationResult.Validating, TicketValidationResult.Idle -> {}
             }
         }
     }
+}
+
+sealed interface TicketValidationResult {
+    object Idle : TicketValidationResult
+    object Validating : TicketValidationResult
+    data class Valid(val booking: Booking, val message: String) : TicketValidationResult
+    data class AlreadyUsed(val booking: Booking, val checkedInAt: Long?) : TicketValidationResult
+    data class Invalid(val reason: String) : TicketValidationResult
 }
