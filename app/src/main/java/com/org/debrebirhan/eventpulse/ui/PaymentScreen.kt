@@ -30,6 +30,7 @@ fun PaymentScreen(
     eventId: String = "",
     eventName: String,
     eventDate: String,
+    eventTime: String,
     price: String,
     onBack: () -> Unit,
     onPaymentSuccess: () -> Unit
@@ -41,31 +42,35 @@ fun PaymentScreen(
 
     val db = FirebaseFirestore.getInstance()
 
-
-    fun scheduleReminder(eventName: String, eventDateString: String) {
+    fun scheduleReminder(eventName: String, eventDateString: String, eventTimeString: String) {
         try {
-            val sdf = SimpleDateFormat("MMM dd, yyyy 'at' HH:mm", Locale.getDefault())
-            val date = sdf.parse(eventDateString)
+            val fullDateTimeString = "$eventDateString at $eventTimeString"
+            val sdf = SimpleDateFormat("MMM dd, yyyy 'at' h:mm a", Locale.getDefault())
+            val date = sdf.parse(fullDateTimeString)
 
             if (date != null) {
                 val currentTime = System.currentTimeMillis()
+                val eventTimeMillis = date.time
 
-                val delay = (date.time - 300000) - currentTime
+                if (eventTimeMillis > currentTime) {
+                    val delay = (eventTimeMillis - 300000) - currentTime
+                    val finalDelay = if (delay > 0) delay else 5000L
 
-                val finalDelay = if (delay > 0) delay else 5000L
+                    val reminderRequest = OneTimeWorkRequestBuilder<ReminderWorker>()
+                        .setInitialDelay(finalDelay, TimeUnit.MILLISECONDS)
+                        .setInputData(workDataOf("eventTitle" to eventName))
+                        .build()
 
-                val reminderRequest = OneTimeWorkRequestBuilder<ReminderWorker>()
-                    .setInitialDelay(finalDelay, TimeUnit.MILLISECONDS)
-                    .setInputData(workDataOf("eventTitle" to eventName))
-                    .build()
-
-                WorkManager.getInstance(context).enqueue(reminderRequest)
+                    WorkManager.getInstance(context).enqueue(reminderRequest)
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
+            Toast.makeText(context, "Notice: Reminder could not be scheduled due to unrecognized date format.", Toast.LENGTH_LONG).show()
         }
     }
 
+    val combinedDateTime = "$eventDate at $eventTime"
 
     if (showSuccessDialog) {
         AlertDialog(
@@ -88,7 +93,7 @@ fun PaymentScreen(
                                     "eventId" to eventId,
                                     "userId" to userId,
                                     "eventTitle" to eventName,
-                                    "eventDate" to eventDate,
+                                    "eventDate" to combinedDateTime,
                                     "price" to price,
                                     "status" to "confirmed",
                                     "ticketNumber" to ticketNumber,
@@ -99,7 +104,7 @@ fun PaymentScreen(
                                     .document(bookingId)
                                     .set(bookingData)
                                     .addOnSuccessListener {
-                                        scheduleReminder(eventName, eventDate)
+                                        scheduleReminder(eventName, eventDate, eventTime)
                                         viewModel.fetchUserTickets()
                                         showSuccessDialog = false
                                         isSaving = false
