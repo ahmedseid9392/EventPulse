@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit
 @Composable
 fun PaymentScreen(
     viewModel: AuthViewModel,
+    eventId: String = "",
     eventName: String,
     eventDate: String,
     eventTime: String,
@@ -89,6 +90,7 @@ fun PaymentScreen(
 
                                 val bookingData = hashMapOf(
                                     "bookingId" to bookingId,
+                                    "eventId" to eventId,
                                     "userId" to userId,
                                     "eventTitle" to eventName,
                                     "eventDate" to combinedDateTime,
