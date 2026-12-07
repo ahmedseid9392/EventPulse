@@ -40,7 +40,7 @@ fun EventPulseBottomNavigation(
         )
 
         NavigationBar(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 12.dp
         ) {
 
