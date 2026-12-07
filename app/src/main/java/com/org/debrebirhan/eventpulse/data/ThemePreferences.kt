@@ -17,14 +17,22 @@ object ThemePreferences {
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     fun init(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val savedMode = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
-        _themeMode.value = ThemeMode.valueOf(savedMode)
+        try {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val savedMode = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
+            _themeMode.value = ThemeMode.valueOf(savedMode)
+        } catch (e: Exception) {
+            _themeMode.value = ThemeMode.SYSTEM
+        }
     }
 
     fun setThemeMode(context: Context, mode: ThemeMode) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
-        _themeMode.value = mode
+        try {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
+            _themeMode.value = mode
+        } catch (e: Exception) {
+            _themeMode.value = mode
+        }
     }
 }

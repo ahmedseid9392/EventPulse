@@ -48,6 +48,11 @@ fun EventDetailScreen(
     var bookings by remember { mutableStateOf<List<Booking>>(emptyList()) }
     var isLoadingBookings by remember { mutableStateOf(false) }
 
+    // State for Status & Deletion
+    var currentStatus by remember(event.status) { mutableStateOf(event.status) }
+    var isUpdatingStatus by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
     // Ticket Verification / Scan state
     var inputCode by remember { mutableStateOf("") }
     var verificationResult by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
@@ -60,6 +65,40 @@ fun EventDetailScreen(
                 isLoadingBookings = false
             }
         }
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Event?", fontWeight = FontWeight.Bold) },
+            text = { Text("Are you sure you want to delete this event? This action cannot be undone.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDeleteDialog = false
+                        eventViewModel.deleteEvent(
+                            eventId = event.id,
+                            organizerId = currentUserId,
+                            onSuccess = {
+                                Toast.makeText(context, "Event deleted successfully!", Toast.LENGTH_SHORT).show()
+                                onBack()
+                            },
+                            onError = { err ->
+                                Toast.makeText(context, "Delete failed: $err", Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) {
+                    Text("Delete", color = Color.White)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -119,13 +158,13 @@ fun EventDetailScreen(
 
                     Surface(
                         color = if (
-                            event.status.equals("published", ignoreCase = true) ||
-                            event.status.equals("approved", ignoreCase = true)
+                            currentStatus.equals("published", ignoreCase = true) ||
+                            currentStatus.equals("approved", ignoreCase = true)
                         ) Color(0xFF2E7D32) else Color(0xFFF39C12),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = event.status.uppercase(),
+                            text = currentStatus.uppercase(),
                             color = Color.White,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -170,8 +209,76 @@ fun EventDetailScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // --- ORGANIZER DASHBOARD METRICS (ONLY FOR ORGANIZERS) ---
+                // --- ORGANIZER DASHBOARD CONTROLS & METRICS (ONLY FOR ORGANIZERS) ---
                 if (isOrganizer) {
+
+                    // ORGANIZER ACTIONS (EDIT, STATUS TOGGLE, DELETE)
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("Organizer Actions", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = { navController.navigate("update_event/${event.id}") },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(containerColor = eventColor)
+                                ) {
+                                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Edit", fontSize = 13.sp)
+                                }
+
+                                Button(
+                                    onClick = {
+                                        val nextStatus = if (currentStatus.equals("published", ignoreCase = true)) "draft" else "published"
+                                        isUpdatingStatus = true
+                                        val updatedEvent = event.copy(status = nextStatus)
+                                        eventViewModel.updateEvent(
+                                            event = updatedEvent,
+                                            onSuccess = {
+                                                currentStatus = nextStatus
+                                                isUpdatingStatus = false
+                                                Toast.makeText(context, "Status set to ${nextStatus.uppercase()}", Toast.LENGTH_SHORT).show()
+                                            },
+                                            onError = {
+                                                isUpdatingStatus = false
+                                                Toast.makeText(context, "Failed to change status", Toast.LENGTH_SHORT).show()
+                                            }
+                                        )
+                                    },
+                                    modifier = Modifier.weight(1.3f),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (currentStatus.equals("published", ignoreCase = true)) Color(0xFFF39C12) else Color(0xFF27AE60)
+                                    )
+                                ) {
+                                    if (isUpdatingStatus) {
+                                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Icon(Icons.Default.Publish, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(if (currentStatus.equals("published", ignoreCase = true)) "Draft" else "Publish", fontSize = 12.sp)
+                                    }
+                                }
+
+                                Button(
+                                    onClick = { showDeleteDialog = true },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                                    contentPadding = PaddingValues(horizontal = 12.dp)
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        }
+                    }
+
                     val totalCap = event.capacity.toIntOrNull() ?: 0
                     val bookedCount = bookings.size
                     val ticketsLeft = (totalCap - bookedCount).coerceAtLeast(0)
@@ -453,7 +560,12 @@ fun EventDetailScreen(
                     Button(
                         onClick = {
                             if (authViewModel.isUserLoggedIn()) {
-                                navController.navigate("payment/${event.id}/${event.title}/${event.price}/${event.date}")
+                                val encodedId = android.net.Uri.encode(event.id)
+                                val encodedTitle = android.net.Uri.encode(event.title)
+                                val encodedPrice = android.net.Uri.encode(event.price)
+                                val encodedDate = android.net.Uri.encode(event.date)
+                                val encodedTime = android.net.Uri.encode(event.time)
+                                navController.navigate("payment/$encodedId/$encodedTitle/$encodedPrice/$encodedDate?eventTime=$encodedTime")
                             } else {
                                 navController.navigate("login")
                             }

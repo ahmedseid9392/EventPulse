@@ -82,11 +82,15 @@ class AuthViewModel : ViewModel() {
 
     fun uploadImage(context: Context, imageUri: Uri, onResult: (String?) -> Unit) {
         val apiKey = "60b3c6cbf5294deb0a5aea8b1c90a7d0"
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         try {
             val inputStream = context.contentResolver.openInputStream(imageUri)
             val bytes = inputStream?.readBytes()
             inputStream?.close()
-            if (bytes == null) { onResult(null); return }
+            if (bytes == null) { 
+                mainHandler.post { onResult(null) }
+                return 
+            }
 
             val requestBody = MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
@@ -97,18 +101,25 @@ class AuthViewModel : ViewModel() {
 
             val request = Request.Builder().url("https://api.imgbb.com/1/upload").post(requestBody).build()
             client.newCall(request).enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) { onResult(null) }
+                override fun onFailure(call: Call, e: IOException) {
+                    mainHandler.post { onResult(null) }
+                }
                 override fun onResponse(call: Call, response: Response) {
                     response.use {
-                        if (!response.isSuccessful) onResult(null)
-                        else {
-                            val json = JSONObject(response.body?.string() ?: "")
-                            onResult(json.getJSONObject("data").getString("url"))
-                        }
+                        val imageUrl = try {
+                            if (response.isSuccessful) {
+                                val json = JSONObject(response.body?.string() ?: "")
+                                json.getJSONObject("data").getString("url")
+                            } else null
+                        } catch (e: Exception) { null }
+
+                        mainHandler.post { onResult(imageUrl) }
                     }
                 }
             })
-        } catch (e: Exception) { onResult(null) }
+        } catch (e: Exception) { 
+            mainHandler.post { onResult(null) } 
+        }
     }
 
     fun signUp(

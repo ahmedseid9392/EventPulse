@@ -11,11 +11,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.*
 import androidx.navigation.compose.*
 import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
-import com.org.debrebirhan.eventpulse.viewmodel.AdminViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -26,25 +24,22 @@ fun AppNavigation(
     eventViewModel: EventViewModel,
     modifier: Modifier = Modifier
 ) {
-    val adminViewModel: AdminViewModel = viewModel()
     val userData by authViewModel.userData.collectAsState()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val showBottomBar = currentRoute != "login" &&
-            currentRoute != "signup" &&
-            currentRoute != "admin_dashboard" &&
-            currentRoute != "organizer_waiting" &&
-            currentRoute != "subscription" &&
-            currentRoute != "approvals" &&
-            currentRoute != "manage_users" &&
-            currentRoute != "create_event" &&
-            currentRoute != "manage_events_crud" &&
-            currentRoute?.startsWith("edit_event") != true &&
-            currentRoute?.startsWith("update_event") == false &&
-            currentRoute != "check_role" &&
-            currentRoute?.startsWith("payment") == false
+    val route = currentRoute ?: ""
+
+    val showBottomBar = route.isNotEmpty() &&
+            route != "login" &&
+            route != "signup" &&
+            route != "organizer_waiting" &&
+            route != "subscription" &&
+            route != "create_event" &&
+            !route.startsWith("edit_event") &&
+            route != "check_role" &&
+            !route.startsWith("payment")
 
     Scaffold(
         bottomBar = {
@@ -76,7 +71,7 @@ fun AppNavigation(
                         val role = data["role"] as? String
                         val isApproved = data["isApproved"] as? Boolean ?: false
                         when (role) {
-                            "admin" -> navController.navigate("admin_dashboard") { popUpTo("check_role") { inclusive = true } }
+                            "admin" -> navController.navigate(BottomNavItem.Home.route) { popUpTo("check_role") { inclusive = true } }
                             "Organizer" -> {
                                 if (isApproved) {
                                     navController.navigate("organizer_dashboard") { popUpTo("check_role") { inclusive = true } }
@@ -191,13 +186,16 @@ fun AppNavigation(
 
             // 🔹 PAYMENT SCREEN
             composable(
-                route = "payment/{eventId}/{eventName}/{price}/{eventDate}",
+                route = "payment/{eventId}/{eventName}/{price}/{eventDate}?eventTime={eventTime}",
                 arguments = listOf(
                     navArgument("eventId") { type = NavType.StringType },
                     navArgument("eventName") { type = NavType.StringType },
                     navArgument("price") { type = NavType.StringType },
                     navArgument("eventDate") { type = NavType.StringType },
-                    navArgument("eventTime") { type = NavType.StringType }
+                    navArgument("eventTime") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    }
                 )
             ) { backStackEntry ->
                 PaymentScreen(
@@ -271,20 +269,6 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 ADMIN DASHBOARD
-            composable("admin_dashboard") {
-                AdminDashboardScreen(
-                    adminViewModel = adminViewModel,
-                    onManageUsers = { navController.navigate("manage_users") },
-                    onManageEvents = { navController.navigate("approvals") },
-                    onCRUDEvents = { navController.navigate("manage_events_crud") },
-                    onLogout = {
-                        authViewModel.logout()
-                        navController.navigate("login") { popUpTo(0) { inclusive = true } }
-                    }
-                )
-            }
-
             composable("create_event") {
                 CreateEventScreen(
                     authViewModel = authViewModel,
@@ -306,32 +290,6 @@ fun AppNavigation(
                     onSuccess = { navController.popBackStack() },
                     onRequireSubscription = { navController.navigate("subscription") }
                 )
-            }
-            composable("approvals") { ApprovalsScreen(adminViewModel = adminViewModel, onBack = { navController.popBackStack() }) }
-            composable("manage_users") { ManageUsersScreen(adminViewModel = adminViewModel, onBack = { navController.popBackStack() }) }
-
-            composable("manage_events_crud") {
-                AllEventsScreen(
-                    adminViewModel = adminViewModel,
-                    onEditEvent = { event ->
-                        navController.navigate("update_event/${event.id}")
-                    },
-                    onAddEvent = { navController.navigate("create_event") },
-                    onBack = { navController.popBackStack() }
-                )
-            }
-
-            composable("update_event/{eventId}") { backStackEntry ->
-                val eventId = backStackEntry.arguments?.getString("eventId")
-                val event = adminViewModel.allApprovedEvents.collectAsState().value.find { it.id == eventId }
-                if (event != null) {
-                    UpdateEventScreen(
-                        event = event,
-                        eventViewModel = eventViewModel,
-                        onBack = { navController.popBackStack() },
-                        onSuccess = { navController.popBackStack() }
-                    )
-                }
             }
         }
     }
