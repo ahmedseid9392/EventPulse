@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
+import com.org.debrebirhan.eventpulse.data.ThemePreferences
 import com.org.debrebirhan.eventpulse.notification.NotificationHelper
 import com.org.debrebirhan.eventpulse.ui.AppNavigation
 import com.org.debrebirhan.eventpulse.ui.theme.EventPulseTheme
@@ -28,13 +29,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        ThemePreferences.init(this)
+
         val notificationHelper = NotificationHelper(this)
         notificationHelper.createNotificationChannel()
 
         enableEdgeToEdge()
 
         setContent {
-            EventPulseTheme {
+            val themeMode by ThemePreferences.themeMode.collectAsState()
+
+            EventPulseTheme(themeMode = themeMode) {
                 RequestNotificationPermission()
 
                 Surface(

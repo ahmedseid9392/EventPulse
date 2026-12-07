@@ -92,8 +92,8 @@ fun SearchScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = eventPulseOrange,
-                            focusedContainerColor = Color(0xFFF8F8F8),
-                            unfocusedContainerColor = Color(0xFFF8F8F8)
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
                         ),
                         singleLine = true
                     )
@@ -110,7 +110,7 @@ fun SearchScreen(
                     )
 
                     if (filteredEvents.isEmpty()) {
-                        Text("No events found.", modifier = Modifier.padding(16.dp), color = Color.Gray)
+                        Text("No events found.", modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),

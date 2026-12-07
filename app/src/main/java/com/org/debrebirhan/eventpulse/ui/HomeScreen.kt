@@ -112,7 +112,7 @@ fun HomeScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = eventColor)
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Loading amazing events...", color = Color.Gray, fontSize = 14.sp)
+                        Text("Loading amazing events...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                     }
                 }
             } else {
@@ -121,11 +121,11 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.EventBusy, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(64.dp))
+                        Icon(Icons.Default.EventBusy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("No events found", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
+                        Text("No events found", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("Check back later or refresh the feed.", fontSize = 14.sp, color = Color.Gray)
+                        Text("Check back later or refresh the feed.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
                             onClick = { eventViewModel.fetchEvents() },
@@ -153,7 +153,7 @@ fun HomeScreen(
                         Text(
                             text = if (isLoggedIn) "Discover Amazing Events & Shows" else "Sign Up to book your favorite events",
                             fontSize = 16.sp,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -354,9 +354,9 @@ fun FeaturedEventItem(event: Event, onClick: () -> Unit) {
                 Text(text = event.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(12.dp), tint = Color.Gray)
+                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(event.location, fontSize = 12.sp, color = Color.Gray, maxLines = 1)
+                    Text(event.location, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Button(
