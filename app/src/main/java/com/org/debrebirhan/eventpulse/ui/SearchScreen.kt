@@ -31,13 +31,23 @@ fun SearchScreen(
 ) {
     val eventPulseOrange = Color(0xFFD35400)
     var searchQuery by remember { mutableStateOf("") }
-    val eventsList = eventViewModel.events.value
 
-    LaunchedEffect(Unit) {
-        eventViewModel.fetchEvents()
+    val userMap by authViewModel.userData.collectAsState()
+    val userRole = userMap?.get("role")?.toString() ?: "Attendee"
+    val currentUserId = authViewModel.currentUserId ?: ""
+    val isOrganizer = userRole == "Organizer"
+
+    LaunchedEffect(isOrganizer, currentUserId) {
+        if (isOrganizer && currentUserId.isNotEmpty()) {
+            eventViewModel.fetchOrganizerEvents(currentUserId)
+        } else {
+            eventViewModel.fetchEvents()
+        }
     }
 
-    val filteredEvents = eventsList.filter {
+    val sourceEvents = if (isOrganizer) eventViewModel.organizerEvents.value else eventViewModel.events.value
+
+    val filteredEvents = sourceEvents.filter {
         searchQuery.isBlank() ||
                 it.title.contains(searchQuery.trim(), ignoreCase = true) ||
                 it.description.contains(searchQuery.trim(), ignoreCase = true) ||
@@ -78,13 +88,19 @@ fun SearchScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = "Explore & Search Events", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (isOrganizer) "Search Your Events" else "Explore & Search Events",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search title, category, location...") },
+                        placeholder = {
+                            Text(if (isOrganizer) "Search your title, category, location..." else "Search title, category, location...")
+                        },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
@@ -112,7 +128,7 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (searchQuery.isEmpty()) "All Events" else "Search Results (${filteredEvents.size})",
+                            text = if (isOrganizer) "Your Events (${filteredEvents.size})" else if (searchQuery.isEmpty()) "All Events" else "Search Results (${filteredEvents.size})",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -131,7 +147,10 @@ fun SearchScreen(
                             modifier = Modifier.fillMaxWidth().padding(32.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("No matching events found.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = if (isOrganizer) "No matching events found in your created events." else "No matching events found.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     } else {
                         LazyRow(
@@ -160,7 +179,11 @@ fun SearchScreen(
                                 rowItems.forEach { category ->
                                     CategoryItem(category = category) {
                                         searchQuery = category.name
-                                        eventViewModel.fetchEventsByCategory(category.name)
+                                        if (isOrganizer && currentUserId.isNotEmpty()) {
+                                            eventViewModel.fetchOrganizerEvents(currentUserId)
+                                        } else {
+                                            eventViewModel.fetchEventsByCategory(category.name)
+                                        }
                                     }
                                 }
                             }

@@ -80,7 +80,6 @@ fun MainAppContent() {
     val authViewModel: AuthViewModel = viewModel()
     val eventViewModel: EventViewModel = viewModel()
 
-
     AppNavigation(
         navController = navController,
         authViewModel = authViewModel,

@@ -111,23 +111,21 @@ val EventPulseTypography = Typography(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = PrimaryOrange,
-    background = LightBackground,
-    surface = LightSurface,
+    primary = Color(0xFFD35400),
     onPrimary = Color.White,
-    onBackground = LightOnBackground,
-    onSurface = LightOnSurface,
-    onSurfaceVariant = Color.Gray
+    surface = Color.White,
+    onSurface = Color(0xFF2D3436),
+    surfaceVariant = Color(0xFFF8F9FA),
+    onSurfaceVariant = Color(0xFF636E72)
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryOrangeDark,
-    background = DarkBackground,
-    surface = DarkSurface,
+    primary = Color(0xFFE67E22),
     onPrimary = Color.White,
-    onBackground = DarkOnBackground,
-    onSurface = DarkOnSurface,
-    onSurfaceVariant = Color.LightGray
+    surface = Color(0xFF1E1E1E),
+    onSurface = Color(0xFFF8F9FA),
+    surfaceVariant = Color(0xFF2C2C2C),
+    onSurfaceVariant = Color(0xFFB2BEC3)
 )
 
 @Composable
@@ -140,7 +138,6 @@ fun EventPulseTheme(
         ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
