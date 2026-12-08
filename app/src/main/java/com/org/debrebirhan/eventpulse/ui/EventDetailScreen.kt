@@ -1,7 +1,6 @@
 package com.org.debrebirhan.eventpulse.ui
 
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,15 +58,20 @@ fun EventDetailScreen(
     var inputCode by remember { mutableStateOf("") }
     var verificationResult by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
-    LaunchedEffect(event.id, isOrganizer) {
+    LaunchedEffect(event.id, isOrganizer, currentUserId) {
         if (isOrganizer) {
             isLoadingBookings = true
             eventViewModel.fetchEventBookings(event.id, event.title) { list ->
                 bookings = list
                 isLoadingBookings = false
             }
+        } else if (currentUserId.isNotEmpty()) {
+            eventViewModel.fetchMyTickets(currentUserId)
         }
     }
+    
+    val myTickets by eventViewModel.myTickets
+    val hasAlreadyBooked = myTickets.any { it.eventId == event.id }
 
     if (showDeleteDialog) {
         AlertDialog(
@@ -574,24 +578,18 @@ fun EventDetailScreen(
 
                 // --- BOOK TICKET BUTTON (ONLY FOR ATTENDEES - ORGANIZERS CANNOT BOOK TICKETS) ---
                 if (!isOrganizer) {
-                    val userTickets by authViewModel.userTickets.collectAsStateWithLifecycle()
-                    val hasAlreadyBooked = userTickets.any { it.eventId == event.id }
-
                     Button(
                         onClick = {
                             if (authViewModel.isUserLoggedIn()) {
-                                if (hasAlreadyBooked) {
-                                    // Optionally navigate to their tickets if they click it when disabled
-                                    navController.navigate(BottomNavItem.Tickets.route) {
-                                        popUpTo(BottomNavItem.Home.route)
-                                    }
-                                } else {
+                                if (!hasAlreadyBooked) {
                                     val encodedId = android.net.Uri.encode(event.id)
                                     val encodedTitle = android.net.Uri.encode(event.title)
                                     val encodedPrice = android.net.Uri.encode(event.price)
                                     val encodedDate = android.net.Uri.encode(event.date)
                                     val encodedTime = android.net.Uri.encode(event.time)
                                     navController.navigate("payment/$encodedId/$encodedTitle/$encodedPrice/$encodedDate?eventTime=$encodedTime")
+                                } else {
+                                    Toast.makeText(context, "You have already booked this event", Toast.LENGTH_SHORT).show()
                                 }
                             } else {
                                 navController.navigate("login")
@@ -600,9 +598,12 @@ fun EventDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
+                        enabled = !hasAlreadyBooked,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (hasAlreadyBooked) Color.Gray else eventColor
+                            containerColor = eventColor,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = Color.White
                         )
                     ) {
                         Text(
