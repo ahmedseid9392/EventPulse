@@ -6,7 +6,19 @@ import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Calendar, Users, Clock, ArrowRight, ShieldCheck, UserCheck } from "lucide-react";
+import { Calendar, Users, Clock, ArrowRight, ShieldCheck, UserCheck, TrendingUp, PieChart as PieIcon } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from "recharts";
 
 export default function DashboardPage() {
   const { user, isAdmin, loading } = useAuth();
@@ -17,6 +29,10 @@ export default function DashboardPage() {
   const [pendingEventsCount, setPendingEventsCount] = useState(0);
   const [pendingOrganizersCount, setPendingOrganizersCount] = useState(0);
 
+  // Breakdown Data for Charts
+  const [roleBreakdown, setRoleBreakdown] = useState<{ name: string; value: number }[]>([]);
+  const [eventStatusBreakdown, setEventStatusBreakdown] = useState<{ name: string; count: number }[]>([]);
+
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
       router.push("/login");
@@ -26,35 +42,59 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!user || !isAdmin) return;
 
-    // Listen to Approved Events Count
-    const approvedQ = query(collection(db, "events"), where("status", "==", "approved"));
-    const unsubApproved = onSnapshot(approvedQ, (snapshot) => {
-      setTotalApprovedEvents(snapshot.size);
+    // Listen to Events collection for charts & metrics
+    const unsubEvents = onSnapshot(collection(db, "events"), (snapshot) => {
+      let approved = 0;
+      let pending = 0;
+      let other = 0;
+
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const status = (data.status || "approved").toLowerCase();
+        if (status === "approved" || status === "published") approved++;
+        else if (status === "pending") pending++;
+        else other++;
+      });
+
+      setTotalApprovedEvents(approved);
+      setPendingEventsCount(pending);
+      setEventStatusBreakdown([
+        { name: "Live Approved", count: approved },
+        { name: "Pending Review", count: pending },
+        { name: "Other / Draft", count: other },
+      ]);
     });
 
-    // Listen to Pending Events Count
-    const pendingQ = query(collection(db, "events"), where("status", "==", "pending"));
-    const unsubPending = onSnapshot(pendingQ, (snapshot) => {
-      setPendingEventsCount(snapshot.size);
-    });
-
-    // Listen to Total Users & Pending Organizers
-    const usersQ = collection(db, "users");
-    const unsubUsers = onSnapshot(usersQ, (snapshot) => {
+    // Listen to Users collection for role chart
+    const unsubUsers = onSnapshot(collection(db, "users"), (snapshot) => {
       setTotalUsers(snapshot.size);
+      let attendees = 0;
+      let organizers = 0;
+      let admins = 0;
       let pendingOrgs = 0;
-      snapshot.forEach((doc) => {
-        const data = doc.data();
-        if (data.role === "Organizer" && data.isApproved !== true) {
-          pendingOrgs++;
+
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const role = data.role || "Attendee";
+        if (role === "admin") admins++;
+        else if (role === "Organizer") {
+          organizers++;
+          if (data.isApproved !== true) pendingOrgs++;
+        } else {
+          attendees++;
         }
       });
+
       setPendingOrganizersCount(pendingOrgs);
+      setRoleBreakdown([
+        { name: "Attendees", value: attendees },
+        { name: "Organizers", value: organizers },
+        { name: "Admins", value: admins },
+      ]);
     });
 
     return () => {
-      unsubApproved();
-      unsubPending();
+      unsubEvents();
       unsubUsers();
     };
   }, [user, isAdmin]);
@@ -67,12 +107,14 @@ export default function DashboardPage() {
     );
   }
 
+  const PIE_COLORS = ["#3498DB", "#9B59B6", "#E74C3C"];
+
   return (
     <div className="space-y-8">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-white tracking-tight">System Overview</h1>
-        <p className="text-zinc-400 mt-1">Real-time statistics and administrative status</p>
+        <p className="text-zinc-400 mt-1">Real-time statistics, analytics charts, and operational metrics</p>
       </div>
 
       {/* Metrics Grid */}
@@ -138,6 +180,66 @@ export default function DashboardPage() {
           <div className="mt-4">
             <h2 className="text-3xl font-extrabold text-white">{pendingOrganizersCount}</h2>
             <p className="text-xs text-purple-400 font-medium mt-1">Verification Needed</p>
+          </div>
+        </div>
+      </div>
+
+      {/* ANALYTICS CHARTS SECTION */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Event Distribution Bar Chart */}
+        <div className="bg-[#1E1E1E] border border-zinc-800 rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-[#D35400]" />
+              <h3 className="font-bold text-white text-lg">Event Status Distribution</h3>
+            </div>
+            <span className="text-xs text-zinc-400">Database Counts</span>
+          </div>
+          <div className="h-64 w-full pt-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={eventStatusBreakdown}>
+                <XAxis dataKey="name" stroke="#71717a" fontSize={12} />
+                <YAxis stroke="#71717a" fontSize={12} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: "#161616", borderColor: "#27272a", borderRadius: "12px", color: "#fff" }}
+                />
+                <Bar dataKey="count" fill="#D35400" radius={[8, 8, 0, 0]} barSize={45} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* User Roles Pie Chart */}
+        <div className="bg-[#1E1E1E] border border-zinc-800 rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+            <div className="flex items-center gap-2">
+              <PieIcon className="w-5 h-5 text-blue-400" />
+              <h3 className="font-bold text-white text-lg">User Role Distribution</h3>
+            </div>
+            <span className="text-xs text-zinc-400">Total: {totalUsers}</span>
+          </div>
+          <div className="h-64 w-full flex items-center justify-center">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={roleBreakdown}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={55}
+                  outerRadius={80}
+                  paddingAngle={5}
+                  dataKey="value"
+                >
+                  {roleBreakdown.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{ backgroundColor: "#161616", borderColor: "#27272a", borderRadius: "12px", color: "#fff" }}
+                />
+                <Legend formatter={(value) => <span className="text-xs text-zinc-300 font-medium">{value}</span>} />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
         </div>
       </div>
