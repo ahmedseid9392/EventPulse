@@ -85,34 +85,52 @@ fun PaymentScreen(
                             val userId = viewModel.currentUserId
 
                             if (userId != null) {
-                                val bookingId = UUID.randomUUID().toString()
-                                val ticketNumber = "EP-${(1000..9999).random()}"
-
-                                val bookingData = hashMapOf(
-                                    "bookingId" to bookingId,
-                                    "eventId" to eventId,
-                                    "userId" to userId,
-                                    "eventTitle" to eventName,
-                                    "eventDate" to combinedDateTime,
-                                    "price" to price,
-                                    "status" to "confirmed",
-                                    "ticketNumber" to ticketNumber,
-                                    "bookingDate" to System.currentTimeMillis()
-                                )
-
+                                // Double-check Firestore before saving to prevent duplicate bookings
                                 db.collection("bookings")
-                                    .document(bookingId)
-                                    .set(bookingData)
-                                    .addOnSuccessListener {
-                                        scheduleReminder(eventName, eventDate, eventTime)
-                                        viewModel.fetchUserTickets()
-                                        showSuccessDialog = false
-                                        isSaving = false
-                                        onPaymentSuccess()
+                                    .whereEqualTo("userId", userId)
+                                    .whereEqualTo("eventId", eventId)
+                                    .get()
+                                    .addOnSuccessListener { querySnapshot ->
+                                        if (!querySnapshot.isEmpty) {
+                                            isSaving = false
+                                            Toast.makeText(context, "You have already booked a ticket for this event.", Toast.LENGTH_LONG).show()
+                                            onPaymentSuccess() // Redirect them away from payment screen
+                                        } else {
+                                            // Proceed with saving the new ticket
+                                            val bookingId = UUID.randomUUID().toString()
+                                            val ticketNumber = "EP-${(1000..9999).random()}"
+
+                                            val bookingData = hashMapOf(
+                                                "bookingId" to bookingId,
+                                                "eventId" to eventId,
+                                                "userId" to userId,
+                                                "eventTitle" to eventName,
+                                                "eventDate" to combinedDateTime,
+                                                "price" to price,
+                                                "status" to "confirmed",
+                                                "ticketNumber" to ticketNumber,
+                                                "bookingDate" to System.currentTimeMillis()
+                                            )
+
+                                            db.collection("bookings")
+                                                .document(bookingId)
+                                                .set(bookingData)
+                                                .addOnSuccessListener {
+                                                    scheduleReminder(eventName, eventDate, eventTime)
+                                                    viewModel.fetchUserTickets()
+                                                    showSuccessDialog = false
+                                                    isSaving = false
+                                                    onPaymentSuccess()
+                                                }
+                                                .addOnFailureListener { e ->
+                                                    isSaving = false
+                                                    Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                                                }
+                                        }
                                     }
                                     .addOnFailureListener { e ->
                                         isSaving = false
-                                        Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Error checking existing tickets: ${e.message}", Toast.LENGTH_SHORT).show()
                                     }
                             } else {
                                 isSaving = false

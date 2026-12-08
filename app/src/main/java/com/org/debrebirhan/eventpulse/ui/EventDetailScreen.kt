@@ -22,8 +22,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.org.debrebirhan.eventpulse.data.Booking
 import com.org.debrebirhan.eventpulse.data.Event
+import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -572,15 +574,25 @@ fun EventDetailScreen(
 
                 // --- BOOK TICKET BUTTON (ONLY FOR ATTENDEES - ORGANIZERS CANNOT BOOK TICKETS) ---
                 if (!isOrganizer) {
+                    val userTickets by authViewModel.userTickets.collectAsStateWithLifecycle()
+                    val hasAlreadyBooked = userTickets.any { it.eventId == event.id }
+
                     Button(
                         onClick = {
                             if (authViewModel.isUserLoggedIn()) {
-                                val encodedId = android.net.Uri.encode(event.id)
-                                val encodedTitle = android.net.Uri.encode(event.title)
-                                val encodedPrice = android.net.Uri.encode(event.price)
-                                val encodedDate = android.net.Uri.encode(event.date)
-                                val encodedTime = android.net.Uri.encode(event.time)
-                                navController.navigate("payment/$encodedId/$encodedTitle/$encodedPrice/$encodedDate?eventTime=$encodedTime")
+                                if (hasAlreadyBooked) {
+                                    // Optionally navigate to their tickets if they click it when disabled
+                                    navController.navigate(BottomNavItem.Tickets.route) {
+                                        popUpTo(BottomNavItem.Home.route)
+                                    }
+                                } else {
+                                    val encodedId = android.net.Uri.encode(event.id)
+                                    val encodedTitle = android.net.Uri.encode(event.title)
+                                    val encodedPrice = android.net.Uri.encode(event.price)
+                                    val encodedDate = android.net.Uri.encode(event.date)
+                                    val encodedTime = android.net.Uri.encode(event.time)
+                                    navController.navigate("payment/$encodedId/$encodedTitle/$encodedPrice/$encodedDate?eventTime=$encodedTime")
+                                }
                             } else {
                                 navController.navigate("login")
                             }
@@ -589,10 +601,12 @@ fun EventDetailScreen(
                             .fillMaxWidth()
                             .height(56.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = eventColor)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (hasAlreadyBooked) Color.Gray else eventColor
+                        )
                     ) {
                         Text(
-                            text = "Book Ticket Now",
+                            text = if (hasAlreadyBooked) "Ticket Already Booked" else "Book Ticket Now",
                             color = Color.White,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
