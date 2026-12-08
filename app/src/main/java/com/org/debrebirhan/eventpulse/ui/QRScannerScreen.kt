@@ -545,6 +545,13 @@ private fun CameraPreviewView(
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
+    val isProcessingFrame = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+
+    LaunchedEffect(isScanActive) {
+        if (isScanActive) {
+            isProcessingFrame.set(false)
+        }
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -578,7 +585,7 @@ private fun CameraPreviewView(
 
                 imageAnalysis.setAnalyzer(cameraExecutor) { imageProxy ->
                     val mediaImage = imageProxy.image
-                    if (mediaImage != null && isScanActive) {
+                    if (mediaImage != null && isScanActive && !isProcessingFrame.get()) {
                         val image = InputImage.fromMediaImage(
                             mediaImage,
                             imageProxy.imageInfo.rotationDegrees
@@ -588,7 +595,9 @@ private fun CameraPreviewView(
                                 for (barcode in barcodes) {
                                     val rawValue = barcode.rawValue
                                     if (!rawValue.isNullOrBlank()) {
-                                        onQrCodeDetected(rawValue)
+                                        if (isProcessingFrame.compareAndSet(false, true)) {
+                                            onQrCodeDetected(rawValue)
+                                        }
                                         break
                                     }
                                 }
