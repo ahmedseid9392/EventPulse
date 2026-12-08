@@ -1,5 +1,4 @@
 # EventPulse
-#Existing project demo video https://www.youtube.com/watch?v=1WHdwkIvPak&t=47s
 
 EventPulse is a modern Android application designed for discovering local events, booking tickets, managing event listings, and handling administrative approvals. Built with Kotlin and Jetpack Compose, it supports multi-role user workflows (Attendees, Organizers, and Administrators) powered by Firebase Authentication and Cloud Firestore.
 
@@ -33,7 +32,10 @@ EventPulse is a modern Android application designed for discovering local events
 ## 🎥 Demo Video
 
 Watch a complete walkthrough of the EventPulse application workflow:
-👉 [EventPulse Demo Video on YouTube / Google Drive](https://www.youtube.com/watch?v=placeholder-eventpulse-demo) *(Replace with your actual screen recording or demo video link)*
+
+<video src="Docs/current_implemented_demo.mp4" controls width="100%"></video>
+
+> 🎬 [Watch / Download Video Demo (`Docs/current_implemented_demo.mp4`)](Docs/current_implemented_demo.mp4)
 
 ---
 

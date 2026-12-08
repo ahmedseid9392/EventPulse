@@ -23,29 +23,38 @@ service cloud.firestore {
       return isAuthenticated() && getUserData().role == 'Organizer';
     }
 
+    // Helper: Check if current user is the event organizer for this booking
+    function isEventOrganizerForBooking() {
+      return isAuthenticated() &&
+             isOrganizer() &&
+             (
+               (resource.data.organizerId == request.auth.uid) ||
+               (exists(/databases/$(database)/documents/events/$(resource.data.eventId)) &&
+                get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.organizerId == request.auth.uid)
+             );
+    }
+
+    // Helper: Ensure updates only modify check-in-related fields ('checkedIn', 'checkedInAt')
+    function isOnlyUpdatingCheckInFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checkedIn', 'checkedInAt']);
+    }
+
     // --- USERS COLLECTION ---
     match /users/{userId} {
-      // Authenticated users can read profile documents
       allow read: if isAuthenticated();
-      // Users can register/create their own profile document
       allow create: if isOwner(userId);
-      // Users can update their own document; Admins can update any user profile
       allow update: if isOwner(userId) || isAdmin();
-      // Only Admins can delete user profiles
       allow delete: if isAdmin();
     }
 
     // --- EVENTS COLLECTION ---
     match /events/{eventId} {
-      // Authenticated users can read events
       allow read: if isAuthenticated();
-      // Organizers can publish or save drafts without event-level admin approval.
       allow create: if isAuthenticated() &&
                     ((isOrganizer() &&
                       request.resource.data.organizerId == request.auth.uid &&
                       request.resource.data.status in ['published', 'draft']) ||
                      (isAdmin() && request.resource.data.organizerId == request.auth.uid));
-      // Organizers can only change or delete their own events; admins retain moderation access.
       allow update: if isAuthenticated() &&
                     ((isOrganizer() &&
                       resource.data.organizerId == request.auth.uid &&
@@ -57,14 +66,19 @@ service cloud.firestore {
 
     // --- BOOKINGS COLLECTION ---
     match /bookings/{bookingId} {
-      // Users can read their own bookings; Organizers can read bookings for their events; Admins can read all bookings
       allow read: if isAuthenticated();
-      // Authenticated users can create bookings under their own userId
       allow create: if isAuthenticated() &&
                     request.resource.data.userId == request.auth.uid;
-      // Users can update/cancel their own bookings; Admins can modify/delete any booking
-      allow update, delete: if isAuthenticated() &&
-                            (resource.data.userId == request.auth.uid || isAdmin());
+      // Users can update their own bookings; Admins can update any booking;
+      // Event organizers can update ONLY check-in fields for bookings of their own events
+      allow update: if isAuthenticated() &&
+                    (
+                      resource.data.userId == request.auth.uid ||
+                      isAdmin() ||
+                      (isEventOrganizerForBooking() && isOnlyUpdatingCheckInFields())
+                    );
+      allow delete: if isAuthenticated() &&
+                    (resource.data.userId == request.auth.uid || isAdmin());
     }
   }
 }

@@ -33,7 +33,8 @@ fun OrganizerDashboardScreen(
     onCreateEvent: () -> Unit,
     onSubscribe: () -> Unit,
     onEventClick: (String) -> Unit,
-    onEditEvent: (String) -> Unit
+    onEditEvent: (String) -> Unit,
+    onOpenScanner: (String?) -> Unit = {}
 ) {
     val eventPulseOrange = Color(0xFFD35400)
     val context = LocalContext.current
@@ -127,6 +128,9 @@ fun OrganizerDashboardScreen(
                             Icon(Icons.Default.WorkspacePremium, contentDescription = "Subscribe", tint = Color.Yellow)
                         }
                     }
+                    IconButton(onClick = { onOpenScanner(null) }) {
+                        Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan QR Code", tint = Color.White)
+                    }
                     IconButton(onClick = onLogout) {
                         Icon(Icons.Default.ExitToApp, contentDescription = "Logout", tint = Color.White)
                     }
@@ -196,6 +200,34 @@ fun OrganizerDashboardScreen(
                                 Text("$draftCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF39C12))
                             }
                         }
+                    }
+                }
+            }
+
+            // Quick QR Scanner Action Card
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clickable { onOpenScanner(null) },
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E88E5)),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text("Scan Attendee Tickets", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
+                                Text("Live Camera Scanner & Check-in", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                            }
+                        }
+                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.White)
                     }
                 }
             }
