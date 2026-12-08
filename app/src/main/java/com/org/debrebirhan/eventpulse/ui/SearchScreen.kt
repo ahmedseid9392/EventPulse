@@ -1,12 +1,10 @@
 package com.org.debrebirhan.eventpulse.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -15,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,13 +31,23 @@ fun SearchScreen(
 ) {
     val eventPulseOrange = Color(0xFFD35400)
     var searchQuery by remember { mutableStateOf("") }
-    val eventsList = eventViewModel.events.value
 
-    LaunchedEffect(Unit) {
-        eventViewModel.fetchEvents()
+    val userMap by authViewModel.userData.collectAsState()
+    val userRole = userMap?.get("role")?.toString() ?: "Attendee"
+    val currentUserId = authViewModel.currentUserId ?: ""
+    val isOrganizer = userRole == "Organizer"
+
+    LaunchedEffect(isOrganizer, currentUserId) {
+        if (isOrganizer && currentUserId.isNotEmpty()) {
+            eventViewModel.fetchOrganizerEvents(currentUserId)
+        } else {
+            eventViewModel.fetchEvents()
+        }
     }
 
-    val filteredEvents = eventsList.filter {
+    val sourceEvents = if (isOrganizer) eventViewModel.organizerEvents.value else eventViewModel.events.value
+
+    val filteredEvents = sourceEvents.filter {
         searchQuery.isBlank() ||
                 it.title.contains(searchQuery.trim(), ignoreCase = true) ||
                 it.description.contains(searchQuery.trim(), ignoreCase = true) ||
@@ -81,19 +88,32 @@ fun SearchScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = "Explore Events", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (isOrganizer) "Search Your Events" else "Explore & Search Events",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search by name or location...") },
+                        placeholder = {
+                            Text(if (isOrganizer) "Search your title, category, location..." else "Search title, category, location...")
+                        },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                                }
+                            }
+                        },
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = eventPulseOrange,
-                            focusedContainerColor = Color(0xFFF8F8F8),
-                            unfocusedContainerColor = Color(0xFFF8F8F8)
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
                         ),
                         singleLine = true
                     )
@@ -102,15 +122,36 @@ fun SearchScreen(
 
             item {
                 Column {
-                    Text(
-                        text = if (searchQuery.isEmpty()) "Featured Events" else "Search Results",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (isOrganizer) "Your Events (${filteredEvents.size})" else if (searchQuery.isEmpty()) "All Events" else "Search Results (${filteredEvents.size})",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (searchQuery.isNotEmpty()) {
+                            Text(
+                                text = "Clear",
+                                color = eventPulseOrange,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clickable { searchQuery = "" }
+                            )
+                        }
+                    }
 
                     if (filteredEvents.isEmpty()) {
-                        Text("No events found.", modifier = Modifier.padding(16.dp), color = Color.Gray)
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (isOrganizer) "No matching events found in your created events." else "No matching events found.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     } else {
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -127,7 +168,7 @@ fun SearchScreen(
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     Text(
-                        text = "Categories",
+                        text = "Filter by Category",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -137,7 +178,12 @@ fun SearchScreen(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                 rowItems.forEach { category ->
                                     CategoryItem(category = category) {
-                                        eventViewModel.fetchEventsByCategory(category.name)
+                                        searchQuery = category.name
+                                        if (isOrganizer && currentUserId.isNotEmpty()) {
+                                            eventViewModel.fetchOrganizerEvents(currentUserId)
+                                        } else {
+                                            eventViewModel.fetchEventsByCategory(category.name)
+                                        }
                                     }
                                 }
                             }

@@ -6,14 +6,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,23 +16,26 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.org.debrebirhan.eventpulse.data.ThemeMode
+import com.org.debrebirhan.eventpulse.data.ThemePreferences
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
+    val context = LocalContext.current
     val eventPulseOrange = Color(0xFFD35400)
-    val softGray = Color(0xFFF8F9FA)
 
-    // collectAsStateWithLifecycle
     val userData by authViewModel.userData.collectAsStateWithLifecycle()
     val userEmail = authViewModel.currentUserEmail ?: "No Email"
+    val currentThemeMode by ThemePreferences.themeMode.collectAsState()
 
     LaunchedEffect(Unit) {
         authViewModel.fetchUserProfile()
@@ -47,32 +45,27 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("My Profile", fontWeight = FontWeight.Bold) },
-                actions = {
-                    IconButton(onClick = {  }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.Gray)
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.White)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             )
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)
                 .padding(padding)
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
-
+            Spacer(modifier = Modifier.height(20.dp))
 
             val profileImageUrl = userData?.get("profileImageUrl")?.toString()
                 ?: userData?.get("photoUrl")?.toString()
 
             Box(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(110.dp)
                     .clip(CircleShape)
                     .background(
                         Brush.linearGradient(
@@ -94,29 +87,29 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
-                        modifier = Modifier.size(70.dp),
+                        modifier = Modifier.size(60.dp),
                         tint = eventPulseOrange
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = userData?.get("fullName")?.toString() ?: "Loading...",
-                fontSize = 26.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF2D3436)
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             val roleText = userData?.get("role")?.toString() ?: "Attendee"
             Text(
                 text = if (roleText == "Attendee") "Attendee (Event Enthusiast)" else roleText,
                 fontSize = 14.sp,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             val userPhone = userData?.get("phoneNumber")?.toString()
                 ?: userData?.get("phone")?.toString()
@@ -125,12 +118,12 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = softGray),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     InfoRow(icon = Icons.Default.Email, label = "Email Address", value = userEmail)
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp), thickness = 0.8.dp, color = Color.LightGray.copy(alpha = 0.5f))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.8.dp, color = Color.LightGray.copy(alpha = 0.3f))
                     InfoRow(
                         icon = Icons.Default.Phone,
                         label = "Phone Number",
@@ -139,8 +132,48 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // THEME PREFERENCE CARD (LIGHT / DARK / SYSTEM)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Palette, contentDescription = null, tint = eventPulseOrange)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("App Theme Preference", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(
+                            ThemeMode.LIGHT to "Light",
+                            ThemeMode.DARK to "Dark",
+                            ThemeMode.SYSTEM to "System"
+                        ).forEach { (mode, label) ->
+                            val isSelected = currentThemeMode == mode
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { ThemePreferences.setThemeMode(context, mode) },
+                                label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                                modifier = Modifier.weight(1f),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = eventPulseOrange,
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             Button(
                 onClick = {
@@ -151,7 +184,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(58.dp),
+                    .height(54.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE74C3C)),
                 shape = RoundedCornerShape(16.dp),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
@@ -165,11 +198,10 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
 
             Spacer(modifier = Modifier.weight(1f))
 
-
             Surface(
-                color = softGray,
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.padding(bottom = 20.dp)
+                modifier = Modifier.padding(bottom = 16.dp)
             ) {
                 Text(
                     text = "Event Pulse v1.0.4",
@@ -192,7 +224,7 @@ fun InfoRow(icon: ImageVector, label: String, value: String) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color.White),
+                .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -206,8 +238,8 @@ fun InfoRow(icon: ImageVector, label: String, value: String) {
         Spacer(modifier = Modifier.width(16.dp))
 
         Column {
-            Text(text = label, fontSize = 12.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
-            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2D3436))
+            Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }

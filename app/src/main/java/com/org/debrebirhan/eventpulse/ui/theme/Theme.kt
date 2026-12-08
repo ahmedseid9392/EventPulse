@@ -1,9 +1,12 @@
 package com.org.debrebirhan.eventpulse.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -11,6 +14,7 @@ import androidx.compose.ui.text.googlefonts.Font
 import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.sp
 import com.org.debrebirhan.eventpulse.R
+import com.org.debrebirhan.eventpulse.data.ThemeMode
 
 val provider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
@@ -106,14 +110,38 @@ val EventPulseTypography = Typography(
     )
 )
 
-private val LightColorScheme = lightColorScheme()
+private val LightColorScheme = lightColorScheme(
+    primary = Color(0xFFD35400),
+    onPrimary = Color.White,
+    surface = Color.White,
+    onSurface = Color(0xFF2D3436),
+    surfaceVariant = Color(0xFFF8F9FA),
+    onSurfaceVariant = Color(0xFF636E72)
+)
+
+private val DarkColorScheme = darkColorScheme(
+    primary = Color(0xFFE67E22),
+    onPrimary = Color.White,
+    surface = Color(0xFF1E1E1E),
+    onSurface = Color(0xFFF8F9FA),
+    surfaceVariant = Color(0xFF2C2C2C),
+    onSurfaceVariant = Color(0xFFB2BEC3)
+)
 
 @Composable
 fun EventPulseTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
+    val darkTheme = when (themeMode) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+
     MaterialTheme(
-        colorScheme = LightColorScheme,
+        colorScheme = colorScheme,
         typography = EventPulseTypography,
         content = content
     )
