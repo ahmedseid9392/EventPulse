@@ -22,11 +22,15 @@ import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
+import com.org.debrebirhan.eventpulse.data.Booking
+import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaymentScreen(
     viewModel: AuthViewModel,
+    eventViewModel: EventViewModel = viewModel(),
     eventId: String = "",
     eventName: String,
     eventDate: String,
@@ -100,32 +104,33 @@ fun PaymentScreen(
                                             val bookingId = UUID.randomUUID().toString()
                                             val ticketNumber = "EP-${(1000..9999).random()}"
 
-                                            val bookingData = hashMapOf(
-                                                "bookingId" to bookingId,
-                                                "eventId" to eventId,
-                                                "userId" to userId,
-                                                "eventTitle" to eventName,
-                                                "eventDate" to combinedDateTime,
-                                                "price" to price,
-                                                "status" to "confirmed",
-                                                "ticketNumber" to ticketNumber,
-                                                "bookingDate" to System.currentTimeMillis()
+                                            val newBooking = Booking(
+                                                bookingId = bookingId,
+                                                eventId = eventId,
+                                                userId = userId,
+                                                eventTitle = eventName,
+                                                eventDate = combinedDateTime,
+                                                price = price,
+                                                status = "confirmed",
+                                                ticketNumber = ticketNumber,
+                                                bookingDate = System.currentTimeMillis()
                                             )
 
-                                            db.collection("bookings")
-                                                .document(bookingId)
-                                                .set(bookingData)
-                                                .addOnSuccessListener {
+                                            eventViewModel.bookTicketTransactionally(
+                                                booking = newBooking,
+                                                onSuccess = {
                                                     scheduleReminder(eventName, eventDate, eventTime)
                                                     viewModel.fetchUserTickets()
                                                     showSuccessDialog = false
                                                     isSaving = false
                                                     onPaymentSuccess()
-                                                }
-                                                .addOnFailureListener { e ->
+                                                },
+                                                onError = { errorMessage ->
                                                     isSaving = false
-                                                    Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                                                    showSuccessDialog = false
+                                                    Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
                                                 }
+                                            )
                                         }
                                     }
                                     .addOnFailureListener { e ->
