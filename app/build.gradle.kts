@@ -80,6 +80,9 @@ dependencies {
     // Image Loading
     implementation("io.coil-kt:coil-compose:2.6.0")
 
+    // OpenStreetMap (OsmDroid)
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
+
     // Utilities
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.zxing:core:3.5.1")
