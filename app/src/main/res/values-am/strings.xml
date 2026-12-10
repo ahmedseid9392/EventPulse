@@ -20,4 +20,111 @@
     <string name="pay_now">አሁን ክፈሉ</string>
     <string name="checkout">ክፍያ ፈጽም</string>
     <string name="about_this_event">ስለዚህ ዝግጅት</string>
+
+    <!-- Profile -->
+    <string name="my_profile">የእኔ ፕሮፋይል</string>
+    <string name="email_address">የኢሜይል አድራሻ</string>
+    <string name="phone_number">ስልክ ቁጥር</string>
+    <string name="not_set">አልተሞላም</string>
+    <string name="app_theme_preference">የገጽታ ምርጫ</string>
+    <string name="theme_light">ብርሃን</string>
+    <string name="theme_dark">ጨለማ</string>
+    <string name="theme_system">ሲስተም</string>
+    <string name="log_out">ውጣ</string>
+
+    <!-- Home -->
+    <string name="welcome_to_event_pulse">እንኳን ወደ ኢቨንት ፐልስ በደህና መጡ!</string>
+    <string name="welcome_user">እንኳን ደህና መጡ, %s!</string>
+    <string name="discover_amazing_events">አስደናቂ ዝግጅቶችን እና ትርኢቶችን ያግኙ</string>
+    <string name="signup_to_book">ተወዳጅ ዝግጅቶችዎን ለመግዛት ይመዝገቡ</string>
+    <string name="loading_events">አስደናቂ ዝግጅቶችን በመጫን ላይ...</string>
+    <string name="no_events_found">ምንም ዝግጅት አልተገኘም</string>
+    <string name="check_back_later">በኋላ ተመልሰው ይሞክሩ ወይም ገጹን ያድሱ።</string>
+    <string name="refresh_feed">ገጹን አድስ</string>
+    <string name="featured_events">ተመራጭ ዝግጅቶች</string>
+    <string name="categories">ምድቦች</string>
+    <string name="featured_hero">ተመራጭ</string>
+    <string name="view_detail">ዝርዝር ይመልከቱ</string>
+
+    <!-- Search -->
+    <string name="search_organizer_hint">የእርስዎን ርዕስ፣ ምድብ፣ አካባቢ ይፈልጉ...</string>
+    <string name="search_hint">ርዕስ፣ ምድብ፣ አካባቢ ይፈልጉ...</string>
+    <string name="your_events_count">የእርስዎ ዝግጅቶች (%d)</string>
+    <string name="all_events">ሁሉም ዝግጅቶች</string>
+    <string name="search_results_count">የፍለጋ ውጤቶች (%d)</string>
+    <string name="clear">አጽዳ</string>
+    <string name="no_matching_events_organizer">በእርስዎ የተፈጠሩ ዝግጅቶች ውስጥ ምንም የሚዛመድ ዝግጅት አልተገኘም።</string>
+    <string name="no_matching_events">ምንም የሚዛመድ ዝግጅት አልተገኘም።</string>
+    <string name="filter_by_category">በምድብ አጣራ</string>
+    <string name="explore_search_events">ዝግጅቶችን ያስሱ እና ይፈልጉ</string>
+    <string name="search_your_events">የእርስዎን ዝግጅቶች ይፈልጉ</string>
+
+    <!-- Tickets -->
+    <string name="my_digital_tickets">የእኔ ዲጂታል ቲኬቶች</string>
+    <string name="no_tickets_booked_yet">እስካሁን የተገዛ ቲኬት የለም</string>
+    <string name="explore_and_book_passes">ዝግጅቶችን ያስሱ እና ቲኬትዎን ይግዙ።</string>
+    <string name="ticket_deleted">ቲኬቱ ተሰርዟል</string>
+    <string name="digital_ticket_saved">ዲጂታል ቲኬቱ ወደ ጋለሪ ተቀምጧል</string>
+    <string name="status_checked_in">ተገኝቷል</string>
+    <string name="status_active_pass">ገባሪ ቲኬት</string>
+    <string name="save">አስቀምጥ</string>
+    <string name="delete">አጥፋ</string>
+
+    <!-- Organizer Dashboard -->
+    <string name="organizer_dashboard">የአዘጋጅ ዳሽቦርድ</string>
+    <string name="delete_event_title">ዝግጅትን ሰርዝ?</string>
+    <string name="delete_event_message">\'%s\'ን በቋሚነት ሰርዝ?</string>
+    <string name="event_deleted">ዝግጅቱ ተሰርዟል።</string>
+    <string name="could_not_delete_event">ዝግጅቱን መሰረዝ አልተቻለም: %s</string>
+    <string name="cancel">ተወው</string>
+    <string name="welcome_back_organizer">እንኳን ደህና መጡ፣ አዘጋጅ!</string>
+    <string name="manage_monitor_events">ዝግጅቶችዎን ያስተዳድሩ እና ይቆጣጠሩ</string>
+    <string name="total">ጠቅላላ</string>
+    <string name="published">የታተመ</string>
+    <string name="drafts">ረቂቆች</string>
+    <string name="scan_attendee_tickets">የተሳታፊ ቲኬቶችን ይቃኙ</string>
+    <string name="live_camera_scanner">የቀጥታ ካሜራ ስካነር እና መግቢያ</string>
+    <string name="subscribe">ይመዝገቡ</string>
+    <string name="loading_your_events">የእርስዎን ዝግጅቶች በመጫን ላይ...</string>
+    <string name="no_events_created_yet">እስካሁን ምንም ዝግጅት አልተፈጠረም</string>
+    <string name="create_event">ዝግጅት ፍጠር</string>
+    <string name="your_events">የእርስዎ ዝግጅቶች</string>
+    <string name="edit">አስተካክል</string>
+
+    <!-- Create Event -->
+    <string name="free_limit_reached">የነጻ ገደብ ላይ ደርሰዋል</string>
+    <string name="free_limit_message">የ3 ዝግጅቶች ነጻ ገደብ ላይ ደርሰዋል። ያልተገደበ ዝግጅት ለመፍጠር እባክዎ ኦርጋናይዘር ፕሮ (በወር 500 ብር) ይመዝገቡ።</string>
+    <string name="subscribe_via_chapa">በቻፓ ይመዝገቡ</string>
+    <string name="go_back">ወደ ኋላ ተመለስ</string>
+    <string name="ok">እሺ</string>
+    <string name="add_event_poster">የዝግጅት ፖስተር ያክሉ</string>
+    <string name="event_title">የዝግጅቱ ርዕስ</string>
+    <string name="category">ምድብ</string>
+    <string name="event_status">የዝግጅቱ ሁኔታ</string>
+    <string name="event_date">የዝግጅቱ ቀን</string>
+    <string name="event_time">የዝግጅቱ ሰዓት</string>
+    <string name="price_etb">ዋጋ (በብር)</string>
+    <string name="capacity">አቅም</string>
+    <string name="venue_location">የአዘጋጅ ቦታ</string>
+    <string name="description">መግለጫ</string>
+    <string name="create_new_event">አዲስ ዝግጅት ፍጠር</string>
+    <string name="event_published">ዝግጅቱ ታትሟል!</string>
+    <string name="event_saved_draft">ዝግጅቱ እንደ ረቂቅ ተቀምጧል።</string>
+    <string name="error_message">ስህተት: %s</string>
+
+    <!-- Update Event -->
+    <string name="update_event">ዝግጅት አዘምን</string>
+    <string name="location">አካባቢ</string>
+    <string name="date">ቀን</string>
+    <string name="save_changes">ለውጦችን አስቀምጥ</string>
+
+    <!-- Organizer Waiting -->
+    <string name="organizer_verification">የአዘጋጅ ማረጋገጫ</string>
+    <string name="tap_upload_id">መታወቂያ/ማረጋገጫ ፋይል ለመጫን ይንኩ</string>
+    <string name="supported_images">የሚደገፉት: ምስሎች (PNG, JPG)</string>
+    <string name="details_admin_hint">ዝርዝሮች / ለአድሚን ማብራሪያ</string>
+    <string name="details_admin_placeholder">የድርጅት ዝርዝሮችን፣ የንግድ ፈቃድ መረጃን፣ ወይም የግንኙነት ማስታወሻዎችን ያቅርቡ...</string>
+    <string name="details_sent_admin">ዝርዝሮች ለአድሚን ተልከዋል!</string>
+    <string name="send_details_admin">ዝርዝሮችን ለአድሚን ላክ</string>
+    <string name="check_approval_status">የእውቅና ሁኔታን ያረጋግጡ</string>
 </resources>

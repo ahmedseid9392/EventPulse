@@ -47,7 +47,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("My Profile", fontWeight = FontWeight.Bold) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.my_profile), fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -125,12 +125,12 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    InfoRow(icon = Icons.Default.Email, label = "Email Address", value = userEmail)
+                    InfoRow(icon = Icons.Default.Email, label = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.email_address), value = userEmail)
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.8.dp, color = Color.LightGray.copy(alpha = 0.3f))
                     InfoRow(
                         icon = Icons.Default.Phone,
-                        label = "Phone Number",
-                        value = if (userPhone.isEmpty()) "Not set" else userPhone
+                        label = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.phone_number),
+                        value = if (userPhone.isEmpty()) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.not_set) else userPhone
                     )
                 }
             }
@@ -148,7 +148,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Palette, contentDescription = null, tint = eventPulseOrange)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("App Theme Preference", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_theme_preference), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -156,9 +156,9 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf(
-                            ThemeMode.LIGHT to "Light",
-                            ThemeMode.DARK to "Dark",
-                            ThemeMode.SYSTEM to "System"
+                            ThemeMode.LIGHT to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.theme_light),
+                            ThemeMode.DARK to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.theme_dark),
+                            ThemeMode.SYSTEM to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.theme_system)
                         ).forEach { (mode, label) ->
                             val isSelected = currentThemeMode == mode
                             FilterChip(
@@ -240,7 +240,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = Color.White)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text("Log Out", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.log_out), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
 

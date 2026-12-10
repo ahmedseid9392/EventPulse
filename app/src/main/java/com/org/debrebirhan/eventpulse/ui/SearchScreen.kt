@@ -67,7 +67,7 @@ fun SearchScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Event Pulse", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_name), color = Color.White, fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = eventPulseOrange),
                 actions = {
                     IconButton(onClick = {
@@ -89,7 +89,7 @@ fun SearchScreen(
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = if (isOrganizer) "Search Your Events" else "Explore & Search Events",
+                        text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_your_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.explore_search_events),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -99,7 +99,7 @@ fun SearchScreen(
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
-                            Text(if (isOrganizer) "Search your title, category, location..." else "Search title, category, location...")
+                            Text(if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_organizer_hint) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_hint))
                         },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         trailingIcon = {
@@ -128,13 +128,13 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isOrganizer) "Your Events (${filteredEvents.size})" else if (searchQuery.isEmpty()) "All Events" else "Search Results (${filteredEvents.size})",
+                            text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.your_events_count, filteredEvents.size) else if (searchQuery.isEmpty()) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.all_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_results_count, filteredEvents.size),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
                         if (searchQuery.isNotEmpty()) {
                             Text(
-                                text = "Clear",
+                                text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.clear),
                                 color = eventPulseOrange,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.clickable { searchQuery = "" }
@@ -148,7 +148,7 @@ fun SearchScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (isOrganizer) "No matching events found in your created events." else "No matching events found.",
+                                text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_matching_events_organizer) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_matching_events),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -168,7 +168,7 @@ fun SearchScreen(
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     Text(
-                        text = "Filter by Category",
+                        text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.filter_by_category),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)

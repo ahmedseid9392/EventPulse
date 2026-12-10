@@ -99,7 +99,7 @@ fun saveTicketAsImage(context: Context, eventName: String, ticketId: String) {
         out.close()
 
         context.sendBroadcast(Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file)))
-        Toast.makeText(context, "Digital Ticket saved to Gallery", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(com.org.debrebirhan.eventpulse.R.string.digital_ticket_saved), Toast.LENGTH_LONG).show()
 
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
@@ -130,7 +130,7 @@ fun MyTicketsScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("My Digital Tickets", fontWeight = FontWeight.Bold) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.my_digital_tickets), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(
                         onClick = {
@@ -157,9 +157,9 @@ fun MyTicketsScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.ConfirmationNumber, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("No tickets booked yet", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_tickets_booked_yet), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Explore events and book your passes.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.explore_and_book_passes), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         } else {
@@ -172,7 +172,7 @@ fun MyTicketsScreen(
                         ticket = ticket,
                         onDelete = {
                             eventViewModel.deleteTicket(ticket.bookingId)
-                            Toast.makeText(navController.context, "Ticket Deleted", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(navController.context, navController.context.getString(com.org.debrebirhan.eventpulse.R.string.ticket_deleted), Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -294,7 +294,7 @@ fun TicketItem(
                         ) {
                             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Save", fontSize = 12.sp)
+                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.save), fontSize = 12.sp)
                         }
 
                         Button(
@@ -304,7 +304,7 @@ fun TicketItem(
                         ) {
                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Delete", fontSize = 12.sp)
+                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete), fontSize = 12.sp)
                         }
                     }
                 }

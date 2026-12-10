@@ -75,7 +75,7 @@ fun OrganizerWaitingScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Organizer Verification", fontWeight = FontWeight.Bold, color = Color.White) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.organizer_verification), fontWeight = FontWeight.Bold, color = Color.White) },
                 actions = {
                     IconButton(onClick = { authViewModel.fetchUserProfile() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White)
@@ -185,8 +185,8 @@ fun OrganizerWaitingScreen(
                             modifier = Modifier.size(44.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("Tap to upload ID / Verification File", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        Text("Supported: Images (PNG, JPG)", color = Color.Gray, fontSize = 12.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.tap_upload_id), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.supported_images), color = Color.Gray, fontSize = 12.sp)
                     }
                 }
             }
@@ -194,8 +194,8 @@ fun OrganizerWaitingScreen(
             OutlinedTextField(
                 value = notesText,
                 onValueChange = { notesText = it },
-                label = { Text("Details / Explanation for Admin") },
-                placeholder = { Text("Provide organization details, business license info, or contact notes...") },
+                label = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.details_admin_hint)) },
+                placeholder = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.details_admin_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 4,
                 shape = RoundedCornerShape(12.dp)
@@ -229,7 +229,7 @@ fun OrganizerWaitingScreen(
                             isLoading = false
                             if (success) {
                                 message = "Verification submitted successfully! Please wait for Admin approval."
-                                Toast.makeText(context, "Details sent to Admin!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(com.org.debrebirhan.eventpulse.R.string.details_sent_admin), Toast.LENGTH_SHORT).show()
                             } else {
                                 message = err ?: "Failed to submit details."
                             }
@@ -259,7 +259,7 @@ fun OrganizerWaitingScreen(
                 if (isLoading) {
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
                 } else {
-                    Text("Send Details to Admin", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.send_details_admin), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -270,7 +270,7 @@ fun OrganizerWaitingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Check Approval Status")
+                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.check_approval_status))
             }
         }
     }
