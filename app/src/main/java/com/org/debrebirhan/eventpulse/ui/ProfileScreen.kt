@@ -25,6 +25,8 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.org.debrebirhan.eventpulse.data.ThemeMode
 import com.org.debrebirhan.eventpulse.data.ThemePreferences
+import com.org.debrebirhan.eventpulse.data.LanguagePreferences
+import android.app.Activity
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,6 +38,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     val userData by authViewModel.userData.collectAsStateWithLifecycle()
     val userEmail = authViewModel.currentUserEmail ?: "No Email"
     val currentThemeMode by ThemePreferences.themeMode.collectAsState()
+    val currentLanguage by LanguagePreferences.language.collectAsState()
 
     LaunchedEffect(Unit) {
         authViewModel.fetchUserProfile()
@@ -161,6 +164,51 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { ThemePreferences.setThemeMode(context, mode) },
+                                label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                                modifier = Modifier.weight(1f),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = eventPulseOrange,
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // LANGUAGE PREFERENCE CARD
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Language, contentDescription = null, tint = eventPulseOrange)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.language), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(
+                            "en" to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.english),
+                            "am" to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.amharic)
+                        ).forEach { (code, label) ->
+                            val isSelected = currentLanguage == code
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    if (!isSelected) {
+                                        LanguagePreferences.setLanguage(context, code)
+                                        (context as? Activity)?.recreate()
+                                    }
+                                },
                                 label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                                 modifier = Modifier.weight(1f),
                                 colors = FilterChipDefaults.filterChipColors(

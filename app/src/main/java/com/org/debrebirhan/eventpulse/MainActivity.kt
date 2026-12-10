@@ -25,7 +25,22 @@ import com.org.debrebirhan.eventpulse.ui.theme.EventPulseTheme
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
+import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
+import com.org.debrebirhan.eventpulse.data.LanguagePreferences
+
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        LanguagePreferences.init(newBase)
+        val lang = LanguagePreferences.language.value
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = Configuration(newBase.resources.configuration)
+        config.setLocale(locale)
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

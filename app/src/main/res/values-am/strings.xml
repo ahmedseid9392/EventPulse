@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EventPulse</string>
+    <string name="home">ዋና ገጽ</string>
+    <string name="search">ፈልግ</string>
+    <string name="tickets">ቲኬቶች</string>
+    <string name="profile">ፕሮፋይል</string>
+    <string name="dashboard">ዳሽቦርድ</string>
+    <string name="settings">ቅንብሮች</string>
+    <string name="language">ቋንቋ (Language)</string>
+    <string name="english">English</string>
+    <string name="amharic">አማርኛ (Amharic)</string>
+    <string name="login">ግባ</string>
+    <string name="signup">ይመዝገቡ</string>
+    <string name="logout">ውጣ</string>
+    <string name="event_details">የዝግጅት ዝርዝሮች</string>
+    <string name="book_ticket_now">አሁን ቲኬት ይግዙ</string>
+    <string name="ticket_already_booked">ቲኬት አስቀድሞ ተገዝቷል</string>
+    <string name="payment">ክፍያ</string>
+    <string name="pay_now">አሁን ክፈሉ</string>
+    <string name="checkout">ክፍያ ፈጽም</string>
+    <string name="about_this_event">ስለዚህ ዝግጅት</string>
+</resources>

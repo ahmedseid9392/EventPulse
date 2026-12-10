@@ -19,9 +19,12 @@ import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
+import androidx.compose.ui.res.stringResource
+import com.org.debrebirhan.eventpulse.R
+
 data class BottomBarTab(
     val route: String,
-    val title: String,
+    val titleResId: Int,
     val icon: ImageVector
 )
 
@@ -44,17 +47,17 @@ fun EventPulseBottomNavigation(
         listOf(
             BottomBarTab(
                 route = "organizer_dashboard",
-                title = "Dashboard",
+                titleResId = R.string.dashboard,
                 icon = Icons.Default.Dashboard
             ),
             BottomBarTab(
                 route = BottomNavItem.Search.route,
-                title = BottomNavItem.Search.title,
+                titleResId = BottomNavItem.Search.titleResId,
                 icon = BottomNavItem.Search.icon
             ),
             BottomBarTab(
                 route = BottomNavItem.Profile.route,
-                title = BottomNavItem.Profile.title,
+                titleResId = BottomNavItem.Profile.titleResId,
                 icon = BottomNavItem.Profile.icon
             )
         )
@@ -62,22 +65,22 @@ fun EventPulseBottomNavigation(
         listOf(
             BottomBarTab(
                 route = BottomNavItem.Home.route,
-                title = BottomNavItem.Home.title,
+                titleResId = BottomNavItem.Home.titleResId,
                 icon = BottomNavItem.Home.icon
             ),
             BottomBarTab(
                 route = BottomNavItem.Search.route,
-                title = BottomNavItem.Search.title,
+                titleResId = BottomNavItem.Search.titleResId,
                 icon = BottomNavItem.Search.icon
             ),
             BottomBarTab(
                 route = BottomNavItem.Tickets.route,
-                title = BottomNavItem.Tickets.title,
+                titleResId = BottomNavItem.Tickets.titleResId,
                 icon = BottomNavItem.Tickets.icon
             ),
             BottomBarTab(
                 route = BottomNavItem.Profile.route,
-                title = BottomNavItem.Profile.title,
+                titleResId = BottomNavItem.Profile.titleResId,
                 icon = BottomNavItem.Profile.icon
             )
         )
@@ -97,14 +100,14 @@ fun EventPulseBottomNavigation(
                 icon = {
                     Icon(
                         imageVector = item.icon,
-                        contentDescription = item.title,
+                        contentDescription = stringResource(item.titleResId),
                         modifier = Modifier.size(if (isSelected) 28.dp else 24.dp),
                         tint = if (isSelected) eventPulseOrange else inactiveColor
                     )
                 },
                 label = {
                     Text(
-                        text = item.title,
+                        text = stringResource(item.titleResId),
                         fontSize = 11.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = if (isSelected) eventPulseOrange else inactiveColor

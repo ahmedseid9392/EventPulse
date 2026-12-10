@@ -153,7 +153,7 @@ fun PaymentScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Payment", fontWeight = FontWeight.Bold) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.payment), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -169,7 +169,7 @@ fun PaymentScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = "Checkout", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
+            Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.checkout), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -246,7 +246,7 @@ fun PaymentScreen(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
             ) {
-                Text(text = "Pay Now", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.pay_now), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
