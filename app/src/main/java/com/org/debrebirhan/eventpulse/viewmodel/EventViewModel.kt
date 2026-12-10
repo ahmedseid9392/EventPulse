@@ -241,6 +241,45 @@ class EventViewModel : ViewModel() {
             }
     }
 
+    // ---------------- BOOK TICKET TRANSACTIONALLY ----------------
+    fun bookTicketTransactionally(
+        booking: Booking,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val eventRef = db.collection("events").document(booking.eventId)
+        val bookingRef = db.collection("bookings").document(booking.bookingId)
+
+        db.runTransaction { transaction ->
+            val eventSnapshot = transaction.get(eventRef)
+
+            if (!eventSnapshot.exists()) {
+                throw Exception("Event does not exist.")
+            }
+
+            val capacityString = eventSnapshot.getString("capacity") ?: "0"
+            val capacity = capacityString.toIntOrNull() ?: 0
+            val bookedCount = eventSnapshot.getLong("bookedCount")?.toInt() ?: 0
+
+            if (bookedCount >= capacity) {
+                throw Exception("Event is fully booked.")
+            }
+
+            // Increment the booked count on the event
+            transaction.update(eventRef, "bookedCount", bookedCount + 1)
+
+            // Save the booking document
+            transaction.set(bookingRef, booking)
+            
+            null
+        }.addOnSuccessListener {
+            fetchMyTickets(booking.userId)
+            onSuccess()
+        }.addOnFailureListener { e ->
+            onError(e.message ?: "Failed to book ticket due to capacity.")
+        }
+    }
+
     // ---------------- FETCH EVENT BOOKINGS (FOR ORGANIZER) ----------------
     fun fetchEventBookings(eventId: String, eventTitle: String = "", onResult: (List<Booking>) -> Unit) {
         if (eventId.isBlank() && eventTitle.isBlank()) {

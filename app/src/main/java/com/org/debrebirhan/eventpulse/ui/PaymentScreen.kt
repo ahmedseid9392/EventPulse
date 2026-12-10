@@ -29,11 +29,15 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
+import com.org.debrebirhan.eventpulse.data.Booking
+import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaymentScreen(
     viewModel: AuthViewModel,
+    eventViewModel: EventViewModel = viewModel(),
     eventId: String = "",
     eventName: String,
     eventDate: String,
@@ -291,8 +295,64 @@ fun PaymentScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        showSuccessDialog = false
-                        onPaymentSuccess()
+                        if (!isSaving) {
+                            isSaving = true
+                            val userId = viewModel.currentUserId
+
+                            if (userId != null) {
+                                // Double-check Firestore before saving to prevent duplicate bookings
+                                db.collection("bookings")
+                                    .whereEqualTo("userId", userId)
+                                    .whereEqualTo("eventId", eventId)
+                                    .get()
+                                    .addOnSuccessListener { querySnapshot ->
+                                        if (!querySnapshot.isEmpty) {
+                                            isSaving = false
+                                            Toast.makeText(context, "You have already booked a ticket for this event.", Toast.LENGTH_LONG).show()
+                                            onPaymentSuccess() // Redirect them away from payment screen
+                                        } else {
+                                            // Proceed with saving the new ticket
+                                            val bookingId = UUID.randomUUID().toString()
+                                            val ticketNumber = "EP-${(1000..9999).random()}"
+
+                                            val newBooking = Booking(
+                                                bookingId = bookingId,
+                                                eventId = eventId,
+                                                userId = userId,
+                                                eventTitle = eventName,
+                                                eventDate = combinedDateTime,
+                                                price = price,
+                                                status = "confirmed",
+                                                ticketNumber = ticketNumber,
+                                                bookingDate = System.currentTimeMillis()
+                                            )
+
+                                            eventViewModel.bookTicketTransactionally(
+                                                booking = newBooking,
+                                                onSuccess = {
+                                                    scheduleReminder(eventName, eventDate, eventTime)
+                                                    viewModel.fetchUserTickets()
+                                                    showSuccessDialog = false
+                                                    isSaving = false
+                                                    onPaymentSuccess()
+                                                },
+                                                onError = { errorMessage ->
+                                                    isSaving = false
+                                                    showSuccessDialog = false
+                                                    Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+                                                }
+                                            )
+                                        }
+                                    }
+                                    .addOnFailureListener { e ->
+                                        isSaving = false
+                                        Toast.makeText(context, "Error checking existing tickets: ${e.message}", Toast.LENGTH_SHORT).show()
+                                    }
+                            } else {
+                                isSaving = false
+                                Toast.makeText(context, "User not found!", Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
                 ) {

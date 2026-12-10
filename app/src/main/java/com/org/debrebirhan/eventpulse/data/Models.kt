@@ -33,6 +33,7 @@ data class Event(
     val imageUrl: String = "",
     val price: String = "0",
     val capacity: String = "0",
+    val bookedCount: Int = 0,
     val status: String = "published",
     val createdAt: Long = 0L
 )
