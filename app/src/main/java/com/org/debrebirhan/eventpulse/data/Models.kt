@@ -26,11 +26,14 @@ data class Event(
     val date: String = "",
     val time: String = "",
     val location: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val organizerId: String = "",
     val category: String = "",
     val imageUrl: String = "",
     val price: String = "0",
     val capacity: String = "0",
+    val bookedCount: Int = 0,
     val status: String = "published",
     val createdAt: Long = 0L
 )

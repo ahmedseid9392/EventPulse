@@ -1,5 +1,7 @@
 package com.org.debrebirhan.eventpulse.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.org.debrebirhan.eventpulse.data.Booking
 import com.org.debrebirhan.eventpulse.data.Event
 import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
+import com.org.debrebirhan.eventpulse.ui.components.EventMapPreview
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -77,31 +80,39 @@ fun EventDetailScreen(
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = { Text("Delete Event?", fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to delete this event? This action cannot be undone.") },
+            text = { 
+                if (bookings.isNotEmpty()) {
+                    Text("This event has active bookings. You cannot delete an event that has booked tickets. You can set it to Draft instead.")
+                } else {
+                    Text("Are you sure you want to delete this event? This action cannot be undone.")
+                }
+            },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteDialog = false
-                        eventViewModel.deleteEvent(
-                            eventId = event.id,
-                            organizerId = currentUserId,
-                            onSuccess = {
-                                Toast.makeText(context, "Event deleted successfully!", Toast.LENGTH_SHORT).show()
-                                onBack()
-                            },
-                            onError = { err ->
-                                Toast.makeText(context, "Delete failed: $err", Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                ) {
-                    Text("Delete", color = Color.White)
+                if (bookings.isEmpty()) {
+                    Button(
+                        onClick = {
+                            showDeleteDialog = false
+                            eventViewModel.deleteEvent(
+                                eventId = event.id,
+                                organizerId = currentUserId,
+                                onSuccess = {
+                                    Toast.makeText(context, "Event deleted successfully!", Toast.LENGTH_SHORT).show()
+                                    onBack()
+                                },
+                                onError = { err ->
+                                    Toast.makeText(context, "Delete failed: $err", Toast.LENGTH_SHORT).show()
+                                }
+                            )
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    ) {
+                        Text("Delete", color = Color.White)
+                    }
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(if (bookings.isEmpty()) "Cancel" else "OK")
                 }
             }
         )
@@ -190,11 +201,60 @@ fun EventDetailScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // --- LOCATION ---
+                // --- LOCATION & MAP PREVIEW ---
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = eventColor, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(text = event.location, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+
+                if (event.latitude != null && event.longitude != null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            EventMapPreview(
+                                latitude = event.latitude,
+                                longitude = event.longitude,
+                                title = event.title
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Button(
+                                onClick = {
+                                    val lat = event.latitude
+                                    val lng = event.longitude
+                                    val label = Uri.encode(event.title)
+                                    val mapUri = Uri.parse("geo:$lat,$lng?q=$lat,$lng($label)")
+                                    val intent = Intent(Intent.ACTION_VIEW, mapUri)
+                                    try {
+                                        context.startActivity(intent)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "No maps app available to open navigation.", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = eventColor),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Icon(Icons.Default.Navigation, contentDescription = "Navigate", modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Get Directions / Navigation", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "No map pin set for this venue.",
+                        fontSize = 12.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(start = 30.dp)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -233,7 +293,7 @@ fun EventDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Button(
-                                    onClick = { navController.navigate("update_event/${event.id}") },
+                                    onClick = { navController.navigate("edit_event/${event.id}") },
                                     modifier = Modifier.weight(1f),
                                     colors = ButtonDefaults.buttonColors(containerColor = eventColor)
                                 ) {
@@ -275,7 +335,13 @@ fun EventDetailScreen(
                                 }
 
                                 Button(
-                                    onClick = { showDeleteDialog = true },
+                                    onClick = {
+                                        if (bookings.isNotEmpty()) {
+                                            Toast.makeText(context, "Cannot delete event: Attendees have already booked tickets. You can set it to Draft instead.", Toast.LENGTH_LONG).show()
+                                        } else {
+                                            showDeleteDialog = true
+                                        }
+                                    },
                                     colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
                                     contentPadding = PaddingValues(horizontal = 12.dp)
                                 ) {
