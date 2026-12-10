@@ -54,6 +54,7 @@ fun PaymentScreen(
     var currentTxRef by remember { mutableStateOf<String?>(null) }
     var isProcessing by remember { mutableStateOf(false) }
     var isVerifying by remember { mutableStateOf(false) }
+    var isSaving by remember { mutableStateOf(false) }
     var showCheckoutDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }

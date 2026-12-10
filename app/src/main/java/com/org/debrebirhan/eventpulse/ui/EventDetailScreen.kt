@@ -80,31 +80,39 @@ fun EventDetailScreen(
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = { Text("Delete Event?", fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to delete this event? This action cannot be undone.") },
+            text = { 
+                if (bookings.isNotEmpty()) {
+                    Text("This event has active bookings. You cannot delete an event that has booked tickets. You can set it to Draft instead.")
+                } else {
+                    Text("Are you sure you want to delete this event? This action cannot be undone.")
+                }
+            },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteDialog = false
-                        eventViewModel.deleteEvent(
-                            eventId = event.id,
-                            organizerId = currentUserId,
-                            onSuccess = {
-                                Toast.makeText(context, "Event deleted successfully!", Toast.LENGTH_SHORT).show()
-                                onBack()
-                            },
-                            onError = { err ->
-                                Toast.makeText(context, "Delete failed: $err", Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                ) {
-                    Text("Delete", color = Color.White)
+                if (bookings.isEmpty()) {
+                    Button(
+                        onClick = {
+                            showDeleteDialog = false
+                            eventViewModel.deleteEvent(
+                                eventId = event.id,
+                                organizerId = currentUserId,
+                                onSuccess = {
+                                    Toast.makeText(context, "Event deleted successfully!", Toast.LENGTH_SHORT).show()
+                                    onBack()
+                                },
+                                onError = { err ->
+                                    Toast.makeText(context, "Delete failed: $err", Toast.LENGTH_SHORT).show()
+                                }
+                            )
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    ) {
+                        Text("Delete", color = Color.White)
+                    }
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(if (bookings.isEmpty()) "Cancel" else "OK")
                 }
             }
         )
@@ -285,7 +293,7 @@ fun EventDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Button(
-                                    onClick = { navController.navigate("update_event/${event.id}") },
+                                    onClick = { navController.navigate("edit_event/${event.id}") },
                                     modifier = Modifier.weight(1f),
                                     colors = ButtonDefaults.buttonColors(containerColor = eventColor)
                                 ) {
@@ -327,7 +335,13 @@ fun EventDetailScreen(
                                 }
 
                                 Button(
-                                    onClick = { showDeleteDialog = true },
+                                    onClick = {
+                                        if (bookings.isNotEmpty()) {
+                                            Toast.makeText(context, "Cannot delete event: Attendees have already booked tickets. You can set it to Draft instead.", Toast.LENGTH_LONG).show()
+                                        } else {
+                                            showDeleteDialog = true
+                                        }
+                                    },
                                     colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
                                     contentPadding = PaddingValues(horizontal = 12.dp)
                                 ) {

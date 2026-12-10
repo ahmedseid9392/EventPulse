@@ -340,7 +340,13 @@ fun OrganizerDashboardScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceEvenly
                                     ) {
-                                        TextButton(onClick = { onEditEvent(event.id) }) {
+                                        TextButton(onClick = {
+                                            if (event.id.isNotBlank()) {
+                                                onEditEvent(event.id)
+                                            } else {
+                                                Toast.makeText(context, "Invalid event ID", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }) {
                                             Icon(Icons.Default.Edit, contentDescription = null)
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text("Edit")

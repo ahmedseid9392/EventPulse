@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 import com.org.debrebirhan.eventpulse.data.Event
@@ -161,26 +162,50 @@ fun CreateEventScreen(
     }
 
     LaunchedEffect(eventId, eventViewModel.organizerEvents.value, eventViewModel.events.value) {
-        if (eventId != null) {
+        if (!eventId.isNullOrBlank()) {
             val event = (eventViewModel.organizerEvents.value + eventViewModel.events.value)
-                .firstOrNull { it.id == eventId && it.organizerId == currentOrgId }
-            event?.let {
+                .firstOrNull { it.id == eventId }
+            if (event != null) {
                 isEditEventLoaded = true
-                title = it.title
-                description = it.description
-                location = it.location
-                latitude = it.latitude
-                longitude = it.longitude
-                price = it.price
-                capacity = it.capacity
-                dateText = it.date
-                timeText = it.time
-                selectedCategory = it.category
-                existingImageUrl = it.imageUrl
-                status = if (it.status.equals("published", ignoreCase = true) ||
-                    it.status.equals("approved", ignoreCase = true)
+                title = event.title
+                description = event.description
+                location = event.location
+                latitude = event.latitude
+                longitude = event.longitude
+                price = event.price
+                capacity = event.capacity
+                dateText = event.date
+                timeText = event.time
+                selectedCategory = if (event.category.isNotBlank()) event.category else categories[0]
+                existingImageUrl = event.imageUrl
+                status = if (event.status.equals("published", ignoreCase = true) ||
+                    event.status.equals("approved", ignoreCase = true)
                 ) "published" else "draft"
-                createdAt = it.createdAt
+                createdAt = event.createdAt
+            } else {
+                FirebaseFirestore.getInstance().collection("events").document(eventId)
+                    .get()
+                    .addOnSuccessListener { doc ->
+                        val docEvent = doc.toObject(Event::class.java)?.copy(id = doc.id)
+                        docEvent?.let {
+                            isEditEventLoaded = true
+                            title = it.title
+                            description = it.description
+                            location = it.location
+                            latitude = it.latitude
+                            longitude = it.longitude
+                            price = it.price
+                            capacity = it.capacity
+                            dateText = it.date
+                            timeText = it.time
+                            selectedCategory = if (it.category.isNotBlank()) it.category else categories[0]
+                            existingImageUrl = it.imageUrl
+                            status = if (it.status.equals("published", ignoreCase = true) ||
+                                it.status.equals("approved", ignoreCase = true)
+                            ) "published" else "draft"
+                            createdAt = it.createdAt
+                        }
+                    }
             }
         }
     }
