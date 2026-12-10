@@ -366,7 +366,7 @@ fun PaymentScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isFreeTicket) "Claim Free Ticket" else "Checkout", fontWeight = FontWeight.Bold) },
+                title = { Text(if (isFreeTicket) "Claim Free Ticket" else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.checkout), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")

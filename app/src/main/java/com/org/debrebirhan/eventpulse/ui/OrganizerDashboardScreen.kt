@@ -63,8 +63,8 @@ fun OrganizerDashboardScreen(
     if (eventToDelete != null) {
         AlertDialog(
             onDismissRequest = { eventToDelete = null },
-            title = { Text("Delete event?") },
-            text = { Text("Delete '${eventToDelete?.title}' permanently?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete_event_title)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete_event_message, eventToDelete?.title ?: "")) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -75,21 +75,21 @@ fun OrganizerDashboardScreen(
                                 eventId = event.id,
                                 organizerId = currentUserId,
                                 onSuccess = {
-                                    Toast.makeText(context, "Event deleted.", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(com.org.debrebirhan.eventpulse.R.string.event_deleted), Toast.LENGTH_SHORT).show()
                                 },
                                 onError = { error ->
-                                    Toast.makeText(context, "Could not delete event: $error", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, context.getString(com.org.debrebirhan.eventpulse.R.string.could_not_delete_event, error), Toast.LENGTH_LONG).show()
                                 }
                             )
                         }
                     }
                 ) {
-                    Text("Delete", color = Color.Red)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete), color = Color.Red)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { eventToDelete = null }) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.cancel))
                 }
             }
         )
@@ -107,7 +107,7 @@ fun OrganizerDashboardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Organizer Dashboard", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.organizer_dashboard), color = Color.White, fontWeight = FontWeight.Bold) },
                 actions = {
                     if (isSubscribed) {
                         Surface(
@@ -161,8 +161,8 @@ fun OrganizerDashboardScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(text = "Welcome Back, Organizer!", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text(text = "Manage and Monitor Your Events", fontSize = 16.sp, color = Color.Gray)
+                    Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.welcome_back_organizer), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.manage_monitor_events), fontSize = 16.sp, color = Color.Gray)
                     
                     Spacer(modifier = Modifier.height(12.dp))
                     
@@ -176,7 +176,7 @@ fun OrganizerDashboardScreen(
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Total", fontSize = 12.sp, color = Color.Gray)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.total), fontSize = 12.sp, color = Color.Gray)
                                 Text("$myCreatedEventsCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = eventPulseOrange)
                             }
                         }
@@ -186,7 +186,7 @@ fun OrganizerDashboardScreen(
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Published", fontSize = 12.sp, color = Color.Gray)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.published), fontSize = 12.sp, color = Color.Gray)
                                 Text("$publishedCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
                             }
                         }
@@ -196,7 +196,7 @@ fun OrganizerDashboardScreen(
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Drafts", fontSize = 12.sp, color = Color.Gray)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.drafts), fontSize = 12.sp, color = Color.Gray)
                                 Text("$draftCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF39C12))
                             }
                         }
@@ -223,8 +223,8 @@ fun OrganizerDashboardScreen(
                             Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text("Scan Attendee Tickets", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
-                                Text("Live Camera Scanner & Check-in", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.scan_attendee_tickets), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.live_camera_scanner), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
                             }
                         }
                         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.White)
@@ -268,7 +268,7 @@ fun OrganizerDashboardScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text("Subscribe", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.subscribe), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
                         }
                     }
@@ -282,7 +282,7 @@ fun OrganizerDashboardScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 CircularProgressIndicator(color = eventPulseOrange)
                                 Spacer(modifier = Modifier.height(12.dp))
-                                Text("Loading your events...", color = Color.Gray)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.loading_your_events), color = Color.Gray)
                             }
                         }
                     } else {
@@ -290,13 +290,13 @@ fun OrganizerDashboardScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Default.Event, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(64.dp))
                                 Spacer(modifier = Modifier.height(12.dp))
-                                Text("No events created yet", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_events_created_yet), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Button(
                                     onClick = onCreateEvent,
                                     colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
                                 ) {
-                                    Text("Create Event", color = Color.White)
+                                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.create_event), color = Color.White)
                                 }
                             }
                         }
@@ -316,7 +316,7 @@ fun OrganizerDashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "Your Events", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.your_events), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 text = "Refresh",
                                 color = eventPulseOrange,
@@ -349,12 +349,12 @@ fun OrganizerDashboardScreen(
                                         }) {
                                             Icon(Icons.Default.Edit, contentDescription = null)
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Edit")
+                                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.edit))
                                         }
                                         TextButton(onClick = { eventToDelete = event }) {
                                             Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red)
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Delete", color = Color.Red)
+                                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete), color = Color.Red)
                                         }
                                     }
                                 }
@@ -366,7 +366,7 @@ fun OrganizerDashboardScreen(
                 item {
                     Column(modifier = Modifier.padding(top = 8.dp)) {
                         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Categories", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.categories), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Column(modifier = Modifier.padding(horizontal = 8.dp)) {

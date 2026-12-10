@@ -51,7 +51,7 @@ fun UpdateEventScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Update Event", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.update_event), color = Color.White, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -72,7 +72,7 @@ fun UpdateEventScreen(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Event Title", color = Color.Gray) },
+                label = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.event_title), color = Color.Gray) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
             )
@@ -103,7 +103,7 @@ fun UpdateEventScreen(
             OutlinedTextField(
                 value = date,
                 onValueChange = { date = it },
-                label = { Text("Date", color = Color.Gray) },
+                label = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.date), color = Color.Gray) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
             )
@@ -138,7 +138,7 @@ fun UpdateEventScreen(
                 if (isLoading) {
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
                 } else {
-                    Text("Save Changes", color = Color.White)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.save_changes), color = Color.White)
                 }
             }
         }

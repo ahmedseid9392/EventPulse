@@ -25,6 +25,8 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.org.debrebirhan.eventpulse.data.ThemeMode
 import com.org.debrebirhan.eventpulse.data.ThemePreferences
+import com.org.debrebirhan.eventpulse.data.LanguagePreferences
+import android.app.Activity
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,6 +38,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     val userData by authViewModel.userData.collectAsStateWithLifecycle()
     val userEmail = authViewModel.currentUserEmail ?: "No Email"
     val currentThemeMode by ThemePreferences.themeMode.collectAsState()
+    val currentLanguage by LanguagePreferences.language.collectAsState()
 
     LaunchedEffect(Unit) {
         authViewModel.fetchUserProfile()
@@ -44,7 +47,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("My Profile", fontWeight = FontWeight.Bold) },
+                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.my_profile), fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -122,12 +125,12 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    InfoRow(icon = Icons.Default.Email, label = "Email Address", value = userEmail)
+                    InfoRow(icon = Icons.Default.Email, label = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.email_address), value = userEmail)
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.8.dp, color = Color.LightGray.copy(alpha = 0.3f))
                     InfoRow(
                         icon = Icons.Default.Phone,
-                        label = "Phone Number",
-                        value = if (userPhone.isEmpty()) "Not set" else userPhone
+                        label = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.phone_number),
+                        value = if (userPhone.isEmpty()) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.not_set) else userPhone
                     )
                 }
             }
@@ -145,7 +148,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Palette, contentDescription = null, tint = eventPulseOrange)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("App Theme Preference", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_theme_preference), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -153,14 +156,59 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf(
-                            ThemeMode.LIGHT to "Light",
-                            ThemeMode.DARK to "Dark",
-                            ThemeMode.SYSTEM to "System"
+                            ThemeMode.LIGHT to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.theme_light),
+                            ThemeMode.DARK to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.theme_dark),
+                            ThemeMode.SYSTEM to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.theme_system)
                         ).forEach { (mode, label) ->
                             val isSelected = currentThemeMode == mode
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { ThemePreferences.setThemeMode(context, mode) },
+                                label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                                modifier = Modifier.weight(1f),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = eventPulseOrange,
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // LANGUAGE PREFERENCE CARD
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Language, contentDescription = null, tint = eventPulseOrange)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.language), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(
+                            "en" to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.english),
+                            "am" to androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.amharic)
+                        ).forEach { (code, label) ->
+                            val isSelected = currentLanguage == code
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    if (!isSelected) {
+                                        LanguagePreferences.setLanguage(context, code)
+                                        (context as? Activity)?.recreate()
+                                    }
+                                },
                                 label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                                 modifier = Modifier.weight(1f),
                                 colors = FilterChipDefaults.filterChipColors(
@@ -192,7 +240,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = Color.White)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text("Log Out", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.log_out), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
 

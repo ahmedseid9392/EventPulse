@@ -270,7 +270,7 @@ fun CreateEventScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (eventId == null) "Create New Event" else "Edit Event",
+                        if (eventId == null) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.create_new_event) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.update_event),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -315,7 +315,7 @@ fun CreateEventScreen(
                             tint = eventPulseOrange,
                             modifier = Modifier.size(40.dp)
                         )
-                        Text("Add Event Poster", color = Color.Gray, fontSize = 12.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.add_event_poster), color = Color.Gray, fontSize = 12.sp)
                     }
                 }
             }

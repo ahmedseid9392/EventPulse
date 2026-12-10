@@ -73,7 +73,7 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Event Pulse", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_name), color = Color.White, fontWeight = FontWeight.Bold)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = eventColor),
                 actions = {
@@ -91,7 +91,7 @@ fun HomeScreen(
                     } else {
                         TextButton(onClick = { navController.navigate("login") }) {
                             Text(
-                                "Sign Up",
+                                androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.signup),
                                 color = Color.White,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 16.sp
@@ -112,7 +112,7 @@ fun HomeScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = eventColor)
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Loading amazing events...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.loading_events), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                     }
                 }
             } else {
@@ -123,15 +123,15 @@ fun HomeScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.EventBusy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("No events found", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_events_found), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("Check back later or refresh the feed.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.check_back_later), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
                             onClick = { eventViewModel.fetchEvents() },
                             colors = ButtonDefaults.buttonColors(containerColor = eventColor)
                         ) {
-                            Text("Refresh Feed", color = Color.White)
+                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.refresh_feed), color = Color.White)
                         }
                     }
                 }
@@ -146,12 +146,12 @@ fun HomeScreen(
                 item {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
-                            text = if (isLoggedIn && userName.isNotEmpty()) "Welcome, $userName!" else "Welcome to Event Pulse!",
+                            text = if (isLoggedIn && userName.isNotEmpty()) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.welcome_user, userName) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.welcome_to_event_pulse),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = if (isLoggedIn) "Discover Amazing Events & Shows" else "Sign Up to book your favorite events",
+                            text = if (isLoggedIn) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.discover_amazing_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.signup_to_book),
                             fontSize = 16.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -168,7 +168,7 @@ fun HomeScreen(
                 item {
                     Column {
                         Text(
-                            text = "Featured Events",
+                            text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.featured_events),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 16.dp)
@@ -196,7 +196,7 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Categories", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.categories), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -257,7 +257,7 @@ fun HeroEventBanner(event: Event, onClick: () -> Unit) {
                     color = eventColor
                 ) {
                     Text(
-                        text = "FEATURED HERO",
+                        text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.featured_hero),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         color = Color.White,
                         fontSize = 10.sp,
@@ -365,7 +365,7 @@ fun FeaturedEventItem(event: Event, onClick: () -> Unit) {
                     contentPadding = PaddingValues(0.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = eventColor)
                 ) {
-                    Text("View Detail", color = Color.White, fontSize = 13.sp)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.view_detail), color = Color.White, fontSize = 13.sp)
                 }
             }
         }

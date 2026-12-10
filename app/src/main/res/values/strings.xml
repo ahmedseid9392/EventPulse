@@ -1,4 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">EventPulse</string>
-    <string name="default_web_client_id">790739257404-1sjr49mh2tm6kv5kq7qc8cvu5s967ktm.apps.googleusercontent.com</string>
+    <string name="home">Home</string>
+    <string name="search">Search</string>
+    <string name="tickets">Tickets</string>
+    <string name="profile">Profile</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="english">English</string>
+    <string name="amharic">አማርኛ (Amharic)</string>
+    <string name="login">Login</string>
+    <string name="signup">Sign Up</string>
+    <string name="logout">Logout</string>
+    <string name="event_details">Event Details</string>
+    <string name="book_ticket_now">Book Ticket Now</string>
+    <string name="ticket_already_booked">Ticket Already Booked</string>
+    <string name="payment">Payment</string>
+    <string name="pay_now">Pay Now</string>
+    <string name="checkout">Checkout</string>
+    <string name="about_this_event">About this event</string>
+
+    <!-- Profile -->
+    <string name="my_profile">My Profile</string>
+    <string name="email_address">Email Address</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="not_set">Not set</string>
+    <string name="app_theme_preference">App Theme Preference</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="log_out">Log Out</string>
+
+    <!-- Home -->
+    <string name="welcome_to_event_pulse">Welcome to Event Pulse!</string>
+    <string name="welcome_user">Welcome, %s!</string>
+    <string name="discover_amazing_events">Discover Amazing Events &amp; Shows</string>
+    <string name="signup_to_book">Sign Up to book your favorite events</string>
+    <string name="loading_events">Loading amazing events...</string>
+    <string name="no_events_found">No events found</string>
+    <string name="check_back_later">Check back later or refresh the feed.</string>
+    <string name="refresh_feed">Refresh Feed</string>
+    <string name="featured_events">Featured Events</string>
+    <string name="categories">Categories</string>
+    <string name="featured_hero">FEATURED HERO</string>
+    <string name="view_detail">View Detail</string>
+
+    <!-- Search -->
+    <string name="search_organizer_hint">Search your title, category, location...</string>
+    <string name="search_hint">Search title, category, location...</string>
+    <string name="your_events_count">Your Events (%d)</string>
+    <string name="all_events">All Events</string>
+    <string name="search_results_count">Search Results (%d)</string>
+    <string name="clear">Clear</string>
+    <string name="no_matching_events_organizer">No matching events found in your created events.</string>
+    <string name="no_matching_events">No matching events found.</string>
+    <string name="filter_by_category">Filter by Category</string>
+    <string name="explore_search_events">Explore &amp; Search Events</string>
+    <string name="search_your_events">Search Your Events</string>
+
+    <!-- Tickets -->
+    <string name="my_digital_tickets">My Digital Tickets</string>
+    <string name="no_tickets_booked_yet">No tickets booked yet</string>
+    <string name="explore_and_book_passes">Explore events and book your passes.</string>
+    <string name="ticket_deleted">Ticket Deleted</string>
+    <string name="digital_ticket_saved">Digital Ticket saved to Gallery</string>
+    <string name="status_checked_in">Checked In</string>
+    <string name="status_active_pass">Active Pass</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+
+    <!-- Organizer Dashboard -->
+    <string name="organizer_dashboard">Organizer Dashboard</string>
+    <string name="delete_event_title">Delete event?</string>
+    <string name="delete_event_message">Delete \'%s\' permanently?</string>
+    <string name="event_deleted">Event deleted.</string>
+    <string name="could_not_delete_event">Could not delete event: %s</string>
+    <string name="cancel">Cancel</string>
+    <string name="welcome_back_organizer">Welcome Back, Organizer!</string>
+    <string name="manage_monitor_events">Manage and Monitor Your Events</string>
+    <string name="total">Total</string>
+    <string name="published">Published</string>
+    <string name="drafts">Drafts</string>
+    <string name="scan_attendee_tickets">Scan Attendee Tickets</string>
+    <string name="live_camera_scanner">Live Camera Scanner &amp; Check-in</string>
+    <string name="subscribe">Subscribe</string>
+    <string name="loading_your_events">Loading your events...</string>
+    <string name="no_events_created_yet">No events created yet</string>
+    <string name="create_event">Create Event</string>
+    <string name="your_events">Your Events</string>
+    <string name="edit">Edit</string>
+
+    <!-- Create Event -->
+    <string name="free_limit_reached">Free Limit Reached</string>
+    <string name="free_limit_message">You have reached the free limit of 3 events. Please subscribe to Organizer Pro (500 ETB/month) to create unlimited events.</string>
+    <string name="subscribe_via_chapa">Subscribe via Chapa</string>
+    <string name="go_back">Go Back</string>
+    <string name="ok">OK</string>
+    <string name="add_event_poster">Add Event Poster</string>
+    <string name="event_title">Event Title</string>
+    <string name="category">Category</string>
+    <string name="event_status">Event Status</string>
+    <string name="event_date">Event Date</string>
+    <string name="event_time">Event Time</string>
+    <string name="price_etb">Price (ETB)</string>
+    <string name="capacity">Capacity</string>
+    <string name="venue_location">Venue Location</string>
+    <string name="description">Description</string>
+    <string name="create_new_event">Create New Event</string>
+    <string name="event_published">Event published!</string>
+    <string name="event_saved_draft">Event saved as draft.</string>
+    <string name="error_message">Error: %s</string>
+
+    <!-- Update Event -->
+    <string name="update_event">Update Event</string>
+    <string name="location">Location</string>
+    <string name="date">Date</string>
+    <string name="save_changes">Save Changes</string>
+
+    <!-- Organizer Waiting -->
+    <string name="organizer_verification">Organizer Verification</string>
+    <string name="tap_upload_id">Tap to upload ID / Verification File</string>
+    <string name="supported_images">Supported: Images (PNG, JPG)</string>
+    <string name="details_admin_hint">Details / Explanation for Admin</string>
+    <string name="details_admin_placeholder">Provide organization details, business license info, or contact notes...</string>
+    <string name="details_sent_admin">Details sent to Admin!</string>
+    <string name="send_details_admin">Send Details to Admin</string>
+    <string name="check_approval_status">Check Approval Status</string>
 </resources>
+

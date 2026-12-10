@@ -121,7 +121,7 @@ fun EventDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isOrganizer) "Organizer - Event Details" else "Event Details", fontWeight = FontWeight.Bold) },
+                title = { Text(if (isOrganizer) "Organizer - ${androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.event_details)}" else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.event_details), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -625,7 +625,7 @@ fun EventDetailScreen(
 
                 // --- ABOUT SECTION ---
                 Text(
-                    text = "About this event",
+                    text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.about_this_event),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
@@ -673,7 +673,7 @@ fun EventDetailScreen(
                         )
                     ) {
                         Text(
-                            text = if (hasAlreadyBooked) "Ticket Already Booked" else "Book Ticket Now",
+                            text = if (hasAlreadyBooked) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.ticket_already_booked) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.book_ticket_now),
                             color = Color.White,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
