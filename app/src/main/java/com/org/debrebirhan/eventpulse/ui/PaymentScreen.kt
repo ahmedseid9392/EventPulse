@@ -1,9 +1,14 @@
 package com.org.debrebirhan.eventpulse.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,8 +22,10 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.google.firebase.firestore.FirebaseFirestore
+import com.org.debrebirhan.eventpulse.data.PaymentRepository
 import com.org.debrebirhan.eventpulse.notification.ReminderWorker
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -40,9 +47,21 @@ fun PaymentScreen(
     onPaymentSuccess: () -> Unit
 ) {
     val context = LocalContext.current
-    var selectedMethod by remember { mutableStateOf("Telebirr") }
+    val coroutineScope = rememberCoroutineScope()
+    val paymentRepository = remember { PaymentRepository() }
+    val userData by viewModel.userData.collectAsState()
+
+    var currentTxRef by remember { mutableStateOf<String?>(null) }
+    var isProcessing by remember { mutableStateOf(false) }
+    var isVerifying by remember { mutableStateOf(false) }
+    var showCheckoutDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
-    var isSaving by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val numericPrice = remember(price) {
+        price.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 0.0
+    }
+    val isFreeTicket = numericPrice == 0.0 || price.equals("Free", ignoreCase = true) || price.trim() == "0"
 
     val db = FirebaseFirestore.getInstance()
 
@@ -70,17 +89,209 @@ fun PaymentScreen(
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            Toast.makeText(context, "Notice: Reminder could not be scheduled due to unrecognized date format.", Toast.LENGTH_LONG).show()
         }
     }
 
     val combinedDateTime = "$eventDate at $eventTime"
 
+    fun launchChapaCheckoutUrl(url: String) {
+        try {
+            val customTabsIntent = CustomTabsIntent.Builder().build()
+            customTabsIntent.launchUrl(context, Uri.parse(url))
+        } catch (e: Exception) {
+            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            context.startActivity(browserIntent)
+        }
+    }
+
+    fun saveBookingToFirestore(txRef: String) {
+        val userId = viewModel.currentUserId
+        if (userId == null) {
+            isProcessing = false
+            isVerifying = false
+            errorMessage = "User session invalid."
+            return
+        }
+
+        db.collection("bookings")
+            .whereEqualTo("userId", userId)
+            .whereEqualTo("eventId", eventId)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                if (!querySnapshot.isEmpty) {
+                    isProcessing = false
+                    isVerifying = false
+                    showCheckoutDialog = false
+                    Toast.makeText(context, "You have already booked a ticket for this event.", Toast.LENGTH_LONG).show()
+                    onPaymentSuccess()
+                } else {
+                    val bookingId = UUID.randomUUID().toString()
+                    val ticketNumber = "EP-${(1000..9999).random()}"
+
+                    val bookingData = hashMapOf(
+                        "bookingId" to bookingId,
+                        "eventId" to eventId,
+                        "userId" to userId,
+                        "eventTitle" to eventName,
+                        "eventDate" to combinedDateTime,
+                        "price" to if (isFreeTicket) "0" else price,
+                        "status" to "confirmed",
+                        "paymentId" to txRef,
+                        "ticketNumber" to ticketNumber,
+                        "bookingDate" to System.currentTimeMillis()
+                    )
+
+                    db.collection("bookings")
+                        .document(bookingId)
+                        .set(bookingData)
+                        .addOnSuccessListener {
+                            scheduleReminder(eventName, eventDate, eventTime)
+                            viewModel.fetchUserTickets()
+                            isProcessing = false
+                            isVerifying = false
+                            showCheckoutDialog = false
+                            showSuccessDialog = true
+                        }
+                        .addOnFailureListener { e ->
+                            isProcessing = false
+                            isVerifying = false
+                            errorMessage = "Failed to save booking: ${e.message}"
+                        }
+                }
+            }
+            .addOnFailureListener { e ->
+                isProcessing = false
+                isVerifying = false
+                errorMessage = "Error checking existing ticket: ${e.message}"
+            }
+    }
+
+    fun verifyAndSaveBooking(txRef: String) {
+        if (txRef.startsWith("EP-FREE-")) {
+            saveBookingToFirestore(txRef)
+            return
+        }
+
+        isVerifying = true
+        errorMessage = null
+
+        coroutineScope.launch {
+            val verifyResult = paymentRepository.verifyPayment(txRef)
+            verifyResult.fold(
+                onSuccess = {
+                    saveBookingToFirestore(txRef)
+                },
+                onFailure = { error ->
+                    isVerifying = false
+                    errorMessage = error.message ?: "Payment status could not be verified."
+                }
+            )
+        }
+    }
+
+    fun startCheckout() {
+        isProcessing = true
+        errorMessage = null
+
+        if (isFreeTicket) {
+            val freeTxRef = "EP-FREE-${UUID.randomUUID().toString().take(12)}"
+            saveBookingToFirestore(freeTxRef)
+            return
+        }
+
+        val email = (userData?.get("email") as? String) ?: viewModel.currentUserEmail ?: "guest@eventpulse.app"
+        val fullName = (userData?.get("fullName") as? String) ?: "Event User"
+        val phone = (userData?.get("phoneNumber") as? String) ?: "0900000000"
+
+        val nameParts = fullName.trim().split(" ")
+        val firstName = nameParts.firstOrNull() ?: "Event"
+        val lastName = if (nameParts.size > 1) nameParts.drop(1).joinToString(" ") else "User"
+
+        val txRef = "EP-BOOKING-${UUID.randomUUID().toString().take(12)}"
+        currentTxRef = txRef
+
+        coroutineScope.launch {
+            val result = paymentRepository.initializePayment(
+                amount = price,
+                email = email,
+                firstName = firstName,
+                lastName = lastName,
+                phoneNumber = phone,
+                txRef = txRef,
+                title = "Ticket: $eventName",
+                description = "Event ticket booking on EventPulse"
+            )
+
+            isProcessing = false
+            result.fold(
+                onSuccess = { checkoutUrl ->
+                    if (checkoutUrl == "FREE_TICKET") {
+                        saveBookingToFirestore(txRef)
+                    } else {
+                        showCheckoutDialog = true
+                        launchChapaCheckoutUrl(checkoutUrl)
+                    }
+                },
+                onFailure = { error ->
+                    errorMessage = error.message ?: "Failed to start Chapa checkout."
+                }
+            )
+        }
+    }
+
+    if (showCheckoutDialog && currentTxRef != null) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text("Chapa Sandbox Checkout", fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text("Complete payment in the browser window, then tap 'Verify Payment' below.")
+                    if (!errorMessage.isNullOrEmpty()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { currentTxRef?.let { verifyAndSaveBooking(it) } },
+                    enabled = !isVerifying,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
+                ) {
+                    if (isVerifying) {
+                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Verifying...")
+                    } else {
+                        Text("Verify Payment", color = Color.White)
+                    }
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = {
+                        showCheckoutDialog = false
+                        errorMessage = null
+                    },
+                    enabled = !isVerifying
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     if (showSuccessDialog) {
         AlertDialog(
             onDismissRequest = { },
-            title = { Text("Payment Successful!", fontWeight = FontWeight.Bold) },
-            text = { Text("You have successfully booked your ticket for $eventName. Enjoy the event!") },
+            icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(48.dp)) },
+            title = { Text(if (isFreeTicket) "Free Ticket Issued!" else "Payment Verified & Ticket Issued!", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    if (isFreeTicket) "Your ticket for $eventName has been confirmed successfully!"
+                    else "Your Chapa transaction was verified successfully. Your ticket for $eventName has been confirmed!"
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = {
@@ -145,11 +356,7 @@ fun PaymentScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
                 ) {
-                    if (isSaving) {
-                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    } else {
-                        Text("OK", color = Color.White)
-                    }
+                    Text("View My Tickets", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -158,7 +365,7 @@ fun PaymentScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Payment", fontWeight = FontWeight.Bold) },
+                title = { Text(if (isFreeTicket) "Claim Free Ticket" else "Checkout", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -174,10 +381,14 @@ fun PaymentScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = "Checkout", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
+            Text(
+                text = if (isFreeTicket) "Free Event Checkout" else "Chapa Payment Gateway",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.DarkGray
+            )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
+            Spacer(modifier = Modifier.height(20.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -192,7 +403,7 @@ fun PaymentScreen(
 
                     Text("Total Amount", fontSize = 14.sp, color = Color.Gray)
                     Text(
-                        text = "$price ETB",
+                        text = if (isFreeTicket) "0 ETB (FREE)" else "$price ETB",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFFD35400)
@@ -200,58 +411,74 @@ fun PaymentScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            Text(
-                text = "Select Payment Method",
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-
-            val methods = listOf("Telebirr", "Chapa (CBE/Abyssinia)", "BOA MPesa")
-            methods.forEach { method ->
-                Surface(
-                    onClick = { selectedMethod = method },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                    color = if (selectedMethod == method) Color(0xFFFFF3E0) else Color.Transparent,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        if (selectedMethod == method) Color(0xFFD35400) else Color.LightGray
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFAFAFA)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0E0E0)),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = selectedMethod == method,
-                            onClick = { selectedMethod = method },
-                            colors = RadioButtonDefaults.colors(selectedColor = Color(0xFFD35400))
+                    Icon(
+                        Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = Color(0xFFD35400),
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = if (isFreeTicket) "Free Ticket" else "Payment Method: Chapa",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = Color.DarkGray
                         )
-                        Text(text = method, fontSize = 16.sp, modifier = Modifier.padding(start = 12.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (isFreeTicket) "No online payment required for 0 ETB events" else "Supports Telebirr, CBE Birr, Bank Cards & MPesa",
+                            fontSize = 13.sp,
+                            color = Color.Gray
+                        )
                     }
+                }
+            }
+
+            if (!errorMessage.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
                 }
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-
             Button(
-                onClick = { showSuccessDialog = true },
+                onClick = { startCheckout() },
+                enabled = !isProcessing,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
             ) {
-                Text(text = "Pay Now", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                if (isProcessing) {
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(if (isFreeTicket) "Booking Free Ticket..." else "Initializing Chapa...", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Text(
+                        text = if (isFreeTicket) "Claim Free Ticket" else "Pay $price ETB with Chapa",
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
