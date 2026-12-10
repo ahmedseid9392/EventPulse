@@ -26,6 +26,8 @@ data class Event(
     val date: String = "",
     val time: String = "",
     val location: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val organizerId: String = "",
     val category: String = "",
     val imageUrl: String = "",

@@ -24,6 +24,8 @@ class EventRepository {
                             date = doc.getString("date") ?: "",
                             time = doc.getString("time") ?: "",
                             location = doc.getString("location") ?: "",
+                            latitude = doc.getDouble("latitude"),
+                            longitude = doc.getDouble("longitude"),
                             organizerId = doc.getString("organizerId") ?: "",
                             category = doc.getString("category") ?: "",
                             imageUrl = doc.getString("imageUrl") ?: "",
