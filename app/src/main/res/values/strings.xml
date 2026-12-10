@@ -127,5 +127,31 @@
     <string name="details_sent_admin">Details sent to Admin!</string>
     <string name="send_details_admin">Send Details to Admin</string>
     <string name="check_approval_status">Check Approval Status</string>
+
+    <!-- Payment -->
+    <string name="claim_free_ticket">Claim Free Ticket</string>
+    <string name="chapa_sandbox_checkout">Chapa Sandbox Checkout</string>
+    <string name="complete_payment_instruction">Complete payment in the browser window, then tap \'Verify Payment\' below.</string>
+    <string name="verifying">Verifying...</string>
+    <string name="verify_payment">Verify Payment</string>
+    <string name="free_ticket_issued">Free Ticket Issued!</string>
+    <string name="payment_verified_ticket_issued">Payment Verified &amp; Ticket Issued!</string>
+    <string name="free_ticket_success_message">Your ticket for %s has been confirmed successfully!</string>
+    <string name="paid_ticket_success_message">Your Chapa transaction was verified successfully. Your ticket for %s has been confirmed!</string>
+    <string name="already_booked_ticket">You have already booked a ticket for this event.</string>
+    <string name="view_my_tickets">View My Tickets</string>
+    <string name="free_event_checkout">Free Event Checkout</string>
+    <string name="chapa_payment_gateway">Chapa Payment Gateway</string>
+    <string name="event_name_label">Event Name</string>
+    <string name="total_amount">Total Amount</string>
+    <string name="free_etb">0 ETB (FREE)</string>
+    <string name="price_etb_format">%s ETB</string>
+    <string name="free_ticket">Free Ticket</string>
+    <string name="payment_method_chapa">Payment Method: Chapa</string>
+    <string name="no_online_payment_needed">No online payment required for 0 ETB events</string>
+    <string name="chapa_supported_methods">Supports Telebirr, CBE Birr, Bank Cards &amp; MPesa</string>
+    <string name="booking_free_ticket">Booking Free Ticket...</string>
+    <string name="initializing_chapa">Initializing Chapa...</string>
+    <string name="pay_amount_with_chapa">Pay %s ETB with Chapa</string>
 </resources>
 

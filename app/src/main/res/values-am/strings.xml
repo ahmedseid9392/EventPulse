@@ -127,4 +127,30 @@
     <string name="details_sent_admin">ዝርዝሮች ለአድሚን ተልከዋል!</string>
     <string name="send_details_admin">ዝርዝሮችን ለአድሚን ላክ</string>
     <string name="check_approval_status">የእውቅና ሁኔታን ያረጋግጡ</string>
+
+    <!-- Payment -->
+    <string name="claim_free_ticket">ነጻ ቲኬት ያግኙ</string>
+    <string name="chapa_sandbox_checkout">የቻፓ ክፍያ ማጠናቀቂያ</string>
+    <string name="complete_payment_instruction">ክፍያውን በብሮውዘሩ ያጠናቁ፣ በመቀጠል ከታች \'ክፍያን አረጋግጥ\' የሚለውን ይጫኑ።</string>
+    <string name="verifying">በማረጋገጥ ላይ...</string>
+    <string name="verify_payment">ክፍያን አረጋግጥ</string>
+    <string name="free_ticket_issued">ነጻ ቲኬት ተሰጥቷል!</string>
+    <string name="payment_verified_ticket_issued">ክፍያ ተረጋግጧል እና ቲኬት ተሰጥቷል!</string>
+    <string name="free_ticket_success_message">ለ %s የያዙት ቲኬት በተሳካ ሁኔታ ተረጋግጧል!</string>
+    <string name="paid_ticket_success_message">የቻፓ ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል። ለ %s የያዙት ቲኬት ተረጋግጧል!</string>
+    <string name="already_booked_ticket">ለዚህ ዝግጅት ቲኬት አስቀድመው ወስደዋል።</string>
+    <string name="view_my_tickets">የእኔን ቲኬቶች ይመልከቱ</string>
+    <string name="free_event_checkout">የነጻ ዝግጅት ክፍያ ማጠናቀቂያ</string>
+    <string name="chapa_payment_gateway">የቻፓ ክፍያ አማራጭ</string>
+    <string name="event_name_label">የዝግጅቱ ስም</string>
+    <string name="total_amount">ጠቅላላ ዋጋ</string>
+    <string name="free_etb">0 ብር (ነጻ)</string>
+    <string name="price_etb_format">%s ብር</string>
+    <string name="free_ticket">ነጻ ቲኬት</string>
+    <string name="payment_method_chapa">የክፍያ መንገድ፡ ቻፓ</string>
+    <string name="no_online_payment_needed">ለ 0 ብር ዝግጅቶች ምንም የኦንላይን ክፍያ አያስፈልግም</string>
+    <string name="chapa_supported_methods">ቴሌብር፣ ሲቢኢ ብር፣ የባንክ ካርዶች እና ኤምፔሳን ይደግፋል</string>
+    <string name="booking_free_ticket">ነጻ ቲኬት በመመዝገብ ላይ...</string>
+    <string name="initializing_chapa">ቻፓን በማስጀመር ላይ...</string>
+    <string name="pay_amount_with_chapa">በቻፓ %s ብር ክፈሉ</string>
 </resources>

@@ -32,6 +32,8 @@ import java.util.concurrent.TimeUnit
 import com.org.debrebirhan.eventpulse.data.Booking
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
+import com.org.debrebirhan.eventpulse.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,7 +125,7 @@ fun PaymentScreen(
                     isProcessing = false
                     isVerifying = false
                     showCheckoutDialog = false
-                    Toast.makeText(context, "You have already booked a ticket for this event.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.already_booked_ticket), Toast.LENGTH_LONG).show()
                     onPaymentSuccess()
                 } else {
                     val bookingId = UUID.randomUUID().toString()
@@ -243,10 +245,10 @@ fun PaymentScreen(
     if (showCheckoutDialog && currentTxRef != null) {
         AlertDialog(
             onDismissRequest = { },
-            title = { Text("Chapa Sandbox Checkout", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.chapa_sandbox_checkout), fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("Complete payment in the browser window, then tap 'Verify Payment' below.")
+                    Text(stringResource(R.string.complete_payment_instruction))
                     if (!errorMessage.isNullOrEmpty()) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
@@ -262,9 +264,9 @@ fun PaymentScreen(
                     if (isVerifying) {
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Verifying...")
+                        Text(stringResource(R.string.verifying))
                     } else {
-                        Text("Verify Payment", color = Color.White)
+                        Text(stringResource(R.string.verify_payment), color = Color.White)
                     }
                 }
             },
@@ -276,7 +278,7 @@ fun PaymentScreen(
                     },
                     enabled = !isVerifying
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -286,11 +288,11 @@ fun PaymentScreen(
         AlertDialog(
             onDismissRequest = { },
             icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(48.dp)) },
-            title = { Text(if (isFreeTicket) "Free Ticket Issued!" else "Payment Verified & Ticket Issued!", fontWeight = FontWeight.Bold) },
+            title = { Text(if (isFreeTicket) stringResource(R.string.free_ticket_issued) else stringResource(R.string.payment_verified_ticket_issued), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    if (isFreeTicket) "Your ticket for $eventName has been confirmed successfully!"
-                    else "Your Chapa transaction was verified successfully. Your ticket for $eventName has been confirmed!"
+                    if (isFreeTicket) stringResource(R.string.free_ticket_success_message, eventName)
+                    else stringResource(R.string.paid_ticket_success_message, eventName)
                 )
             },
             confirmButton = {
@@ -309,7 +311,7 @@ fun PaymentScreen(
                                     .addOnSuccessListener { querySnapshot ->
                                         if (!querySnapshot.isEmpty) {
                                             isSaving = false
-                                            Toast.makeText(context, "You have already booked a ticket for this event.", Toast.LENGTH_LONG).show()
+                                            Toast.makeText(context, context.getString(R.string.already_booked_ticket), Toast.LENGTH_LONG).show()
                                             onPaymentSuccess() // Redirect them away from payment screen
                                         } else {
                                             // Proceed with saving the new ticket
@@ -357,7 +359,7 @@ fun PaymentScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
                 ) {
-                    Text("View My Tickets", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.view_my_tickets), color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -366,7 +368,7 @@ fun PaymentScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isFreeTicket) "Claim Free Ticket" else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.checkout), fontWeight = FontWeight.Bold) },
+                title = { Text(if (isFreeTicket) stringResource(R.string.claim_free_ticket) else stringResource(R.string.checkout), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -383,7 +385,7 @@ fun PaymentScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = if (isFreeTicket) "Free Event Checkout" else "Chapa Payment Gateway",
+                text = if (isFreeTicket) stringResource(R.string.free_event_checkout) else stringResource(R.string.chapa_payment_gateway),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.DarkGray
@@ -397,14 +399,14 @@ fun PaymentScreen(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text("Event Name", fontSize = 14.sp, color = Color.Gray)
+                    Text(stringResource(R.string.event_name_label), fontSize = 14.sp, color = Color.Gray)
                     Text(eventName, fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Text("Total Amount", fontSize = 14.sp, color = Color.Gray)
+                    Text(stringResource(R.string.total_amount), fontSize = 14.sp, color = Color.Gray)
                     Text(
-                        text = if (isFreeTicket) "0 ETB (FREE)" else "$price ETB",
+                        text = if (isFreeTicket) stringResource(R.string.free_etb) else stringResource(R.string.price_etb_format, price),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFFD35400)
@@ -433,14 +435,14 @@ fun PaymentScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = if (isFreeTicket) "Free Ticket" else "Payment Method: Chapa",
+                            text = if (isFreeTicket) stringResource(R.string.free_ticket) else stringResource(R.string.payment_method_chapa),
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
                             color = Color.DarkGray
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = if (isFreeTicket) "No online payment required for 0 ETB events" else "Supports Telebirr, CBE Birr, Bank Cards & MPesa",
+                            text = if (isFreeTicket) stringResource(R.string.no_online_payment_needed) else stringResource(R.string.chapa_supported_methods),
                             fontSize = 13.sp,
                             color = Color.Gray
                         )
@@ -471,10 +473,10 @@ fun PaymentScreen(
                 if (isProcessing) {
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isFreeTicket) "Booking Free Ticket..." else "Initializing Chapa...", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(if (isFreeTicket) stringResource(R.string.booking_free_ticket) else stringResource(R.string.initializing_chapa), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 } else {
                     Text(
-                        text = if (isFreeTicket) "Claim Free Ticket" else "Pay $price ETB with Chapa",
+                        text = if (isFreeTicket) stringResource(R.string.claim_free_ticket) else stringResource(R.string.pay_amount_with_chapa, price),
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
