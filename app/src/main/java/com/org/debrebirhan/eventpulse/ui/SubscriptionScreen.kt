@@ -1,5 +1,8 @@
 package com.org.debrebirhan.eventpulse.ui
 
+import android.content.Intent
+import android.net.Uri
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,11 +18,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.org.debrebirhan.eventpulse.data.PaymentRepository
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
+import kotlinx.coroutines.launch
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,6 +35,9 @@ fun SubscriptionScreen(
     onBack: () -> Unit,
     onSubscriptionSuccess: () -> Unit
 ) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val paymentRepository = remember { PaymentRepository() }
     val accentOrange = Color(0xFFD35400)
     val userData by authViewModel.userData.collectAsState()
 
@@ -38,18 +48,139 @@ fun SubscriptionScreen(
     var name by remember { mutableStateOf(currentName) }
     var email by remember { mutableStateOf(currentEmail) }
     var phone by remember { mutableStateOf(currentPhone) }
-    var selectedPaymentMethod by remember { mutableStateOf("Telebirr via Chapa") }
 
+    var currentTxRef by remember { mutableStateOf<String?>(null) }
     var isProcessing by remember { mutableStateOf(false) }
+    var isVerifying by remember { mutableStateOf(false) }
+    var showCheckoutDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    fun launchChapaCheckoutUrl(url: String) {
+        try {
+            val customTabsIntent = CustomTabsIntent.Builder().build()
+            customTabsIntent.launchUrl(context, Uri.parse(url))
+        } catch (e: Exception) {
+            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            context.startActivity(browserIntent)
+        }
+    }
+
+    fun verifyAndActivateSubscription(txRef: String) {
+        isVerifying = true
+        errorMessage = null
+
+        coroutineScope.launch {
+            val verifyResult = paymentRepository.verifyPayment(txRef)
+            verifyResult.fold(
+                onSuccess = {
+                    authViewModel.activateOrganizerSubscription { success, err ->
+                        isVerifying = false
+                        if (success) {
+                            showCheckoutDialog = false
+                            showSuccessDialog = true
+                        } else {
+                            errorMessage = err ?: "Failed to update subscription status."
+                        }
+                    }
+                },
+                onFailure = { error ->
+                    isVerifying = false
+                    errorMessage = error.message ?: "Chapa payment verification failed. Subscription not activated."
+                }
+            )
+        }
+    }
+
+    fun startChapaSubscriptionCheckout() {
+        if (name.isBlank() || email.isBlank() || phone.isBlank()) {
+            errorMessage = "Please fill in all billing details."
+            return
+        }
+
+        isProcessing = true
+        errorMessage = null
+
+        val nameParts = name.trim().split(" ")
+        val firstName = nameParts.firstOrNull() ?: "Organizer"
+        val lastName = if (nameParts.size > 1) nameParts.drop(1).joinToString(" ") else "User"
+
+        val txRef = "EP-SUB-${authViewModel.currentUserId ?: "org"}-${UUID.randomUUID().toString().take(8)}"
+        currentTxRef = txRef
+
+        coroutineScope.launch {
+            val result = paymentRepository.initializePayment(
+                amount = "500",
+                email = email,
+                firstName = firstName,
+                lastName = lastName,
+                phoneNumber = phone,
+                txRef = txRef,
+                title = "Organizer Pro Subscription",
+                description = "Monthly 500 ETB Organizer Pro Plan"
+            )
+
+            isProcessing = false
+            result.fold(
+                onSuccess = { checkoutUrl ->
+                    showCheckoutDialog = true
+                    launchChapaCheckoutUrl(checkoutUrl)
+                },
+                onFailure = { error ->
+                    errorMessage = error.message ?: "Failed to initialize Chapa subscription payment."
+                }
+            )
+        }
+    }
+
+    if (showCheckoutDialog && currentTxRef != null) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text("Chapa Sandbox Checkout", fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text("Complete the 500 ETB subscription payment in the browser, then tap 'Verify Payment' below.")
+                    if (!errorMessage.isNullOrEmpty()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { currentTxRef?.let { verifyAndActivateSubscription(it) } },
+                    enabled = !isVerifying,
+                    colors = ButtonDefaults.buttonColors(containerColor = accentOrange)
+                ) {
+                    if (isVerifying) {
+                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Verifying...")
+                    } else {
+                        Text("Verify Payment", color = Color.White)
+                    }
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = {
+                        showCheckoutDialog = false
+                        errorMessage = null
+                    },
+                    enabled = !isVerifying
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     if (showSuccessDialog) {
         AlertDialog(
             onDismissRequest = { },
             icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(48.dp)) },
-            title = { Text("Chapa Payment Successful!", fontWeight = FontWeight.Bold) },
-            text = { Text("Your 500 ETB subscription has been processed successfully. You can now post unlimited events on EventPulse!") },
+            title = { Text("Chapa Payment Verified!", fontWeight = FontWeight.Bold) },
+            text = { Text("Your 500 ETB subscription payment was verified successfully. You are now an Organizer Pro member!") },
             confirmButton = {
                 Button(
                     onClick = {
@@ -145,7 +276,7 @@ fun SubscriptionScreen(
             }
 
             Text(
-                text = "Pay via Chapa (Mock Payment)",
+                text = "Pay via Chapa Sandbox",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth()
@@ -178,33 +309,36 @@ fun SubscriptionScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
-            Text(
-                text = "Select Chapa Payment Channel",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            val chapaOptions = listOf("Telebirr via Chapa", "CBE Birr via Chapa", "Bank Card / BOA via Chapa")
-            chapaOptions.forEach { method ->
-                Surface(
-                    onClick = { selectedPaymentMethod = method },
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (selectedPaymentMethod == method) Color(0xFFFFF3E0) else Color.Transparent,
-                    border = BorderStroke(1.dp, if (selectedPaymentMethod == method) accentOrange else Color.LightGray),
-                    modifier = Modifier.fillMaxWidth()
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFAFAFA)),
+                border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = selectedPaymentMethod == method,
-                            onClick = { selectedPaymentMethod = method },
-                            colors = RadioButtonDefaults.colors(selectedColor = accentOrange)
+                    Icon(
+                        Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = accentOrange,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "Payment Gateway: Chapa",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = Color.DarkGray
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(method, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Supports Telebirr, CBE Birr, Bank Cards & MPesa",
+                            fontSize = 12.sp,
+                            color = Color.Gray
+                        )
                     }
                 }
             }
@@ -216,23 +350,7 @@ fun SubscriptionScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
-                onClick = {
-                    if (name.isBlank() || email.isBlank() || phone.isBlank()) {
-                        errorMessage = "Please fill in all billing details."
-                        return@Button
-                    }
-                    errorMessage = null
-                    isProcessing = true
-
-                    authViewModel.activateOrganizerSubscription { success, err ->
-                        isProcessing = false
-                        if (success) {
-                            showSuccessDialog = true
-                        } else {
-                            errorMessage = err ?: "Failed to process payment."
-                        }
-                    }
-                },
+                onClick = { startChapaSubscriptionCheckout() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
@@ -241,7 +359,9 @@ fun SubscriptionScreen(
                 enabled = !isProcessing
             ) {
                 if (isProcessing) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Initializing Chapa...", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 } else {
                     Text("Pay 500 ETB with Chapa", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
