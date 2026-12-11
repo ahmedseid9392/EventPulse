@@ -245,15 +245,14 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
 
             Text(
                 text = userData?.get("fullName")?.toString() ?: "Loading...",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             val roleText = userData?.get("role")?.toString() ?: "Attendee"
             Text(
                 text = if (roleText == "Attendee") "Attendee (Event Enthusiast)" else roleText,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
@@ -293,7 +292,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_theme_preference), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_theme_preference), style = MaterialTheme.typography.titleMedium)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -309,7 +308,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { ThemePreferences.setThemeMode(context, mode) },
-                                label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                                label = { Text(label, style = MaterialTheme.typography.labelLarge) },
                                 modifier = Modifier.weight(1f),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -334,7 +333,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.language), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.language), style = MaterialTheme.typography.titleMedium)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -354,7 +353,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                                         (context as? Activity)?.recreate()
                                     }
                                 },
-                                label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                                label = { Text(label, style = MaterialTheme.typography.labelLarge) },
                                 modifier = Modifier.weight(1f),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -385,7 +384,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = Color.White)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.log_out), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.log_out), style = MaterialTheme.typography.titleLarge, color = Color.White)
                 }
             }
 
@@ -399,7 +398,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 Text(
                     text = "Event Pulse v1.0.4",
                     color = Color.Gray,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
@@ -431,8 +430,8 @@ fun InfoRow(icon: ImageVector, label: String, value: String) {
         Spacer(modifier = Modifier.width(16.dp))
 
         Column {
-            Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
-            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
