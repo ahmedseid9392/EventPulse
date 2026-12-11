@@ -29,6 +29,10 @@ import com.org.debrebirhan.eventpulse.data.ThemeMode
 import com.org.debrebirhan.eventpulse.data.ThemePreferences
 import com.org.debrebirhan.eventpulse.data.LanguagePreferences
 import android.app.Activity
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +51,36 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     var editPhone by remember { mutableStateOf("") }
     var editPhotoUrl by remember { mutableStateOf("") }
     var isUpdating by remember { mutableStateOf(false) }
+    var isUploadingImage by remember { mutableStateOf(false) }
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            isUploadingImage = true
+            authViewModel.uploadImage(context, uri) { url ->
+                isUploadingImage = false
+                if (url != null) {
+                    // Update user profile immediately with the new photo URL
+                    val currentFullName = userData?.get("fullName")?.toString() ?: ""
+                    val currentPhone = userData?.get("phoneNumber")?.toString() ?: userData?.get("phone")?.toString() ?: ""
+                    authViewModel.updateUserProfile(
+                        fullName = currentFullName,
+                        phone = currentPhone,
+                        photoUrl = url
+                    ) { success, msg ->
+                        if (success) {
+                            Toast.makeText(context, "Profile picture updated", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, msg ?: "Update failed", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } else {
+                    Toast.makeText(context, "Failed to upload image", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         authViewModel.fetchUserProfile()
@@ -75,13 +109,6 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                         value = editPhone,
                         onValueChange = { editPhone = it },
                         label = { Text("Phone Number") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = editPhotoUrl,
-                        onValueChange = { editPhotoUrl = it },
-                        label = { Text("Photo URL") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -161,29 +188,56 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
             Box(
                 modifier = Modifier
                     .size(110.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(eventPulseOrange.copy(alpha = 0.2f), eventPulseOrange.copy(alpha = 0.05f))
-                        )
-                    ),
-                contentAlignment = Alignment.Center
             ) {
-                if (!profileImageUrl.isNullOrEmpty()) {
-                    AsyncImage(
-                        model = profileImageUrl,
-                        contentDescription = "Profile Picture",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
+                Box(
+                    modifier = Modifier
+                        .size(110.dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(eventPulseOrange.copy(alpha = 0.2f), eventPulseOrange.copy(alpha = 0.05f))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isUploadingImage) {
+                        CircularProgressIndicator(color = eventPulseOrange, modifier = Modifier.size(36.dp))
+                    } else if (!profileImageUrl.isNullOrEmpty()) {
+                        AsyncImage(
+                            model = profileImageUrl,
+                            contentDescription = "Profile Picture",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            modifier = Modifier.size(60.dp),
+                            tint = eventPulseOrange
+                        )
+                    }
+                }
+
+                // Edit Icon
+                IconButton(
+                    onClick = { imagePickerLauncher.launch("image/*") },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(eventPulseOrange)
+                ) {
                     Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = null,
-                        modifier = Modifier.size(60.dp),
-                        tint = eventPulseOrange
+                        imageVector = Icons.Default.CameraAlt,
+                        contentDescription = "Change Profile Picture",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
