@@ -1,15 +1,26 @@
 package com.org.debrebirhan.eventpulse.viewmodel
 
+import android.content.Context
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.FirebaseFirestore
 import com.org.debrebirhan.eventpulse.data.Event
 import com.org.debrebirhan.eventpulse.data.Booking
+import com.org.debrebirhan.eventpulse.data.local.EventPulseDatabase
+import com.org.debrebirhan.eventpulse.data.local.TicketDao
+import com.org.debrebirhan.eventpulse.data.toDomain
+import com.org.debrebirhan.eventpulse.data.toEntity
+import com.org.debrebirhan.eventpulse.data.toSummaryEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class EventViewModel : ViewModel() {
 
     private val db = FirebaseFirestore.getInstance()
+    private var ticketDao: TicketDao? = null
 
     // ---------------- EVENTS ----------------
     private val _events = mutableStateOf<List<Event>>(emptyList())
@@ -27,16 +38,36 @@ class EventViewModel : ViewModel() {
     var isFetching = mutableStateOf(false)
         private set
 
+    fun initDatabase(context: Context) {
+        if (ticketDao == null) {
+            ticketDao = EventPulseDatabase.getDatabase(context.applicationContext).ticketDao()
+        }
+    }
+
     // ---------------- FETCH EVENTS ----------------
-    fun fetchEvents() {
+    fun fetchEvents(context: Context? = null) {
+        context?.let { initDatabase(it) }
         isFetching.value = true
 
+        // 1. Instantly load cached events from Room if available
+        viewModelScope.launch(Dispatchers.IO) {
+            val cachedSummaries = ticketDao?.getAllEventSummaries() ?: emptyList()
+            if (cachedSummaries.isNotEmpty()) {
+                withContext(Dispatchers.Main) {
+                    if (_events.value.isEmpty()) {
+                        _events.value = cachedSummaries.map { it.toDomain() }
+                    }
+                }
+            }
+        }
+
+        // 2. Query Firestore for fresh events
         db.collection("events")
             .get()
             .addOnSuccessListener { result ->
                 val list = result.documents.mapNotNull { doc ->
                     doc.toObject(Event::class.java)?.let { event ->
-                        event.copy(id = doc.id)
+                        event.copy(id = doc.id, isOfflineCached = false)
                     }
                 }.filter {
                     it.status.equals("published", ignoreCase = true) ||
@@ -45,9 +76,22 @@ class EventViewModel : ViewModel() {
 
                 _events.value = list
                 isFetching.value = false
+
+                // Save event summaries to Room cache asynchronously
+                viewModelScope.launch(Dispatchers.IO) {
+                    ticketDao?.insertEventSummaries(list.map { it.toSummaryEntity() })
+                }
             }
             .addOnFailureListener {
-                _events.value = emptyList()
+                // Network failed/offline - ensure cached events are loaded
+                if (_events.value.isEmpty()) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        val cached = ticketDao?.getAllEventSummaries() ?: emptyList()
+                        withContext(Dispatchers.Main) {
+                            _events.value = cached.map { it.toDomain() }
+                        }
+                    }
+                }
                 isFetching.value = false
             }
     }
@@ -102,24 +146,52 @@ class EventViewModel : ViewModel() {
             }
     }
 
-
     // ---------------- FETCH MY TICKETS ----------------
-    fun fetchMyTickets(userId: String) {
+    fun fetchMyTickets(userId: String, context: Context? = null) {
         if (userId.isBlank()) return
 
+        context?.let { initDatabase(it) }
+
+        // 1. Instantly load local Room cached tickets
+        viewModelScope.launch(Dispatchers.IO) {
+            val cached = ticketDao?.getTicketsByUserId(userId) ?: emptyList()
+            if (cached.isNotEmpty()) {
+                withContext(Dispatchers.Main) {
+                    if (_myTickets.value.isEmpty()) {
+                        _myTickets.value = cached.map { it.toDomain() }
+                    }
+                }
+            }
+        }
+
+        // 2. Query Firestore for fresh ticket data
         db.collection("bookings")
             .whereEqualTo("userId", userId)
             .get()
             .addOnSuccessListener { result ->
-
-                _myTickets.value = result.documents.mapNotNull { doc ->
+                val remoteTickets = result.documents.mapNotNull { doc ->
                     doc.toObject(Booking::class.java)?.let { booking ->
-                        booking.copy(bookingId = doc.id)
+                        booking.copy(bookingId = doc.id, isOfflineCached = false)
                     }
+                }
+
+                _myTickets.value = remoteTickets
+
+                // Persist fresh tickets into Room cache
+                viewModelScope.launch(Dispatchers.IO) {
+                    ticketDao?.insertTickets(remoteTickets.map { it.toEntity(isOfflineCached = true) })
                 }
             }
             .addOnFailureListener {
-                _myTickets.value = emptyList()
+                // Network failed or offline - keep Room cached tickets in _myTickets
+                if (_myTickets.value.isEmpty()) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        val cached = ticketDao?.getTicketsByUserId(userId) ?: emptyList()
+                        withContext(Dispatchers.Main) {
+                            _myTickets.value = cached.map { it.toDomain() }
+                        }
+                    }
+                }
             }
     }
 
@@ -219,6 +291,9 @@ class EventViewModel : ViewModel() {
             .document(bookingId)
             .delete()
             .addOnSuccessListener {
+                viewModelScope.launch(Dispatchers.IO) {
+                    ticketDao?.deleteTicketById(bookingId)
+                }
                 onSuccess()
             }
             .addOnFailureListener { e ->
@@ -234,7 +309,11 @@ class EventViewModel : ViewModel() {
     ) {
         db.collection("bookings")
             .add(booking)
-            .addOnSuccessListener {
+            .addOnSuccessListener { docRef ->
+                val createdBooking = booking.copy(bookingId = docRef.id)
+                viewModelScope.launch(Dispatchers.IO) {
+                    ticketDao?.insertTicket(createdBooking.toEntity(isOfflineCached = true))
+                }
                 fetchMyTickets(booking.userId)
                 onSuccess()
             }
@@ -272,9 +351,12 @@ class EventViewModel : ViewModel() {
 
             // Save the booking document
             transaction.set(bookingRef, booking)
-            
+
             null
         }.addOnSuccessListener {
+            viewModelScope.launch(Dispatchers.IO) {
+                ticketDao?.insertTicket(booking.toEntity(isOfflineCached = true))
+            }
             fetchMyTickets(booking.userId)
             onSuccess()
         }.addOnFailureListener { e ->

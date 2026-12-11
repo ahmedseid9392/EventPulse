@@ -6,14 +6,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
 import com.org.debrebirhan.eventpulse.data.Booking
+import com.org.debrebirhan.eventpulse.data.local.EventPulseDatabase
+import com.org.debrebirhan.eventpulse.data.local.TicketDao
+import com.org.debrebirhan.eventpulse.data.toDomain
+import com.org.debrebirhan.eventpulse.data.toEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -25,6 +33,8 @@ class AuthViewModel : ViewModel() {
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
     private val client = OkHttpClient()
+
+    private var ticketDao: TicketDao? = null
 
     private val _userData = MutableStateFlow<Map<String, Any>?>(null)
     val userData: StateFlow<Map<String, Any>?> = _userData.asStateFlow()
@@ -40,6 +50,12 @@ class AuthViewModel : ViewModel() {
             fetchUserProfile()
             fetchUserTickets()
             syncFcmToken()
+        }
+    }
+
+    fun initDatabase(context: Context) {
+        if (ticketDao == null) {
+            ticketDao = EventPulseDatabase.getDatabase(context.applicationContext).ticketDao()
         }
     }
 
@@ -87,18 +103,41 @@ class AuthViewModel : ViewModel() {
             }
     }
 
-    fun fetchUserTickets() {
+    fun fetchUserTickets(context: Context? = null) {
         val uid = auth.currentUser?.uid ?: return
+        context?.let { initDatabase(it) }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val cached = ticketDao?.getTicketsByUserId(uid) ?: emptyList()
+            if (cached.isNotEmpty()) {
+                withContext(Dispatchers.Main) {
+                    if (_userTickets.value.isEmpty()) {
+                        _userTickets.value = cached.map { it.toDomain() }
+                    }
+                }
+            }
+        }
 
         db.collection("bookings")
             .whereEqualTo("userId", uid)
             .get()
             .addOnSuccessListener { result ->
-                val tickets = result.mapNotNull { it.toObject(Booking::class.java) }
+                val tickets = result.mapNotNull { it.toObject(Booking::class.java)?.copy(isOfflineCached = false) }
                 _userTickets.value = tickets
+
+                viewModelScope.launch(Dispatchers.IO) {
+                    ticketDao?.insertTickets(tickets.map { it.toEntity(isOfflineCached = true) })
+                }
             }
             .addOnFailureListener {
-                _userTickets.value = emptyList()
+                if (_userTickets.value.isEmpty()) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        val cached = ticketDao?.getTicketsByUserId(uid) ?: emptyList()
+                        withContext(Dispatchers.Main) {
+                            _userTickets.value = cached.map { it.toDomain() }
+                        }
+                    }
+                }
             }
     }
 
@@ -288,7 +327,14 @@ class AuthViewModel : ViewModel() {
             }
     }
 
-    fun logout() {
+    fun logout(context: Context? = null) {
+        val uid = auth.currentUser?.uid
+        if (uid != null && context != null) {
+            initDatabase(context)
+            viewModelScope.launch(Dispatchers.IO) {
+                ticketDao?.clearTicketsForUser(uid)
+            }
+        }
         auth.signOut()
         _userData.value = null
         _userTickets.value = emptyList()
