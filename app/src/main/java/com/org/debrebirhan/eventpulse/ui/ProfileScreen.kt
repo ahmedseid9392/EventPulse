@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.*
@@ -40,14 +42,103 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     val currentThemeMode by ThemePreferences.themeMode.collectAsState()
     val currentLanguage by LanguagePreferences.language.collectAsState()
 
+    var showEditDialog by remember { mutableStateOf(false) }
+    var editFullName by remember { mutableStateOf("") }
+    var editPhone by remember { mutableStateOf("") }
+    var editPhotoUrl by remember { mutableStateOf("") }
+    var isUpdating by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         authViewModel.fetchUserProfile()
+    }
+
+    LaunchedEffect(userData) {
+        editFullName = userData?.get("fullName")?.toString() ?: ""
+        editPhone = userData?.get("phoneNumber")?.toString() ?: userData?.get("phone")?.toString() ?: ""
+        editPhotoUrl = userData?.get("profileImageUrl")?.toString() ?: userData?.get("photoUrl")?.toString() ?: ""
+    }
+
+    if (showEditDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isUpdating) showEditDialog = false },
+            title = { Text("Edit Profile", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = editFullName,
+                        onValueChange = { editFullName = it },
+                        label = { Text("Full Name") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = editPhone,
+                        onValueChange = { editPhone = it },
+                        label = { Text("Phone Number") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = editPhotoUrl,
+                        onValueChange = { editPhotoUrl = it },
+                        label = { Text("Photo URL") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = userEmail,
+                        onValueChange = {},
+                        label = { Text("Email (Locked)") },
+                        enabled = false,
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        isUpdating = true
+                        authViewModel.updateUserProfile(
+                            fullName = editFullName,
+                            phone = editPhone,
+                            photoUrl = editPhotoUrl
+                        ) { success, msg ->
+                            isUpdating = false
+                            if (success) {
+                                showEditDialog = false
+                            } else {
+                                android.widget.Toast.makeText(context, msg ?: "Update failed", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
+                    enabled = !isUpdating,
+                    colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                ) {
+                    if (isUpdating) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
+                    } else {
+                        Text("Save")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }, enabled = !isUpdating) {
+                    Text("Cancel", color = Color.Gray)
+                }
+            }
+        )
     }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.my_profile), fontWeight = FontWeight.Bold) },
+                actions = {
+                    IconButton(onClick = { showEditDialog = true }) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = eventPulseOrange)
+                    }
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -58,7 +149,8 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 24.dp)
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(20.dp))
@@ -244,7 +336,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant,

@@ -156,4 +156,34 @@ class AuthRepository(
     fun signOut() {
         auth.signOut()
     }
+
+    fun updateUserProfile(
+        fullName: String,
+        phone: String,
+        photoUrl: String,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid.isNullOrEmpty()) {
+            onResult(false, "User not authenticated")
+            return
+        }
+
+        val updates = mutableMapOf<String, Any>(
+            "fullName" to fullName,
+            "phoneNumber" to phone
+        )
+        if (photoUrl.isNotEmpty()) {
+            updates["profileImageUrl"] = photoUrl
+            updates["photoUrl"] = photoUrl
+        }
+
+        db.collection("users").document(uid).update(updates)
+            .addOnSuccessListener {
+                onResult(true, null)
+            }
+            .addOnFailureListener { e ->
+                onResult(false, e.localizedMessage ?: "Failed to update profile")
+            }
+    }
 }
