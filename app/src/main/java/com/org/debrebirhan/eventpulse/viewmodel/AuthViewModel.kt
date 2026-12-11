@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.messaging.FirebaseMessaging
 import com.org.debrebirhan.eventpulse.data.Booking
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +39,7 @@ class AuthViewModel : ViewModel() {
         if (isUserLoggedIn()) {
             fetchUserProfile()
             fetchUserTickets()
+            syncFcmToken()
         }
     }
 
@@ -52,8 +55,27 @@ class AuthViewModel : ViewModel() {
         loginError = null
     }
 
+    fun syncFcmToken() {
+        val uid = auth.currentUser?.uid ?: return
+        FirebaseMessaging.getInstance().token
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful && task.result != null) {
+                    saveFcmToken(uid, task.result)
+                }
+            }
+    }
+
+    fun saveFcmToken(uid: String, token: String) {
+        val updates = mapOf(
+            "fcmToken" to token,
+            "fcmTokenUpdatedAt" to System.currentTimeMillis()
+        )
+        db.collection("users").document(uid).set(updates, SetOptions.merge())
+    }
+
     fun fetchUserProfile() {
         val uid = auth.currentUser?.uid ?: return
+        syncFcmToken()
 
         db.collection("users").document(uid)
             .addSnapshotListener { document, error ->
@@ -188,6 +210,7 @@ class AuthViewModel : ViewModel() {
                 if (task.isSuccessful) {
                     fetchUserProfile()
                     fetchUserTickets()
+                    syncFcmToken()
                     onResult(true, null)
                 } else {
                     val customError = "Incorrect email or password. Please check your credentials and try again."
@@ -204,6 +227,7 @@ class AuthViewModel : ViewModel() {
             if (success) {
                 fetchUserProfile()
                 fetchUserTickets()
+                syncFcmToken()
                 onResult(true, null)
             } else {
                 val customError = "Google Sign-In failed. Please try again."

@@ -69,30 +69,13 @@ fun PaymentScreen(
     val db = FirebaseFirestore.getInstance()
 
     fun scheduleReminder(eventName: String, eventDateString: String, eventTimeString: String) {
-        try {
-            val fullDateTimeString = "$eventDateString at $eventTimeString"
-            val sdf = SimpleDateFormat("MMM dd, yyyy 'at' h:mm a", Locale.getDefault())
-            val date = sdf.parse(fullDateTimeString)
-
-            if (date != null) {
-                val currentTime = System.currentTimeMillis()
-                val eventTimeMillis = date.time
-
-                if (eventTimeMillis > currentTime) {
-                    val delay = (eventTimeMillis - 300000) - currentTime
-                    val finalDelay = if (delay > 0) delay else 5000L
-
-                    val reminderRequest = OneTimeWorkRequestBuilder<ReminderWorker>()
-                        .setInitialDelay(finalDelay, TimeUnit.MILLISECONDS)
-                        .setInputData(workDataOf("eventTitle" to eventName))
-                        .build()
-
-                    WorkManager.getInstance(context).enqueue(reminderRequest)
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        com.org.debrebirhan.eventpulse.notification.ReminderScheduler.scheduleEventReminder(
+            context = context,
+            eventId = eventId,
+            eventTitle = eventName,
+            eventDate = eventDateString,
+            eventTime = eventTimeString
+        )
     }
 
     val combinedDateTime = "$eventDate at $eventTime"

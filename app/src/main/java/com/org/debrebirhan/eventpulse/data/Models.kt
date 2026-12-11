@@ -35,7 +35,8 @@ data class Event(
     val capacity: String = "0",
     val bookedCount: Int = 0,
     val status: String = "published",
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val updatedAt: Long = 0L
 )
 
 // BOOKING / TICKET

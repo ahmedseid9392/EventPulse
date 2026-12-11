@@ -160,9 +160,11 @@ class EventViewModel : ViewModel() {
             return
         }
 
+        val updatedEventToSave = event.copy(updatedAt = System.currentTimeMillis())
+
         db.collection("events")
             .document(event.id)
-            .set(event)
+            .set(updatedEventToSave)
             .addOnSuccessListener {
                 fetchEvents()
                 if (event.organizerId.isNotEmpty()) {
