@@ -118,12 +118,14 @@ fun MyTicketsScreen(
     eventViewModel: EventViewModel,
     authViewModel: AuthViewModel
 ) {
+    val eventsList by eventViewModel.events
     val myTickets by eventViewModel.myTickets
     val userId = authViewModel.currentUserId ?: ""
 
     LaunchedEffect(userId) {
         if (userId.isNotEmpty()) {
             eventViewModel.fetchMyTickets(userId)
+            eventViewModel.fetchEvents()
         }
     }
 
@@ -170,6 +172,7 @@ fun MyTicketsScreen(
                 items(myTickets) { ticket ->
                     TicketItem(
                         ticket = ticket,
+                        eventsList = eventsList,
                         onDelete = {
                             eventViewModel.deleteTicket(ticket.bookingId)
                             Toast.makeText(navController.context, navController.context.getString(com.org.debrebirhan.eventpulse.R.string.ticket_deleted), Toast.LENGTH_SHORT).show()
@@ -184,10 +187,18 @@ fun MyTicketsScreen(
 @Composable
 fun TicketItem(
     ticket: com.org.debrebirhan.eventpulse.data.Booking,
+    eventsList: List<com.org.debrebirhan.eventpulse.data.Event> = emptyList(),
     onDelete: () -> Unit
 ) {
     val context = LocalContext.current
     val eventPulseOrange = Color(0xFFD35400)
+
+    val liveEvent = remember(eventsList, ticket.eventId) {
+        eventsList.find { it.id == ticket.eventId }
+    }
+    val displayTitle = liveEvent?.title?.ifBlank { null } ?: ticket.eventTitle
+    val displayDate = liveEvent?.date?.ifBlank { null } ?: ticket.eventDate
+    val displayLocation = liveEvent?.location?.ifBlank { null } ?: ticket.eventLocation
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -224,7 +235,7 @@ fun TicketItem(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = ticket.eventTitle,
+                text = displayTitle,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -235,7 +246,7 @@ fun TicketItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(ticket.eventDate, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(displayDate, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -243,7 +254,7 @@ fun TicketItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(ticket.eventLocation, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(displayLocation, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Spacer(modifier = Modifier.height(16.dp))

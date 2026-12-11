@@ -360,11 +360,14 @@ class EventViewModel : ViewModel() {
                 val currentBooking = snapshot.toObject(Booking::class.java)?.copy(bookingId = snapshot.id)
                     ?: initialBooking.copy(bookingId = snapshot.id)
 
-                // 1. Event Association check inside atomic transaction
-                if (!targetEventId.isNullOrBlank() && currentBooking.eventId.isNotBlank() && currentBooking.eventId != targetEventId) {
-                    throw IllegalStateException("EVENT_MISMATCH:${currentBooking.eventTitle}")
+                // 1. Event Association check inside atomic transaction (primary match by eventId)
+                val isEventMatch = when {
+                    !targetEventId.isNullOrBlank() && currentBooking.eventId.isNotBlank() -> currentBooking.eventId == targetEventId
+                    !targetEventTitle.isNullOrBlank() && currentBooking.eventTitle.isNotBlank() -> currentBooking.eventTitle.equals(targetEventTitle, ignoreCase = true)
+                    else -> true
                 }
-                if (!targetEventTitle.isNullOrBlank() && currentBooking.eventTitle.isNotBlank() && !currentBooking.eventTitle.equals(targetEventTitle, ignoreCase = true)) {
+
+                if (!isEventMatch) {
                     throw IllegalStateException("EVENT_MISMATCH:${currentBooking.eventTitle}")
                 }
 
