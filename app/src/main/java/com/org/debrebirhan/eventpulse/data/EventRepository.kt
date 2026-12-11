@@ -1,10 +1,24 @@
 package com.org.debrebirhan.eventpulse.data
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.PersistentCacheSettings
+import com.org.debrebirhan.eventpulse.data.local.TicketDao
 
-class EventRepository {
+class EventRepository(private val ticketDao: TicketDao? = null) {
 
     private val db = FirebaseFirestore.getInstance()
+
+    init {
+        try {
+            val settings = FirebaseFirestoreSettings.Builder()
+                .setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
+                .build()
+            db.firestoreSettings = settings
+        } catch (_: Exception) {
+            // Settings already initialized by Firebase SDK
+        }
+    }
 
     // GET ALL EVENTS
     fun getAllEvents(onResult: (List<Event>) -> Unit) {

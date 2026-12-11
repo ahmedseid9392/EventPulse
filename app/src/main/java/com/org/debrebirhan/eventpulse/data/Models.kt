@@ -1,5 +1,8 @@
 package com.org.debrebirhan.eventpulse.data
 
+import com.org.debrebirhan.eventpulse.data.local.EventSummaryEntity
+import com.org.debrebirhan.eventpulse.data.local.TicketEntity
+
 // USER
 data class User(
     val userId: String = "",
@@ -36,7 +39,8 @@ data class Event(
     val bookedCount: Int = 0,
     val status: String = "published",
     val createdAt: Long = 0L,
-    val updatedAt: Long = 0L
+    val updatedAt: Long = 0L,
+    val isOfflineCached: Boolean = false
 )
 
 // BOOKING / TICKET
@@ -54,5 +58,77 @@ data class Booking(
     val paymentId: String = "",
     val ticketNumber: String = "",
     val checkedIn: Boolean = false,
-    val checkedInAt: Long? = null
+    val checkedInAt: Long? = null,
+    val isOfflineCached: Boolean = false
+)
+
+// Mappings between Domain Models and Room Entities
+
+fun Booking.toEntity(isOfflineCached: Boolean = true): TicketEntity = TicketEntity(
+    bookingId = bookingId,
+    eventId = eventId,
+    organizerId = organizerId,
+    userId = userId,
+    eventTitle = eventTitle,
+    eventDate = eventDate,
+    eventLocation = eventLocation,
+    price = price,
+    bookingDate = bookingDate,
+    status = status,
+    paymentId = paymentId,
+    ticketNumber = ticketNumber,
+    checkedIn = checkedIn,
+    checkedInAt = checkedInAt,
+    lastSyncedAt = System.currentTimeMillis(),
+    isOfflineCached = isOfflineCached
+)
+
+fun TicketEntity.toDomain(): Booking = Booking(
+    bookingId = bookingId,
+    eventId = eventId,
+    organizerId = organizerId,
+    userId = userId,
+    eventTitle = eventTitle,
+    eventDate = eventDate,
+    eventLocation = eventLocation,
+    price = price,
+    bookingDate = bookingDate,
+    status = status,
+    paymentId = paymentId,
+    ticketNumber = ticketNumber,
+    checkedIn = checkedIn,
+    checkedInAt = checkedInAt,
+    isOfflineCached = isOfflineCached
+)
+
+fun Event.toSummaryEntity(): EventSummaryEntity = EventSummaryEntity(
+    id = id,
+    title = title,
+    description = description,
+    date = date,
+    time = time,
+    location = location,
+    category = category,
+    imageUrl = imageUrl,
+    price = price,
+    capacity = capacity,
+    bookedCount = bookedCount,
+    status = status,
+    lastSyncedAt = System.currentTimeMillis()
+)
+
+fun EventSummaryEntity.toDomain(): Event = Event(
+    id = id,
+    title = title,
+    description = description,
+    date = date,
+    time = time,
+    location = location,
+    category = category,
+    imageUrl = imageUrl,
+    price = price,
+    capacity = capacity,
+    bookedCount = bookedCount,
+    status = status,
+    isOfflineCached = true
 )

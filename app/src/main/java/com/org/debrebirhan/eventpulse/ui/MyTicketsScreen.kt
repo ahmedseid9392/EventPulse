@@ -121,11 +121,12 @@ fun MyTicketsScreen(
     val eventsList by eventViewModel.events
     val myTickets by eventViewModel.myTickets
     val userId = authViewModel.currentUserId ?: ""
+    val context = LocalContext.current
 
     LaunchedEffect(userId) {
         if (userId.isNotEmpty()) {
-            eventViewModel.fetchMyTickets(userId)
-            eventViewModel.fetchEvents()
+            eventViewModel.fetchMyTickets(userId, context)
+            eventViewModel.fetchEvents(context)
         }
     }
 
@@ -212,17 +213,33 @@ fun TicketItem(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = eventPulseOrange
-                ) {
-                    Text(
-                        text = "VIP PASS",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = eventPulseOrange
+                    ) {
+                        Text(
+                            text = "VIP PASS",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    if (ticket.isOfflineCached) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = "OFFLINE CACHED",
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
                 Text(
                     text = "${ticket.price} ETB",
