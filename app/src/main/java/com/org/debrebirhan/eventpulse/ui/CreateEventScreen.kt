@@ -51,8 +51,6 @@ fun CreateEventScreen(
     onRequireSubscription: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val eventPulseOrange = Color(0xFFD35400)
-
     val currentOrgId = organizerId.ifBlank { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
     val userData by authViewModel.userData.collectAsState()
     val isSubscribed = userData?.get("isSubscribed") as? Boolean ?: false
@@ -80,7 +78,7 @@ fun CreateEventScreen(
                         showSubscriptionDialog = false
                         onRequireSubscription()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Subscribe via Chapa", color = Color.White, fontWeight = FontWeight.Bold)
                 }
@@ -226,7 +224,7 @@ fun CreateEventScreen(
                     dateText = date
                     dateError = null
                     showDatePicker = false
-                }) { Text("OK", color = eventPulseOrange) }
+                }) { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.ok), color = MaterialTheme.colorScheme.primary) }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
@@ -252,7 +250,7 @@ fun CreateEventScreen(
                     timeText = "$hour12:$minuteStr $amPm"
                     timeError = null
                     showTimePicker = false
-                }) { Text("OK", color = eventPulseOrange) }
+                }) { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.ok), color = MaterialTheme.colorScheme.primary) }
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
@@ -312,7 +310,7 @@ fun CreateEventScreen(
                         Icon(
                             Icons.Default.AddAPhoto,
                             contentDescription = null,
-                            tint = eventPulseOrange,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(40.dp)
                         )
                         Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.add_event_poster), color = Color.Gray, fontSize = 12.sp)
@@ -475,7 +473,7 @@ fun CreateEventScreen(
             OutlinedButton(
                 onClick = { showMapPicker = true },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = eventPulseOrange)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
             ) {
                 Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
@@ -641,7 +639,7 @@ fun CreateEventScreen(
                     .fillMaxWidth()
                     .height(55.dp),
                 enabled = !isLoading && isEditEventLoaded,
-                colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))

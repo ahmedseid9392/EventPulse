@@ -47,8 +47,6 @@ fun HomeScreen(
     onAddEventClick: () -> Unit
 ) {
 
-    val eventColor = Color(0xFFD35400)
-
     val eventsList = eventViewModel.events.value
     val isLoading = eventViewModel.isFetching.value
 
@@ -61,21 +59,25 @@ fun HomeScreen(
     }
 
     val categories = listOf(
-        EventCategory("Concerts", Icons.Default.MusicNote, Color(0xFFE74C3C)),
-        EventCategory("Culture", Icons.Default.Public, Color(0xFFF39C12)),
-        EventCategory("Seminars", Icons.Default.School, Color(0xFF3498DB)),
-        EventCategory("Festivals", Icons.Default.Celebration, Color(0xFF9B59B6)),
-        EventCategory("Sports", Icons.Default.SportsSoccer, Color(0xFF27AE60)),
-        EventCategory("Exhibitions", Icons.Default.TheaterComedy, Color(0xFF34495E))
+        EventCategory("Concerts", Icons.Default.MusicNote, MaterialTheme.colorScheme.secondary),
+        EventCategory("Culture", Icons.Default.Public, MaterialTheme.colorScheme.secondary),
+        EventCategory("Seminars", Icons.Default.School, MaterialTheme.colorScheme.secondary),
+        EventCategory("Festivals", Icons.Default.Celebration, MaterialTheme.colorScheme.secondary),
+        EventCategory("Sports", Icons.Default.SportsSoccer, MaterialTheme.colorScheme.secondary),
+        EventCategory("Exhibitions", Icons.Default.TheaterComedy, MaterialTheme.colorScheme.secondary)
     )
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_name), color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(
+                        androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_name), 
+                        color = MaterialTheme.colorScheme.onPrimary, 
+                        style = MaterialTheme.typography.titleLarge
+                    )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = eventColor),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary),
                 actions = {
                     if (isLoggedIn) {
                         IconButton(onClick = {
@@ -85,16 +87,15 @@ fun HomeScreen(
                             Icon(
                                 Icons.AutoMirrored.Filled.ExitToApp,
                                 contentDescription = "Logout",
-                                tint = Color.White
+                                tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     } else {
                         TextButton(onClick = { navController.navigate("login") }) {
                             Text(
                                 androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.signup),
-                                color = Color.White,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.labelLarge
                             )
                         }
                     }
@@ -110,9 +111,13 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = eventColor)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.loading_events), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                        Text(
+                            androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.loading_events), 
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, 
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
             } else {
@@ -123,15 +128,23 @@ fun HomeScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.EventBusy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_events_found), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_events_found), 
+                            style = MaterialTheme.typography.titleLarge, 
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.check_back_later), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.check_back_later), 
+                            style = MaterialTheme.typography.bodyMedium, 
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
                             onClick = { eventViewModel.fetchEvents() },
-                            colors = ButtonDefaults.buttonColors(containerColor = eventColor)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
-                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.refresh_feed), color = Color.White)
+                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.refresh_feed), color = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                 }
@@ -147,12 +160,12 @@ fun HomeScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = if (isLoggedIn && userName.isNotEmpty()) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.welcome_user, userName) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.welcome_to_event_pulse),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
                             text = if (isLoggedIn) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.discover_amazing_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.signup_to_book),
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -169,8 +182,8 @@ fun HomeScreen(
                     Column {
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.featured_events),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -196,7 +209,11 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.categories), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.categories), 
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -224,7 +241,6 @@ fun HomeScreen(
 
 @Composable
 fun HeroEventBanner(event: Event, onClick: () -> Unit) {
-    val eventColor = Color(0xFFD35400)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -254,22 +270,20 @@ fun HeroEventBanner(event: Event, onClick: () -> Unit) {
             ) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = eventColor
+                    color = MaterialTheme.colorScheme.primary
                 ) {
                     Text(
                         text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.featured_hero),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = event.title,
                     color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge,
                     maxLines = 1
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -279,7 +293,7 @@ fun HeroEventBanner(event: Event, onClick: () -> Unit) {
                     Text(
                         text = "${event.date} • ${event.time}",
                         color = Color.LightGray,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
@@ -305,13 +319,12 @@ fun CategoryItem(category: EventCategory, onClick: () -> Unit) {
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
-        Text(text = category.name, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Text(text = category.name, style = MaterialTheme.typography.labelMedium)
     }
 }
 
 @Composable
 fun FeaturedEventItem(event: Event, onClick: () -> Unit) {
-    val eventColor = Color(0xFFD35400)
     Card(
         modifier = Modifier.width(260.dp).height(330.dp).clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
@@ -329,43 +342,42 @@ fun FeaturedEventItem(event: Event, onClick: () -> Unit) {
                     modifier = Modifier.padding(8.dp).align(Alignment.TopEnd),
                     shape = RoundedCornerShape(6.dp),
                     color = when (event.status.lowercase()) {
-                        "published", "approved" -> Color(0xFF27AE60)
-                        "draft" -> Color(0xFF7F8C8D)
-                        "rejected" -> Color(0xFFE74C3C)
-                        else -> Color(0xFFF39C12)
+                        "published", "approved" -> Color(0xFF10B981) // Emerald
+                        "draft" -> Color(0xFF64748B) // Slate
+                        "rejected" -> MaterialTheme.colorScheme.error
+                        else -> Color(0xFFF59E0B) // Amber
                     }
                 ) {
                     Text(
                         text = event.status.replaceFirstChar { it.uppercase() },
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
             }
             Column(modifier = Modifier.padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(12.dp), tint = eventColor)
+                    Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.secondary)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = "${event.date} • ${event.time}", color = eventColor, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(text = "${event.date} • ${event.time}", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(text = event.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(text = event.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(event.location, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text(event.location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Button(
                     onClick = onClick,
                     modifier = Modifier.fillMaxWidth().height(36.dp),
                     contentPadding = PaddingValues(0.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = eventColor)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.view_detail), color = Color.White, fontSize = 13.sp)
+                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.view_detail), color = MaterialTheme.colorScheme.onPrimary, fontSize = 13.sp)
                 }
             }
         }

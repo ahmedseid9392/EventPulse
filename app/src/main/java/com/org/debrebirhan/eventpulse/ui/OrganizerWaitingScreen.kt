@@ -40,7 +40,6 @@ fun OrganizerWaitingScreen(
 ) {
     val context = LocalContext.current
     val userData by authViewModel.userData.collectAsState()
-    val accentOrange = Color(0xFFD35400)
 
     val isApproved = userData?.get("isApproved") as? Boolean ?: false
     val approvalStatus = userData?.get("approvalStatus") as? String ?: "pending"
@@ -84,7 +83,7 @@ fun OrganizerWaitingScreen(
                         Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout", tint = Color.White)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = accentOrange)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
             )
         }
     ) { padding ->
@@ -101,14 +100,14 @@ fun OrganizerWaitingScreen(
 
             Surface(
                 shape = RoundedCornerShape(100.dp),
-                color = if (approvalStatus == "rejected") Color.Red.copy(alpha = 0.15f) else accentOrange.copy(alpha = 0.15f),
+                color = if (approvalStatus == "rejected") Color.Red.copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                 modifier = Modifier.size(90.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.HourglassEmpty,
                         contentDescription = null,
-                        tint = if (approvalStatus == "rejected") Color.Red else accentOrange,
+                        tint = if (approvalStatus == "rejected") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(48.dp)
                     )
                 }
@@ -123,7 +122,7 @@ fun OrganizerWaitingScreen(
 
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = if (approvalStatus == "rejected") Color(0xFFFFEBEE) else Color(0xFFFFF3E0)
+                    containerColor = if (approvalStatus == "rejected") MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
                 ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -135,7 +134,7 @@ fun OrganizerWaitingScreen(
                     Icon(
                         Icons.Default.Info,
                         contentDescription = null,
-                        tint = if (approvalStatus == "rejected") Color.Red else accentOrange
+                        tint = if (approvalStatus == "rejected") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
@@ -165,7 +164,7 @@ fun OrganizerWaitingScreen(
                     .height(180.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .border(1.dp, Color.Gray, RoundedCornerShape(12.dp))
-                    .background(Color(0xFFFAFAFA))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { filePickerLauncher.launch("image/*") },
                 contentAlignment = Alignment.Center
             ) {
@@ -181,7 +180,7 @@ fun OrganizerWaitingScreen(
                         Icon(
                             Icons.Default.CloudUpload,
                             contentDescription = null,
-                            tint = accentOrange,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(44.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -204,7 +203,7 @@ fun OrganizerWaitingScreen(
             if (!message.isNullOrEmpty()) {
                 Text(
                     text = message!!,
-                    color = if (message!!.contains("successfully")) Color(0xFF2E7D32) else Color.Red,
+                    color = if (message!!.contains("successfully")) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -253,7 +252,7 @@ fun OrganizerWaitingScreen(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentOrange),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 enabled = !isLoading
             ) {
                 if (isLoading) {

@@ -41,8 +41,6 @@ fun EventDetailScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val eventColor = Color(0xFFD35400) // Deep Orange color
-
     val userMap by authViewModel.userData.collectAsState()
     val userRole = userMap?.get("role")?.toString() ?: "Attendee"
     val currentUserId = authViewModel.currentUserId ?: ""
@@ -169,7 +167,7 @@ fun EventDetailScreen(
                         text = event.title,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
-                        color = eventColor,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -177,7 +175,7 @@ fun EventDetailScreen(
                         color = if (
                             currentStatus.equals("published", ignoreCase = true) ||
                             currentStatus.equals("approved", ignoreCase = true)
-                        ) Color(0xFF2E7D32) else Color(0xFFF39C12),
+                        ) Color(0xFF2E7D32) else MaterialTheme.colorScheme.secondary,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
@@ -194,7 +192,7 @@ fun EventDetailScreen(
 
                 // --- DATE & TIME ---
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Schedule, contentDescription = null, tint = eventColor, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(text = "${event.date} • ${event.time}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -203,7 +201,7 @@ fun EventDetailScreen(
 
                 // --- LOCATION & MAP PREVIEW ---
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = eventColor, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(text = event.location, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -238,7 +236,7 @@ fun EventDetailScreen(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = eventColor),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Icon(Icons.Default.Navigation, contentDescription = "Navigate", modifier = Modifier.size(18.dp))
@@ -261,7 +259,7 @@ fun EventDetailScreen(
 
                 // --- PRICE SECTION ---
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = eventColor.copy(alpha = 0.1f)),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
@@ -269,7 +267,7 @@ fun EventDetailScreen(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = eventColor
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -295,7 +293,7 @@ fun EventDetailScreen(
                                 Button(
                                     onClick = { navController.navigate("edit_event/${event.id}") },
                                     modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(containerColor = eventColor)
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                 ) {
                                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -322,7 +320,7 @@ fun EventDetailScreen(
                                     },
                                     modifier = Modifier.weight(1.3f),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (currentStatus.equals("published", ignoreCase = true)) Color(0xFFF39C12) else Color(0xFF27AE60)
+                                        containerColor = if (currentStatus.equals("published", ignoreCase = true)) MaterialTheme.colorScheme.secondary else Color(0xFF27AE60)
                                     )
                                 ) {
                                     if (isUpdatingStatus) {
@@ -359,13 +357,13 @@ fun EventDetailScreen(
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         shape = RoundedCornerShape(16.dp),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Analytics, contentDescription = null, tint = eventColor)
+                                Icon(Icons.Default.Analytics, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Organizer Event Analytics",
@@ -397,7 +395,7 @@ fun EventDetailScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text("Tickets Left", fontSize = 11.sp, color = Color.Gray)
-                                        Text("$ticketsLeft / $totalCap", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = eventColor)
+                                        Text("$ticketsLeft / $totalCap", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
 
@@ -425,7 +423,7 @@ fun EventDetailScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = eventColor)
+                                Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Scan / Verify Booking QR Code", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             }
@@ -453,7 +451,7 @@ fun EventDetailScreen(
                                             }
                                         }
                                     ) {
-                                        Icon(Icons.Default.CheckCircle, contentDescription = "Verify", tint = eventColor)
+                                        Icon(Icons.Default.CheckCircle, contentDescription = "Verify", tint = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                             )
@@ -465,7 +463,7 @@ fun EventDetailScreen(
                                     navController.navigate("qr_scanner?eventId=${event.id}")
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5)),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -482,7 +480,7 @@ fun EventDetailScreen(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = eventColor),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -543,14 +541,14 @@ fun EventDetailScreen(
                                 }
                             }
                         ) {
-                            Text("Refresh List", color = eventColor, fontWeight = FontWeight.Bold)
+                            Text("Refresh List", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     if (isLoadingBookings) {
-                        CircularProgressIndicator(color = eventColor, modifier = Modifier.align(Alignment.CenterHorizontally))
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.CenterHorizontally))
                     } else if (bookings.isEmpty()) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -602,7 +600,7 @@ fun EventDetailScreen(
                                             text = "${booking.price} ETB",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 15.sp,
-                                            color = eventColor
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                         IconButton(
                                             onClick = {
@@ -667,7 +665,7 @@ fun EventDetailScreen(
                         enabled = !hasAlreadyBooked,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = eventColor,
+                            containerColor = MaterialTheme.colorScheme.primary,
                             disabledContainerColor = Color.Gray,
                             disabledContentColor = Color.White
                         )

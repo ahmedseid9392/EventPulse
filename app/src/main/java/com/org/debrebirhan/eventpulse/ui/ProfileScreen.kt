@@ -39,7 +39,6 @@ import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 @Composable
 fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     val context = LocalContext.current
-    val eventPulseOrange = Color(0xFFD35400)
 
     val userData by authViewModel.userData.collectAsStateWithLifecycle()
     val userEmail = authViewModel.currentUserEmail ?: "No Email"
@@ -140,7 +139,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                         }
                     },
                     enabled = !isUpdating,
-                    colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     if (isUpdating) {
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
@@ -163,7 +162,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.my_profile), fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = { showEditDialog = true }) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = eventPulseOrange)
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = MaterialTheme.colorScheme.primary)
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -195,13 +194,13 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                         .clip(CircleShape)
                         .background(
                             Brush.linearGradient(
-                                colors = listOf(eventPulseOrange.copy(alpha = 0.2f), eventPulseOrange.copy(alpha = 0.05f))
+                                colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), MaterialTheme.colorScheme.primary.copy(alpha = 0.05f))
                             )
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isUploadingImage) {
-                        CircularProgressIndicator(color = eventPulseOrange, modifier = Modifier.size(36.dp))
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
                     } else if (!profileImageUrl.isNullOrEmpty()) {
                         AsyncImage(
                             model = profileImageUrl,
@@ -216,7 +215,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
                             modifier = Modifier.size(60.dp),
-                            tint = eventPulseOrange
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -231,7 +230,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                         .background(MaterialTheme.colorScheme.surface)
                         .padding(2.dp)
                         .clip(CircleShape)
-                        .background(eventPulseOrange)
+                        .background(MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(
                         imageVector = Icons.Default.CameraAlt,
@@ -292,7 +291,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Palette, contentDescription = null, tint = eventPulseOrange)
+                        Icon(Icons.Default.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_theme_preference), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
@@ -313,7 +312,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                                 label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                                 modifier = Modifier.weight(1f),
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = eventPulseOrange,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = Color.White
                                 )
                             )
@@ -333,7 +332,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Language, contentDescription = null, tint = eventPulseOrange)
+                        Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.language), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
@@ -358,7 +357,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                                 label = { Text(label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                                 modifier = Modifier.weight(1f),
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = eventPulseOrange,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = Color.White
                                 )
                             )
@@ -379,7 +378,7 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE74C3C)),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 shape = RoundedCornerShape(16.dp),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
             ) {
@@ -424,7 +423,7 @@ fun InfoRow(icon: ImageVector, label: String, value: String) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color(0xFFD35400),
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
         }
