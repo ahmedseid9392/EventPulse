@@ -327,6 +327,16 @@ class AuthViewModel : ViewModel() {
             }
     }
 
+    fun updateUserProfile(fullName: String, phone: String, photoUrl: String, onResult: (Boolean, String?) -> Unit) {
+        val repository = com.org.debrebirhan.eventpulse.data.AuthRepository(auth, db)
+        repository.updateUserProfile(fullName, phone, photoUrl) { success, msg ->
+            if (success) {
+                fetchUserProfile()
+            }
+            onResult(success, msg)
+        }
+    }
+
     fun logout(context: Context? = null) {
         val uid = auth.currentUser?.uid
         if (uid != null && context != null) {
