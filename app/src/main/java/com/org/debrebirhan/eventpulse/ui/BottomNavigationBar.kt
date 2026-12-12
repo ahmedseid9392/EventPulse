@@ -34,7 +34,8 @@ fun EventPulseBottomNavigation(
     eventViewModel: EventViewModel,
     authViewModel: AuthViewModel
 ) {
-    val eventPulseOrange = Color(0xFFD35400)
+    val activeColor = MaterialTheme.colorScheme.primary
+    val activeIndicatorColor = MaterialTheme.colorScheme.secondaryContainer
     val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     val userMap by authViewModel.userData.collectAsState()
@@ -101,16 +102,16 @@ fun EventPulseBottomNavigation(
                     Icon(
                         imageVector = item.icon,
                         contentDescription = stringResource(item.titleResId),
-                        modifier = Modifier.size(if (isSelected) 28.dp else 24.dp),
-                        tint = if (isSelected) eventPulseOrange else inactiveColor
+                        modifier = Modifier.size(24.dp),
+                        tint = if (isSelected) activeColor else inactiveColor
                     )
                 },
                 label = {
                     Text(
                         text = stringResource(item.titleResId),
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) eventPulseOrange else inactiveColor
+                        color = if (isSelected) activeColor else inactiveColor
                     )
                 },
                 selected = isSelected,
@@ -135,10 +136,10 @@ fun EventPulseBottomNavigation(
                     }
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = eventPulseOrange.copy(alpha = 0.15f),
-                    selectedIconColor = eventPulseOrange,
+                    indicatorColor = activeIndicatorColor,
+                    selectedIconColor = activeColor,
                     unselectedIconColor = inactiveColor,
-                    selectedTextColor = eventPulseOrange,
+                    selectedTextColor = activeColor,
                     unselectedTextColor = inactiveColor
                 )
             )

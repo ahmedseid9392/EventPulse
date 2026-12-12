@@ -192,7 +192,6 @@ fun TicketItem(
     onDelete: () -> Unit
 ) {
     val context = LocalContext.current
-    val eventPulseOrange = Color(0xFFD35400)
 
     val liveEvent = remember(eventsList, ticket.eventId) {
         eventsList.find { it.id == ticket.eventId }
@@ -216,7 +215,7 @@ fun TicketItem(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = eventPulseOrange
+                        color = MaterialTheme.colorScheme.primary
                     ) {
                         Text(
                             text = "VIP PASS",
@@ -245,7 +244,7 @@ fun TicketItem(
                     text = "${ticket.price} ETB",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = eventPulseOrange
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -318,7 +317,7 @@ fun TicketItem(
                                 saveTicketAsImage(context, ticket.eventTitle, ticket.bookingId)
                             },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
                             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))

@@ -111,21 +111,33 @@ val EventPulseTypography = Typography(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFFD35400),
+    primary = EventPulsePrimary,
     onPrimary = Color.White,
-    surface = Color.White,
-    onSurface = Color(0xFF2D3436),
-    surfaceVariant = Color(0xFFF8F9FA),
-    onSurfaceVariant = Color(0xFF636E72)
+    secondary = EventPulseSecondary,
+    onSecondary = Color.White,
+    background = EventPulseLightBackground,
+    onBackground = Color(0xFF0F1A2A),
+    surface = EventPulseLightSurface,
+    onSurface = Color(0xFF0F1A2A),
+    surfaceVariant = EventPulseLightSurfaceVariant,
+    onSurfaceVariant = Color(0xFF4A5568),
+    error = EventPulseError,
+    onError = Color.White
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFE67E22),
-    onPrimary = Color.White,
-    surface = Color(0xFF1E1E1E),
-    onSurface = Color(0xFFF8F9FA),
-    surfaceVariant = Color(0xFF2C2C2C),
-    onSurfaceVariant = Color(0xFFB2BEC3)
+    primary = EventPulsePrimaryDark,
+    onPrimary = Color(0xFF14243A),
+    secondary = EventPulseSecondaryDark,
+    onSecondary = Color(0xFF3B0905),
+    background = EventPulseDarkBackground,
+    onBackground = Color(0xFFEAE8E3),
+    surface = EventPulseDarkSurface,
+    onSurface = Color(0xFFEAE8E3),
+    surfaceVariant = EventPulseDarkSurfaceVariant,
+    onSurfaceVariant = Color(0xFFA0AAB2),
+    error = EventPulseErrorDark,
+    onError = Color(0xFF14243A)
 )
 
 @Composable

@@ -29,7 +29,6 @@ fun SearchScreen(
     eventViewModel: EventViewModel,
     onLogout: () -> Unit
 ) {
-    val eventPulseOrange = Color(0xFFD35400)
     var searchQuery by remember { mutableStateOf("") }
 
     val userMap by authViewModel.userData.collectAsState()
@@ -56,24 +55,30 @@ fun SearchScreen(
     }
 
     val categories = listOf(
-        EventCategory("Concerts", Icons.Default.MusicNote, Color(0xFFE74C3C)),
-        EventCategory("Culture", Icons.Default.Public, Color(0xFFF39C12)),
-        EventCategory("Seminars", Icons.Default.School, Color(0xFF3498DB)),
-        EventCategory("Festivals", Icons.Default.Celebration, Color(0xFF9B59B6)),
-        EventCategory("Sports", Icons.Default.SportsSoccer, Color(0xFF27AE60)),
-        EventCategory("Exhibitions", Icons.Default.TheaterComedy, Color(0xFF34495E))
+        EventCategory("Concerts", Icons.Default.MusicNote, MaterialTheme.colorScheme.secondary),
+        EventCategory("Culture", Icons.Default.Public, MaterialTheme.colorScheme.secondary),
+        EventCategory("Seminars", Icons.Default.School, MaterialTheme.colorScheme.secondary),
+        EventCategory("Festivals", Icons.Default.Celebration, MaterialTheme.colorScheme.secondary),
+        EventCategory("Sports", Icons.Default.SportsSoccer, MaterialTheme.colorScheme.secondary),
+        EventCategory("Exhibitions", Icons.Default.TheaterComedy, MaterialTheme.colorScheme.secondary)
     )
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_name), color = Color.White, fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = eventPulseOrange),
+                title = { 
+                    Text(
+                        androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_name), 
+                        color = MaterialTheme.colorScheme.onPrimary, 
+                        style = MaterialTheme.typography.titleLarge
+                    ) 
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary),
                 actions = {
                     IconButton(onClick = {
                         onLogout()
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             )
@@ -90,8 +95,8 @@ fun SearchScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_your_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.explore_search_events),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
@@ -111,7 +116,7 @@ fun SearchScreen(
                         },
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = eventPulseOrange,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
                             focusedContainerColor = MaterialTheme.colorScheme.surface,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface
                         ),
@@ -129,14 +134,14 @@ fun SearchScreen(
                     ) {
                         Text(
                             text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.your_events_count, filteredEvents.size) else if (searchQuery.isEmpty()) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.all_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_results_count, filteredEvents.size),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         if (searchQuery.isNotEmpty()) {
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.clear),
-                                color = eventPulseOrange,
-                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.clickable { searchQuery = "" }
                             )
                         }
@@ -169,8 +174,8 @@ fun SearchScreen(
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     Text(
                         text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.filter_by_category),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {

@@ -2,15 +2,17 @@ package com.org.debrebirhan.eventpulse.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val PrimaryOrange = Color(0xFFD35400)
-val PrimaryOrangeDark = Color(0xFFE67E22)
+val EventPulsePrimary = Color(0xFF14243A) // Deep Navy
+val EventPulsePrimaryDark = Color(0xFFA2B5CD) // Softened Navy
 
-val LightBackground = Color(0xFFFFFFFF)
-val LightSurface = Color(0xFFF8F9FA)
-val LightOnBackground = Color(0xFF2D3436)
-val LightOnSurface = Color(0xFF2D3436)
+val EventPulseSecondary = Color(0xFFFF6B5F) // Coral
+val EventPulseSecondaryDark = Color(0xFFFF8A80) // Light Coral
 
-val DarkBackground = Color(0xFF121212)
-val DarkSurface = Color(0xFF1E1E1E)
-val DarkOnBackground = Color(0xFFE0E0E0)
-val DarkOnSurface = Color(0xFFE0E0E0)
+val EventPulseDarkBackground = Color(0xFF0B121C)
+val EventPulseLightBackground = Color(0xFFF8F7F4)
+val EventPulseDarkSurface = Color(0xFF14243A)
+val EventPulseLightSurface = Color(0xFFFFFFFF)
+val EventPulseDarkSurfaceVariant = Color(0xFF24374D)
+val EventPulseLightSurfaceVariant = Color(0xFFEAE8E3)
+val EventPulseError = Color(0xFFDC2626)
+val EventPulseErrorDark = Color(0xFFCF6679)

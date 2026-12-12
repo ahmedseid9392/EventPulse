@@ -242,7 +242,7 @@ fun PaymentScreen(
                 Button(
                     onClick = { currentTxRef?.let { verifyAndSaveBooking(it) } },
                     enabled = !isVerifying,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     if (isVerifying) {
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -270,7 +270,7 @@ fun PaymentScreen(
     if (showSuccessDialog) {
         AlertDialog(
             onDismissRequest = { },
-            icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(48.dp)) },
+            icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp)) },
             title = { Text(if (isFreeTicket) stringResource(R.string.free_ticket_issued) else stringResource(R.string.payment_verified_ticket_issued), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
@@ -340,7 +340,7 @@ fun PaymentScreen(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text(stringResource(R.string.view_my_tickets), color = Color.White, fontWeight = FontWeight.Bold)
                 }
@@ -379,7 +379,7 @@ fun PaymentScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(4.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(stringResource(R.string.event_name_label), fontSize = 14.sp, color = Color.Gray)
@@ -392,7 +392,7 @@ fun PaymentScreen(
                         text = if (isFreeTicket) stringResource(R.string.free_etb) else stringResource(R.string.price_etb_format, price),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFD35400)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -401,8 +401,8 @@ fun PaymentScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFAFAFA)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0E0E0)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
             ) {
                 Row(
@@ -412,7 +412,7 @@ fun PaymentScreen(
                     Icon(
                         Icons.Default.CheckCircle,
                         contentDescription = null,
-                        tint = Color(0xFFD35400),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -451,7 +451,7 @@ fun PaymentScreen(
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 if (isProcessing) {
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
