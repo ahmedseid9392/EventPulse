@@ -355,51 +355,51 @@ export default function AllEventsPage() {
                   <span className="text-xs text-[#A9B1C2] font-semibold uppercase block">Booked</span>
                   <span className="text-xl font-extrabold text-emerald-400">{bookedCount}</span>
                 </div>
-                <div className="border-x border-[#8B95AB]/20">
-                  <span className="text-xs text-[#A9B1C2] font-semibold uppercase block">Tickets Left</span>
-                  <span className="text-xl font-extrabold text-[#FF9A52]">{ticketsLeft}</span>
+                <div className="border-x border-[#64748B]/20">
+                  <span className="text-xs text-[#94A3B8] font-semibold uppercase block">Tickets Left</span>
+                  <span className="text-xl font-extrabold text-[#FB923C]">{ticketsLeft}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-[#A9B1C2] font-semibold uppercase block">Capacity</span>
-                  <span className="text-xl font-extrabold text-[#F2F0EB]">{capacity}</span>
+                  <span className="text-xs text-[#94A3B8] font-semibold uppercase block">Capacity</span>
+                  <span className="text-xl font-extrabold text-[#F8FAFC]">{capacity}</span>
                 </div>
               </div>
 
-              <div className="bg-[#121826] p-4 rounded-xl space-y-1 border border-[#8B95AB]/20">
-                <h4 className="text-xs font-semibold text-[#A9B1C2] uppercase flex items-center gap-2">
-                  <User className="w-4 h-4 text-[#FF9A52]" /> Organizer Info
+              <div className="bg-[#0F172A] p-4 rounded-xl space-y-1 border border-[#64748B]/20">
+                <h4 className="text-xs font-semibold text-[#94A3B8] uppercase flex items-center gap-2">
+                  <User className="w-4 h-4 text-[#FB923C]" /> Organizer Info
                 </h4>
-                <div className="text-[#F2F0EB] font-bold">{orgName}</div>
-                <div className="text-xs text-[#A9B1C2]">Email: {orgEmail}</div>
+                <div className="text-[#F8FAFC] font-bold">{orgName}</div>
+                <div className="text-xs text-[#94A3B8]">Email: {orgEmail}</div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 bg-[#121826] p-4 rounded-xl border border-[#8B95AB]/20">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 bg-[#0F172A] p-4 rounded-xl border border-[#64748B]/20">
                 <div>
-                  <span className="text-xs font-semibold text-[#A9B1C2] uppercase block">Date & Time</span>
-                  <span className="text-[#F2F0EB] font-medium">
+                  <span className="text-xs font-semibold text-[#94A3B8] uppercase block">Date & Time</span>
+                  <span className="text-[#F8FAFC] font-medium">
                     {selectedEventDetail.date || "N/A"} {selectedEventDetail.time ? `• ${selectedEventDetail.time}` : ""}
                   </span>
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#A9B1C2] uppercase block">Location</span>
-                  <span className="text-[#F2F0EB] font-medium">{selectedEventDetail.location || "N/A"}</span>
+                  <span className="text-xs font-semibold text-[#94A3B8] uppercase block">Location</span>
+                  <span className="text-[#F8FAFC] font-medium">{selectedEventDetail.location || "N/A"}</span>
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#A9B1C2] uppercase block">Price</span>
-                  <span className="text-[#F2F0EB] font-medium">
+                  <span className="text-xs font-semibold text-[#94A3B8] uppercase block">Price</span>
+                  <span className="text-[#F8FAFC] font-medium">
                     {selectedEventDetail.price ? `${selectedEventDetail.price} ETB` : "Free"}
                   </span>
                 </div>
               </div>
 
               <div>
-                <span className="text-xs font-semibold text-[#A9B1C2] uppercase block mb-1">Full Description</span>
-                <div className="bg-[#121826] p-4 rounded-xl text-[#F2F0EB] text-xs leading-relaxed border border-[#8B95AB]/20">
+                <span className="text-xs font-semibold text-[#94A3B8] uppercase block mb-1">Full Description</span>
+                <div className="bg-[#0F172A] p-4 rounded-xl text-[#F8FAFC] text-xs leading-relaxed border border-[#64748B]/20 overflow-y-auto max-h-40 custom-scrollbar">
                   {selectedEventDetail.description || "No detailed description provided."}
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-between items-center border-t border-[#8B95AB]/20">
+              <div className="pt-2 flex justify-between items-center border-t border-[#64748B]/20">
                 <Button
                   onClick={() => setDeleteModalEvent(selectedEventDetail)}
                   variant="danger"
@@ -426,9 +426,9 @@ export default function AllEventsPage() {
       >
         {deleteModalEvent && (
           <div className="space-y-4">
-            <p className="text-sm text-[#A9B1C2]">
+            <p className="text-sm text-[#94A3B8]">
               Are you sure you want to permanently delete event{" "}
-              <span className="text-[#F2F0EB] font-semibold">'{deleteModalEvent.title}'</span>?
+              <span className="text-[#F8FAFC] font-semibold">'{deleteModalEvent.title}'</span>?
             </p>
             <div className="flex gap-3 pt-2">
               <Button
