@@ -5,18 +5,19 @@ import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, Sparkles } from "lucide-react";
+import { Sparkles, AlertCircle } from "lucide-react";
+import { Button, Input, Card } from "@/components/ui/UIComponents";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ title: string; detail: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setError(null);
     setLoading(true);
 
     try {
@@ -29,77 +30,79 @@ export default function LoginPage() {
         router.push("/");
       } else {
         await signOut(auth);
-        setError("Access Denied: Only Administrator accounts can log in here.");
+        setError({
+          title: "Access Denied",
+          detail: "Only registered Administrator accounts are allowed to log into this portal."
+        });
       }
     } catch (err: any) {
       console.error(err);
-      setError(err.message || "Failed to log in. Please check credentials.");
+      let detail = "Incorrect email address or password. Please try again.";
+      if (err.code === "auth/invalid-email") {
+        detail = "The email address format is invalid.";
+      } else if (err.code === "auth/too-many-requests") {
+        detail = "Access temporarily blocked due to too many failed attempts. Try again later.";
+      } else if (err.message) {
+        detail = err.message;
+      }
+      setError({
+        title: "Authentication Failed",
+        detail
+      });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#121212] px-4">
-      <div className="w-full max-w-md bg-[#1E1E1E] border border-zinc-800 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#121826] p-4">
+      <Card className="w-full max-w-md p-8 shadow-2xl border-[#8B95AB]/30">
         <div className="text-center mb-8">
-          <div className="inline-flex p-3 bg-[#D35400] rounded-2xl text-white mb-4">
+          <div className="inline-flex p-3 bg-[#B84700] rounded-2xl text-white mb-4 shadow-lg shadow-[#B84700]/20">
             <Sparkles className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-bold text-white">EventPulse Admin</h1>
-          <p className="text-sm text-zinc-400 mt-1">Log in with your administrator account</p>
+          <h1 className="text-2xl font-bold text-[#F2F0EB]">EventPulse Admin</h1>
+          <p className="text-sm text-[#A9B1C2] mt-1">Log in to manage platform events, users and approvals</p>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-xl">
-            {error}
+          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300 text-sm flex gap-3">
+            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-red-400">{error.title}</p>
+              <p className="text-xs text-red-300 mt-0.5">{error.detail}</p>
+            </div>
           </div>
         )}
 
         <form onSubmit={handleLogin} className="space-y-5">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-              Admin Email
-            </label>
-            <div className="relative">
-              <Mail className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@eventpulse.com"
-                className="w-full pl-10 pr-4 py-3 bg-[#161616] border border-zinc-800 rounded-xl text-white text-sm focus:outline-none focus:border-[#D35400] transition"
-              />
-            </div>
-          </div>
+          <Input
+            label="Admin Email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="admin@eventpulse.com"
+          />
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 bg-[#161616] border border-zinc-800 rounded-xl text-white text-sm focus:outline-none focus:border-[#D35400] transition"
-              />
-            </div>
-          </div>
+          <Input
+            label="Password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+          />
 
-          <button
+          <Button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-[#D35400] hover:bg-[#b84800] text-white font-semibold rounded-xl text-sm transition shadow-lg shadow-[#D35400]/20 disabled:opacity-50"
+            className="w-full mt-2"
           >
             {loading ? "Signing in..." : "Log In to Dashboard"}
-          </button>
+          </Button>
         </form>
-      </div>
+      </Card>
     </div>
   );
 }

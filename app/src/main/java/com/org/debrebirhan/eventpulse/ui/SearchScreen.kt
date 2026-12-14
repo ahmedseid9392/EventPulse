@@ -1,23 +1,25 @@
 package com.org.debrebirhan.eventpulse.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.org.debrebirhan.eventpulse.R
+import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
+import com.org.debrebirhan.eventpulse.ui.components.*
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -29,11 +31,12 @@ fun SearchScreen(
     eventViewModel: EventViewModel,
     onLogout: () -> Unit
 ) {
-    val eventPulseOrange = Color(0xFFD35400)
+    val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
 
     val userMap by authViewModel.userData.collectAsState()
     val userRole = userMap?.get("role")?.toString() ?: "Attendee"
+    val profileImageUrl = userMap?.get("profileImageUrl")?.toString() ?: userMap?.get("photoUrl")?.toString()
     val currentUserId = authViewModel.currentUserId ?: ""
     val isOrganizer = userRole == "Organizer"
 
@@ -56,25 +59,22 @@ fun SearchScreen(
     }
 
     val categories = listOf(
-        EventCategory("Concerts", Icons.Default.MusicNote, Color(0xFFE74C3C)),
-        EventCategory("Culture", Icons.Default.Public, Color(0xFFF39C12)),
-        EventCategory("Seminars", Icons.Default.School, Color(0xFF3498DB)),
-        EventCategory("Festivals", Icons.Default.Celebration, Color(0xFF9B59B6)),
-        EventCategory("Sports", Icons.Default.SportsSoccer, Color(0xFF27AE60)),
-        EventCategory("Exhibitions", Icons.Default.TheaterComedy, Color(0xFF34495E))
+        EventCategory("Concerts", Icons.Default.MusicNote),
+        EventCategory("Culture", Icons.Default.Public),
+        EventCategory("Seminars", Icons.Default.School),
+        EventCategory("Festivals", Icons.Default.Celebration),
+        EventCategory("Sports", Icons.Default.SportsSoccer),
+        EventCategory("Exhibitions", Icons.Default.TheaterComedy)
     )
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.app_name), color = Color.White, fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = eventPulseOrange),
-                actions = {
-                    IconButton(onClick = {
-                        onLogout()
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout", tint = Color.White)
-                    }
+            AppTopBar(
+                title = stringResource(R.string.app_name),
+                profileImageUrl = profileImageUrl,
+                onProfileClick = { navController.navigate(BottomNavItem.Profile.route) },
+                onNotificationClick = {
+                    Toast.makeText(context, "Notifications active", Toast.LENGTH_SHORT).show()
                 }
             )
         }
@@ -83,39 +83,42 @@ fun SearchScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(bottom = 24.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(vertical = 16.dp)
         ) {
             item {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Text(
-                        text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_your_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.explore_search_events),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
+                        text = if (isOrganizer) stringResource(R.string.search_your_events) else stringResource(R.string.explore_search_events),
+                        style = MaterialTheme.typography.displaySmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
+                    AppTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_organizer_hint) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_hint))
+                        label = stringResource(R.string.search),
+                        placeholder = if (isOrganizer) stringResource(R.string.search_organizer_hint) else stringResource(R.string.search_hint),
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                                    Icon(
+                                        Icons.Default.Clear,
+                                        contentDescription = "Clear search",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = eventPulseOrange,
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        singleLine = true
+                        }
                     )
                 }
             }
@@ -123,42 +126,51 @@ fun SearchScreen(
             item {
                 Column {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.your_events_count, filteredEvents.size) else if (searchQuery.isEmpty()) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.all_events) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.search_results_count, filteredEvents.size),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            text = if (isOrganizer) stringResource(R.string.your_events_count, filteredEvents.size) else if (searchQuery.isEmpty()) stringResource(R.string.all_events) else stringResource(R.string.search_results_count, filteredEvents.size),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
                         )
                         if (searchQuery.isNotEmpty()) {
                             Text(
-                                text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.clear),
-                                color = eventPulseOrange,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.clickable { searchQuery = "" }
+                                text = stringResource(R.string.clear),
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                ),
+                                modifier = Modifier
+                                    .padding(8.dp)
+                                    .clickable { searchQuery = "" }
                             )
                         }
                     }
 
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     if (filteredEvents.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = if (isOrganizer) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_matching_events_organizer) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_matching_events),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        EmptyState(
+                            title = if (isOrganizer) stringResource(R.string.no_matching_events_organizer) else stringResource(R.string.no_matching_events),
+                            subtitle = stringResource(R.string.check_back_later),
+                            icon = Icons.Default.SearchOff
+                        )
                     } else {
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(filteredEvents) { event ->
-                                FeaturedEventItem(event = event, onClick = { navController.navigate("detail/${event.id}") })
+                                FeaturedEventCard(
+                                    event = event,
+                                    onClick = { navController.navigate("detail/${event.id}") }
+                                )
                             }
                         }
                     }
@@ -166,16 +178,21 @@ fun SearchScreen(
             }
 
             item {
-                Column(modifier = Modifier.padding(top = 16.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Text(
-                        text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.filter_by_category),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        text = stringResource(R.string.filter_by_category),
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
                     )
-                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         categories.chunked(3).forEach { rowItems ->
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
                                 rowItems.forEach { category ->
                                     CategoryItem(category = category) {
                                         searchQuery = category.name

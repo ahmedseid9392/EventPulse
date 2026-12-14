@@ -10,20 +10,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.org.debrebirhan.eventpulse.data.PaymentRepository
+import com.org.debrebirhan.eventpulse.ui.components.*
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -38,7 +37,6 @@ fun SubscriptionScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val paymentRepository = remember { PaymentRepository() }
-    val accentOrange = Color(0xFFD35400)
     val userData by authViewModel.userData.collectAsState()
 
     val currentEmail = (userData?.get("email") as? String) ?: authViewModel.currentUserEmail ?: ""
@@ -134,76 +132,38 @@ fun SubscriptionScreen(
     }
 
     if (showCheckoutDialog && currentTxRef != null) {
-        AlertDialog(
-            onDismissRequest = { },
-            title = { Text("Chapa Sandbox Checkout", fontWeight = FontWeight.Bold) },
-            text = {
-                Column {
-                    Text("Complete the 500 ETB subscription payment in the browser, then tap 'Verify Payment' below.")
-                    if (!errorMessage.isNullOrEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = { currentTxRef?.let { verifyAndActivateSubscription(it) } },
-                    enabled = !isVerifying,
-                    colors = ButtonDefaults.buttonColors(containerColor = accentOrange)
-                ) {
-                    if (isVerifying) {
-                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Verifying...")
-                    } else {
-                        Text("Verify Payment", color = Color.White)
-                    }
-                }
-            },
-            dismissButton = {
-                OutlinedButton(
-                    onClick = {
-                        showCheckoutDialog = false
-                        errorMessage = null
-                    },
-                    enabled = !isVerifying
-                ) {
-                    Text("Cancel")
-                }
+        ConfirmDialog(
+            title = "Chapa Sandbox Checkout",
+            message = "Complete the 500 ETB subscription payment in the browser, then tap 'Verify Payment' below." + if (!errorMessage.isNullOrEmpty()) "\n\n$errorMessage" else "",
+            confirmText = "Verify Payment",
+            cancelText = "Cancel",
+            onConfirm = { currentTxRef?.let { verifyAndActivateSubscription(it) } },
+            onDismiss = {
+                showCheckoutDialog = false
+                errorMessage = null
             }
         )
     }
 
     if (showSuccessDialog) {
-        AlertDialog(
-            onDismissRequest = { },
-            icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(48.dp)) },
-            title = { Text("Chapa Payment Verified!", fontWeight = FontWeight.Bold) },
-            text = { Text("Your 500 ETB subscription payment was verified successfully. You are now an Organizer Pro member!") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showSuccessDialog = false
-                        onSubscriptionSuccess()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = accentOrange)
-                ) {
-                    Text("Go to Dashboard", color = Color.White, fontWeight = FontWeight.Bold)
-                }
-            }
+        ConfirmDialog(
+            title = "Chapa Payment Verified!",
+            message = "Your 500 ETB subscription payment was verified successfully. You are now an Organizer Pro member!",
+            confirmText = "Go to Dashboard",
+            cancelText = null,
+            onConfirm = {
+                showSuccessDialog = false
+                onSubscriptionSuccess()
+            },
+            onDismiss = { }
         )
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Organizer Subscription", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
+            AppTopBar(
+                title = "Organizer Subscription",
+                onBackClick = onBack
             )
         }
     ) { padding ->
@@ -218,8 +178,9 @@ fun SubscriptionScreen(
         ) {
             // Subscription Plan Hero Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
@@ -229,19 +190,28 @@ fun SubscriptionScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFF1C40F))
+                            Icon(
+                                Icons.Default.Star,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Organizer Pro Plan", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "Organizer Pro Plan",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            )
                         }
                         Surface(
-                            color = accentOrange,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                "POPULAR",
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
+                                text = "POPULAR",
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
@@ -251,9 +221,10 @@ fun SubscriptionScreen(
 
                     Text(
                         text = "500 ETB / month",
-                        color = accentOrange,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        style = MaterialTheme.typography.displayMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -266,106 +237,81 @@ fun SubscriptionScreen(
                     )
 
                     features.forEach { feature ->
-                        Row(modifier = Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2ECC71), modifier = Modifier.size(16.dp))
+                        Row(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(feature, color = Color.LightGray, fontSize = 13.sp)
+                            Text(
+                                text = feature,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
                         }
                     }
                 }
             }
 
             Text(
-                text = "Pay via Chapa Sandbox",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                text = "Billing Details",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Billing details fields
-            OutlinedTextField(
+            AppTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Full Name") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                label = "Full Name",
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
             )
 
-            OutlinedTextField(
+            AppTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email Address") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                label = "Email Address",
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                )
             )
 
-            OutlinedTextField(
+            AppTextField(
                 value = phone,
                 onValueChange = { phone = it },
-                label = { Text("Phone Number") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                label = "Phone Number",
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Phone,
+                    imeAction = ImeAction.Done
+                )
             )
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFAFAFA)),
-                border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = accentOrange,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "Payment Gateway: Chapa",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = Color.DarkGray
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Supports Telebirr, CBE Birr, Bank Cards & MPesa",
-                            fontSize = 12.sp,
-                            color = Color.Gray
-                        )
-                    }
-                }
-            }
-
             if (!errorMessage.isNullOrEmpty()) {
-                Text(errorMessage!!, color = Color.Red, fontSize = 13.sp)
+                Text(
+                    text = errorMessage!!,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.error
+                    )
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Button(
+            PrimaryButton(
+                text = "Pay 500 ETB with Chapa",
                 onClick = { startChapaSubscriptionCheckout() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentOrange),
-                enabled = !isProcessing
-            ) {
-                if (isProcessing) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Initializing Chapa...", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                } else {
-                    Text("Pay 500 ETB with Chapa", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
-            }
+                isLoading = isProcessing,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

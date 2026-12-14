@@ -9,20 +9,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.org.debrebirhan.eventpulse.R
+import com.org.debrebirhan.eventpulse.ui.components.AppTextField
+import com.org.debrebirhan.eventpulse.ui.components.PrimaryButton
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 
 @Composable
@@ -37,7 +46,7 @@ fun SignUpScreen(
     var fullName by remember { mutableStateOf("") }
     var phoneNumber by remember { mutableStateOf("+251") }
 
-    // Organizer Fields (Personal Name & Phone removed for Organizer as requested)
+    // Organizer Fields
     var orgName by remember { mutableStateOf("") }
     var orgPhone by remember { mutableStateOf("+251") }
 
@@ -59,7 +68,6 @@ fun SignUpScreen(
     var errorMessage by remember { mutableStateOf("") }
 
     val context = LocalContext.current
-    val eventPulseOrange = Color(0xFFD35400)
     val scrollState = rememberScrollState()
 
     val googleSignInLauncher = rememberLauncherForActivityResult(
@@ -108,367 +116,410 @@ fun SignUpScreen(
         googleSignInLauncher.launch(googleSignInClient.signInIntent)
     }
 
-    Column(
+    fun handleSignUp() {
+        var valid = true
+
+        val finalFullName: String
+        val finalPhone: String
+
+        if (selectedRole == "Attendee") {
+            if (fullName.isBlank() || fullName.length < 3) {
+                fullNameError = "Please enter a valid full name (at least 3 characters)"
+                valid = false
+            }
+            if (phoneNumber.isBlank() || !isValidEthiopianPhone(phoneNumber)) {
+                phoneError = "Enter a valid Ethiopian phone (+2519..., +2517..., 09..., or 07...)"
+                valid = false
+            }
+            finalFullName = fullName
+            finalPhone = phoneNumber
+        } else {
+            if (orgName.isBlank() || orgName.length < 2) {
+                orgNameError = "Organization name is required"
+                valid = false
+            }
+            if (orgPhone.isBlank() || !isValidEthiopianPhone(orgPhone)) {
+                orgPhoneError = "Enter a valid Ethiopian organization phone"
+                valid = false
+            }
+            finalFullName = orgName
+            finalPhone = orgPhone
+        }
+
+        if (email.isBlank() || !isValidEmail(email)) {
+            emailError = "Please enter a valid email address"
+            valid = false
+        }
+        if (password.isBlank() || password.length < 6) {
+            passwordError = "Password must be at least 6 characters"
+            valid = false
+        }
+        if (confirmPassword != password) {
+            confirmPasswordError = "Passwords do not match"
+            valid = false
+        }
+
+        if (valid) {
+            errorMessage = ""
+            isLoading = true
+
+            viewModel.signUp(
+                fullName = finalFullName,
+                phoneNumber = finalPhone,
+                email = email,
+                password = password,
+                role = selectedRole,
+                orgName = if (selectedRole == "Organizer") orgName else null,
+                orgPhone = if (selectedRole == "Organizer") orgPhone else null
+            ) { success, error ->
+                isLoading = false
+                if (success) {
+                    onSignUpSuccess()
+                } else {
+                    errorMessage = error ?: "Registration Failed"
+                }
+            }
+        } else {
+            errorMessage = "Please fix the validation errors above."
+        }
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(24.dp)
-            .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
     ) {
-
-        Text(
-            text = "Create Your Account",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = eventPulseOrange,
-            modifier = Modifier.padding(bottom = 20.dp)
-        )
-
-        // Standard Material 3 Role Selector (Segmented Tabs)
-        Text(
-            text = "Select Registration Role",
+        Column(
             modifier = Modifier
-                .align(Alignment.Start)
-                .padding(bottom = 8.dp),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.DarkGray
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .background(Color(0xFFF2F4F4), RoundedCornerShape(12.dp))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .fillMaxSize()
+                .padding(24.dp)
+                .verticalScroll(scrollState),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val isAttendee = selectedRole == "Attendee"
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Button(
-                onClick = { selectedRole = "Attendee" },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isAttendee) eventPulseOrange else Color.Transparent,
-                    contentColor = if (isAttendee) Color.White else Color.DarkGray
-                ),
-                elevation = ButtonDefaults.buttonElevation(0.dp)
-            ) {
-                Text("Attendee", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            }
-
-            Button(
-                onClick = { selectedRole = "Organizer" },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (!isAttendee) eventPulseOrange else Color.Transparent,
-                    contentColor = if (!isAttendee) Color.White else Color.DarkGray
-                ),
-                elevation = ButtonDefaults.buttonElevation(0.dp)
-            ) {
-                Text("Organizer", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Dynamic Fields based on Selected Role (Attendee vs Organizer)
-        if (selectedRole == "Attendee") {
-            // Attendee Fields: Full Name & Phone Number
-            OutlinedTextField(
-                value = fullName,
-                onValueChange = { fullName = it; fullNameError = null },
-                label = { Text("Full Name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                isError = fullNameError != null,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = eventPulseOrange,
-                    focusedLabelColor = eventPulseOrange
-                )
-            )
-            if (fullNameError != null) {
-                Text(text = fullNameError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp))
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            OutlinedTextField(
-                value = phoneNumber,
-                onValueChange = { phoneNumber = it; phoneError = null },
-                label = { Text("Phone Number (e.g. +2519... or 09...)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                isError = phoneError != null,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = eventPulseOrange,
-                    focusedLabelColor = eventPulseOrange
-                )
-            )
-            if (phoneError != null) {
-                Text(text = phoneError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp))
-            }
-        } else {
-            // Organizer Fields: Organization Name & Organization Phone ONLY (Personal Full Name & Phone removed)
-            OutlinedTextField(
-                value = orgName,
-                onValueChange = { orgName = it; orgNameError = null },
-                label = { Text("Organization Name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                isError = orgNameError != null,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = eventPulseOrange,
-                    focusedLabelColor = eventPulseOrange
-                )
-            )
-            if (orgNameError != null) {
-                Text(text = orgNameError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp))
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            OutlinedTextField(
-                value = orgPhone,
-                onValueChange = { orgPhone = it; orgPhoneError = null },
-                label = { Text("Organization Phone (e.g. +2519... or 09...)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                isError = orgPhoneError != null,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = eventPulseOrange,
-                    focusedLabelColor = eventPulseOrange
-                )
-            )
-            if (orgPhoneError != null) {
-                Text(text = orgPhoneError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp))
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Email Field (Shared)
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it; emailError = null },
-            label = { Text("Email Address") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            isError = emailError != null,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = eventPulseOrange,
-                focusedLabelColor = eventPulseOrange
-            )
-        )
-        if (emailError != null) {
-            Text(text = emailError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp))
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Password Field (Shared)
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it; passwordError = null },
-            label = { Text("Password") },
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            isError = passwordError != null,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = eventPulseOrange,
-                focusedLabelColor = eventPulseOrange
-            )
-        )
-        PasswordStrengthIndicator(password = password)
-        if (passwordError != null) {
-            Text(text = passwordError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp))
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Confirm Password Field (Shared)
-        OutlinedTextField(
-            value = confirmPassword,
-            onValueChange = { confirmPassword = it; confirmPasswordError = null },
-            label = { Text("Confirm Password") },
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            isError = confirmPasswordError != null,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = eventPulseOrange,
-                focusedLabelColor = eventPulseOrange
-            )
-        )
-        if (confirmPasswordError != null) {
-            Text(text = confirmPasswordError!!, color = Color.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp))
-        }
-
-        // General Error Message
-        if (errorMessage.isNotEmpty()) {
             Text(
-                text = errorMessage,
-                color = Color.Red,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(top = 8.dp)
+                text = "Create Account",
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                ),
+                modifier = Modifier.padding(bottom = 8.dp)
             )
-        }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = "Join EventPulse to discover or organize events",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                modifier = Modifier.padding(bottom = 24.dp)
+            )
 
-        if (isLoading) {
-            CircularProgressIndicator(color = eventPulseOrange)
-        } else {
-            Button(
-                onClick = {
-                    var valid = true
+            // Segmented Role Selector
+            Text(
+                text = "Account Type",
+                modifier = Modifier
+                    .align(Alignment.Start)
+                    .padding(bottom = 8.dp),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            )
 
-                    val finalFullName: String
-                    val finalPhone: String
-
-                    if (selectedRole == "Attendee") {
-                        if (fullName.isBlank() || fullName.length < 3) {
-                            fullNameError = "Please enter a valid full name (at least 3 characters)"
-                            valid = false
-                        }
-                        if (phoneNumber.isBlank() || !isValidEthiopianPhone(phoneNumber)) {
-                            phoneError = "Enter a valid Ethiopian phone (+2519..., +2517..., 09..., or 07...)"
-                            valid = false
-                        }
-                        finalFullName = fullName
-                        finalPhone = phoneNumber
-                    } else {
-                        if (orgName.isBlank() || orgName.length < 2) {
-                            orgNameError = "Organization name is required"
-                            valid = false
-                        }
-                        if (orgPhone.isBlank() || !isValidEthiopianPhone(orgPhone)) {
-                            orgPhoneError = "Enter a valid Ethiopian organization phone"
-                            valid = false
-                        }
-                        finalFullName = orgName
-                        finalPhone = orgPhone
-                    }
-
-                    if (email.isBlank() || !isValidEmail(email)) {
-                        emailError = "Please enter a valid email address"
-                        valid = false
-                    }
-                    if (password.isBlank() || password.length < 6) {
-                        passwordError = "Password must be at least 6 characters"
-                        valid = false
-                    }
-                    if (confirmPassword != password) {
-                        confirmPasswordError = "Passwords do not match"
-                        valid = false
-                    }
-
-                    if (valid) {
-                        errorMessage = ""
-                        isLoading = true
-
-                        viewModel.signUp(
-                            fullName = finalFullName,
-                            phoneNumber = finalPhone,
-                            email = email,
-                            password = password,
-                            role = selectedRole,
-                            orgName = if (selectedRole == "Organizer") orgName else null,
-                            orgPhone = if (selectedRole == "Organizer") orgPhone else null
-                        ) { success, error ->
-                            isLoading = false
-                            if (success) {
-                                onSignUpSuccess()
-                            } else {
-                                errorMessage = error ?: "Registration Failed"
-                            }
-                        }
-                    } else {
-                        errorMessage = "Please fix the validation errors above."
-                    }
-                },
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
+                    .height(48.dp)
             ) {
-                Text(
-                    text = "Register as $selectedRole",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                Row(
+                    modifier = Modifier.padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    val isAttendee = selectedRole == "Attendee"
+
+                    Button(
+                        onClick = { selectedRole = "Attendee" },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isAttendee) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (isAttendee) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp)
+                    ) {
+                        Text(
+                            text = "Attendee",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
+
+                    Button(
+                        onClick = { selectedRole = "Organizer" },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (!isAttendee) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (!isAttendee) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp)
+                    ) {
+                        Text(
+                            text = "Organizer",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            if (selectedRole == "Attendee") {
+                AppTextField(
+                    value = fullName,
+                    onValueChange = { fullName = it; fullNameError = null },
+                    label = "Full Name",
+                    placeholder = "Abebe Bikila",
+                    isError = fullNameError != null,
+                    errorMessage = fullNameError,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                AppTextField(
+                    value = phoneNumber,
+                    onValueChange = { phoneNumber = it; phoneError = null },
+                    label = "Phone Number",
+                    placeholder = "+251911223344",
+                    isError = phoneError != null,
+                    errorMessage = phoneError,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Phone,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Phone,
+                        imeAction = ImeAction.Next
+                    )
+                )
+            } else {
+                AppTextField(
+                    value = orgName,
+                    onValueChange = { orgName = it; orgNameError = null },
+                    label = "Organization Name",
+                    placeholder = "Pulse Events Ltd.",
+                    isError = orgNameError != null,
+                    errorMessage = orgNameError,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Business,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                AppTextField(
+                    value = orgPhone,
+                    onValueChange = { orgPhone = it; orgPhoneError = null },
+                    label = "Organization Phone",
+                    placeholder = "+251911223344",
+                    isError = orgPhoneError != null,
+                    errorMessage = orgPhoneError,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Phone,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Phone,
+                        imeAction = ImeAction.Next
+                    )
                 )
             }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            AppTextField(
+                value = email,
+                onValueChange = { email = it; emailError = null },
+                label = "Email Address",
+                placeholder = "name@example.com",
+                isError = emailError != null,
+                errorMessage = emailError,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                )
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            AppTextField(
+                value = password,
+                onValueChange = { password = it; passwordError = null },
+                label = "Password",
+                placeholder = "At least 6 characters",
+                isError = passwordError != null,
+                errorMessage = passwordError,
+                visualTransformation = PasswordVisualTransformation(),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Next
+                )
+            )
+
+            PasswordStrengthIndicator(password = password)
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            AppTextField(
+                value = confirmPassword,
+                onValueChange = { confirmPassword = it; confirmPasswordError = null },
+                label = "Confirm Password",
+                placeholder = "Re-enter password",
+                isError = confirmPasswordError != null,
+                errorMessage = confirmPasswordError,
+                visualTransformation = PasswordVisualTransformation(),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                )
+            )
+
+            if (errorMessage.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            PrimaryButton(
+                text = "Register as $selectedRole",
+                onClick = { handleSignUp() },
+                isLoading = isLoading,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             if (selectedRole == "Attendee") {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
                     Text(
                         text = "  OR  ",
-                        color = Color.Gray,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Bold
+                        )
                     )
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Google Sign-In Button (Attendee only)
                 OutlinedButton(
                     onClick = { launchGoogleSignIn() },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
+                        .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    GoogleIcon(modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Continue with Google",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface
                     )
-
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        GoogleIcon(modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "Continue with Google",
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        )
                     }
                 }
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
             TextButton(
                 onClick = onNavigateBack,
-                modifier = Modifier.padding(top = 12.dp)
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Already have an account? Login", color = eventPulseOrange)
+                Text(
+                    text = stringResource(R.string.login),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

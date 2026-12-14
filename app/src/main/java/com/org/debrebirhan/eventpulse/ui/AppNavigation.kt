@@ -1,8 +1,9 @@
 package com.org.debrebirhan.eventpulse.ui
 
+import androidx.camera.core.ExperimentalGetImage
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,11 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.*
 import androidx.navigation.compose.*
-import androidx.camera.core.ExperimentalGetImage
 import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
+import com.org.debrebirhan.eventpulse.ui.components.LoadingState
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -42,7 +42,8 @@ fun AppNavigation(
             !route.startsWith("edit_event") &&
             route != "check_role" &&
             !route.startsWith("payment") &&
-            !route.startsWith("qr_scanner")
+            !route.startsWith("qr_scanner") &&
+            route != "notifications"
 
     Scaffold(
         bottomBar = {
@@ -66,7 +67,7 @@ fun AppNavigation(
             popExitTransition = { fadeOut(animationSpec = tween(300)) }
         ) {
 
-            // 🔹 ROLE CHECK
+            // ROLE CHECK
             composable("check_role") {
                 LaunchedEffect(userData) {
                     if (userData == null) authViewModel.fetchUserProfile()
@@ -87,11 +88,11 @@ fun AppNavigation(
                     }
                 }
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Color(0xFFD35400))
+                    LoadingState(message = "Checking account status...")
                 }
             }
 
-            // 🔹 LOGIN & SIGNUP
+            // LOGIN & SIGNUP
             composable("login") {
                 LoginScreen(
                     viewModel = authViewModel,
@@ -111,7 +112,7 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 HOME SCREEN
+            // HOME SCREEN
             composable(BottomNavItem.Home.route) {
                 HomeScreen(
                     authViewModel = authViewModel,
@@ -128,7 +129,7 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 SEARCH SCREEN
+            // SEARCH SCREEN
             composable(BottomNavItem.Search.route) {
                 SearchScreen(
                     navController = navController,
@@ -141,7 +142,7 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 TICKETS
+            // TICKETS
             composable(BottomNavItem.Tickets.route) {
                 if (authViewModel.isUserLoggedIn()) {
                     MyTicketsScreen(
@@ -154,7 +155,7 @@ fun AppNavigation(
                 }
             }
 
-            // 🔹 PROFILE SCREEN
+            // PROFILE SCREEN
             composable(BottomNavItem.Profile.route) {
                 if (authViewModel.isUserLoggedIn()) {
                     ProfileScreen(
@@ -168,7 +169,17 @@ fun AppNavigation(
                 }
             }
 
-            // 🔹 EVENT DETAIL
+            // NOTIFICATIONS SCREEN
+            composable("notifications") {
+                NotificationScreen(
+                    navController = navController,
+                    authViewModel = authViewModel,
+                    eventViewModel = eventViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            // EVENT DETAIL
             composable("detail/{eventId}") { backStackEntry ->
                 val eventId = backStackEntry.arguments?.getString("eventId")
                 val approvedEvents by eventViewModel.events
@@ -187,7 +198,7 @@ fun AppNavigation(
                 }
             }
 
-            // 🔹 PAYMENT SCREEN
+            // PAYMENT SCREEN
             composable(
                 route = "payment/{eventId}/{eventName}/{price}/{eventDate}?eventTime={eventTime}",
                 arguments = listOf(
@@ -217,9 +228,10 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 ORGANIZER WAITING SCREEN
+            // ORGANIZER WAITING SCREEN
             composable("organizer_waiting") {
                 OrganizerWaitingScreen(
+                    navController = navController,
                     authViewModel = authViewModel,
                     onApproved = {
                         navController.navigate("organizer_dashboard") {
@@ -233,7 +245,7 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 ORGANIZER DASHBOARD
+            // ORGANIZER DASHBOARD
             composable("organizer_dashboard") {
                 val isApproved = userData?.get("isApproved") as? Boolean ?: false
                 val role = userData?.get("role") as? String
@@ -245,6 +257,7 @@ fun AppNavigation(
                     }
                 } else {
                     OrganizerDashboardScreen(
+                        navController = navController,
                         eventViewModel = eventViewModel,
                         authViewModel = authViewModel,
                         onLogout = {
@@ -266,7 +279,7 @@ fun AppNavigation(
                 }
             }
 
-            // 🔹 QR SCANNER (ORGANIZER ATTENDEE CHECK-IN)
+            // QR SCANNER (ORGANIZER ATTENDEE CHECK-IN)
             composable(
                 route = "qr_scanner?eventId={eventId}",
                 arguments = listOf(
@@ -286,7 +299,7 @@ fun AppNavigation(
                 )
             }
 
-            // 🔹 SUBSCRIPTION SCREEN
+            // SUBSCRIPTION SCREEN
             composable("subscription") {
                 SubscriptionScreen(
                     authViewModel = authViewModel,

@@ -6,33 +6,39 @@ import android.graphics.*
 import android.net.Uri
 import android.os.Environment
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.ConfirmationNumber
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import com.org.debrebirhan.eventpulse.R
+import com.org.debrebirhan.eventpulse.data.Booking
+import com.org.debrebirhan.eventpulse.data.Event
 import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
+import com.org.debrebirhan.eventpulse.ui.components.*
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 import java.io.File
@@ -71,7 +77,7 @@ fun saveTicketAsImage(context: Context, eventName: String, ticketId: String) {
     paint.color = android.graphics.Color.WHITE
     canvas.drawRoundRect(RectF(0f, 0f, 650f, 500f), 40f, 40f, paint)
 
-    paint.color = android.graphics.Color.parseColor("#D35400")
+    paint.color = android.graphics.Color.parseColor("#B84700")
     canvas.drawRoundRect(RectF(650f, 0f, 1000f, 500f), 40f, 40f, paint)
     canvas.drawRect(650f, 0f, 680f, 500f, paint)
 
@@ -99,7 +105,7 @@ fun saveTicketAsImage(context: Context, eventName: String, ticketId: String) {
         out.close()
 
         context.sendBroadcast(Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file)))
-        Toast.makeText(context, context.getString(com.org.debrebirhan.eventpulse.R.string.digital_ticket_saved), Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.digital_ticket_saved), Toast.LENGTH_LONG).show()
 
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
@@ -132,42 +138,37 @@ fun MyTicketsScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.my_digital_tickets), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            navController.navigate(BottomNavItem.Home.route) {
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
-                    ) {
-                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back to Home")
+            AppTopBar(
+                title = stringResource(R.string.my_digital_tickets),
+                onBackClick = {
+                    navController.navigate(BottomNavItem.Home.route) {
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                onNotificationClick = { navController.navigate("notifications") }
             )
         }
     ) { padding ->
         if (myTickets.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.ConfirmationNumber, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_tickets_booked_yet), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.explore_and_book_passes), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                EmptyState(
+                    title = stringResource(R.string.no_tickets_booked_yet),
+                    subtitle = stringResource(R.string.explore_and_book_passes),
+                    icon = Icons.Default.ConfirmationNumber
+                )
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(myTickets) { ticket ->
@@ -176,7 +177,7 @@ fun MyTicketsScreen(
                         eventsList = eventsList,
                         onDelete = {
                             eventViewModel.deleteTicket(ticket.bookingId)
-                            Toast.makeText(navController.context, navController.context.getString(com.org.debrebirhan.eventpulse.R.string.ticket_deleted), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(navController.context, navController.context.getString(R.string.ticket_deleted), Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -187,12 +188,11 @@ fun MyTicketsScreen(
 
 @Composable
 fun TicketItem(
-    ticket: com.org.debrebirhan.eventpulse.data.Booking,
-    eventsList: List<com.org.debrebirhan.eventpulse.data.Event> = emptyList(),
+    ticket: Booking,
+    eventsList: List<Event> = emptyList(),
     onDelete: () -> Unit
 ) {
     val context = LocalContext.current
-    val eventPulseOrange = Color(0xFFD35400)
 
     val liveEvent = remember(eventsList, ticket.eventId) {
         eventsList.find { it.id == ticket.eventId }
@@ -201,11 +201,15 @@ fun TicketItem(
     val displayDate = liveEvent?.date?.ifBlank { null } ?: ticket.eventDate
     val displayLocation = liveEvent?.location?.ifBlank { null } ?: ticket.eventLocation
 
+    val priceNum = ticket.price.toDoubleOrNull() ?: 0.0
+    val displayPrice = if (priceNum == 0.0 || ticket.price == "0") "Free" else "${ticket.price} ETB"
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -213,39 +217,32 @@ fun TicketItem(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = eventPulseOrange
-                    ) {
-                        Text(
-                            text = "VIP PASS",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StatusBadge(status = if (ticket.checkedIn) "checked in" else "active")
+
                     if (ticket.isOfflineCached) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Text(
                                 text = "OFFLINE CACHED",
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
                             )
                         }
                     }
                 }
                 Text(
-                    text = "${ticket.price} ETB",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = eventPulseOrange
+                    text = displayPrice,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 )
             }
 
@@ -253,25 +250,46 @@ fun TicketItem(
 
             Text(
                 text = displayTitle,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                Icon(
+                    Icons.Default.Schedule,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(displayDate, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = displayDate,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
             }
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                Icon(
+                    Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(displayLocation, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = displayLocation,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -283,15 +301,23 @@ fun TicketItem(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val qrBitmap = remember(ticket.bookingId) {
-                    generateQRCode("Ticket:${ticket.bookingId}")
-                }
-                qrBitmap?.let {
-                    Image(
-                        bitmap = it.asImageBitmap(),
-                        contentDescription = "QR Code",
-                        modifier = Modifier.size(90.dp)
-                    )
+                // QR code box - black on pure white container per exception rules
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White)
+                        .padding(8.dp)
+                ) {
+                    val qrBitmap = remember(ticket.bookingId) {
+                        generateQRCode("Ticket:${ticket.bookingId}")
+                    }
+                    qrBitmap?.let {
+                        Image(
+                            bitmap = it.asImageBitmap(),
+                            contentDescription = "Ticket QR Code",
+                            modifier = Modifier.size(100.dp)
+                        )
+                    }
                 }
 
                 Column(
@@ -300,40 +326,32 @@ fun TicketItem(
                 ) {
                     Text(
                         text = "Ticket ID",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     )
                     Text(
                         text = ticket.bookingId.take(8).uppercase(),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = {
-                                saveTicketAsImage(context, ticket.eventTitle, ticket.bookingId)
-                            },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
-                        ) {
-                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(14.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.save), fontSize = 12.sp)
-                        }
+                        SecondaryButton(
+                            text = stringResource(R.string.save),
+                            icon = Icons.Default.Download,
+                            onClick = { saveTicketAsImage(context, ticket.eventTitle, ticket.bookingId) }
+                        )
 
-                        Button(
-                            onClick = onDelete,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                        ) {
-                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(14.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete), fontSize = 12.sp)
-                        }
+                        DangerButton(
+                            text = stringResource(R.string.delete),
+                            icon = Icons.Default.Delete,
+                            onClick = onDelete
+                        )
                     }
                 }
             }

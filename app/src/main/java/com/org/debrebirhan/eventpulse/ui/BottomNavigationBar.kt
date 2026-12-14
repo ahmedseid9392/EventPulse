@@ -8,19 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.org.debrebirhan.eventpulse.R
 import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
-
-import androidx.compose.ui.res.stringResource
-import com.org.debrebirhan.eventpulse.R
 
 data class BottomBarTab(
     val route: String,
@@ -34,7 +31,7 @@ fun EventPulseBottomNavigation(
     eventViewModel: EventViewModel,
     authViewModel: AuthViewModel
 ) {
-    val eventPulseOrange = Color(0xFFD35400)
+    val activeColor = MaterialTheme.colorScheme.primary
     val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     val userMap by authViewModel.userData.collectAsState()
@@ -88,7 +85,7 @@ fun EventPulseBottomNavigation(
 
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 8.dp
+        tonalElevation = 0.dp
     ) {
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
@@ -101,44 +98,62 @@ fun EventPulseBottomNavigation(
                     Icon(
                         imageVector = item.icon,
                         contentDescription = stringResource(item.titleResId),
-                        modifier = Modifier.size(if (isSelected) 28.dp else 24.dp),
-                        tint = if (isSelected) eventPulseOrange else inactiveColor
+                        modifier = Modifier.size(24.dp),
+                        tint = if (isSelected) activeColor else inactiveColor
                     )
                 },
                 label = {
                     Text(
                         text = stringResource(item.titleResId),
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) eventPulseOrange else inactiveColor
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = if (isSelected) activeColor else inactiveColor
                     )
                 },
                 selected = isSelected,
                 onClick = {
                     if (item.route == BottomNavItem.Home.route) {
                         eventViewModel.fetchEvents()
+                        if (currentRoute != BottomNavItem.Home.route) {
+                            navController.navigate(BottomNavItem.Home.route) {
+                                popUpTo(BottomNavItem.Home.route) {
+                                    inclusive = false
+                                }
+                                launchSingleTop = true
+                            }
+                        }
                     } else if (item.route == "organizer_dashboard") {
                         val currentUserId = authViewModel.currentUserId ?: ""
                         if (currentUserId.isNotEmpty()) {
                             eventViewModel.fetchOrganizerEvents(currentUserId)
                         }
-                    }
-
-                    if (currentRoute != item.route) {
-                        navController.navigate(item.route) {
-                            popUpTo(navController.graph.startDestinationId) {
-                                saveState = true
+                        if (currentRoute != item.route) {
+                            navController.navigate(item.route) {
+                                popUpTo(navController.graph.startDestinationId) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                            launchSingleTop = true
-                            restoreState = true
+                        }
+                    } else {
+                        if (currentRoute != item.route) {
+                            navController.navigate(item.route) {
+                                popUpTo(navController.graph.startDestinationId) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     }
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = eventPulseOrange.copy(alpha = 0.15f),
-                    selectedIconColor = eventPulseOrange,
+                    indicatorColor = activeColor.copy(alpha = 0.12f),
+                    selectedIconColor = activeColor,
                     unselectedIconColor = inactiveColor,
-                    selectedTextColor = eventPulseOrange,
+                    selectedTextColor = activeColor,
                     unselectedTextColor = inactiveColor
                 )
             )
