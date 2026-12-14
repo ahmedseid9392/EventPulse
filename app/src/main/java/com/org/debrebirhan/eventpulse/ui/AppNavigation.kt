@@ -60,7 +60,7 @@ fun AppNavigation(
         NavHost(
             navController = navController,
             startDestination = BottomNavItem.Home.route,
-            modifier = modifier.padding(innerPadding),
+            modifier = modifier.padding(bottom = innerPadding.calculateBottomPadding()),
             enterTransition = { fadeIn(animationSpec = tween(300)) },
             exitTransition = { fadeOut(animationSpec = tween(300)) },
             popEnterTransition = { fadeIn(animationSpec = tween(300)) },

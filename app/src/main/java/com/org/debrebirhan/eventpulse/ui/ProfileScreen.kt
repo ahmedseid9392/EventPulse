@@ -180,7 +180,9 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel) {
     val profileImageUrl = userData?.get("profileImageUrl")?.toString()
         ?: userData?.get("photoUrl")?.toString()
 
-    Scaffold { padding ->
+    Scaffold(
+        modifier = Modifier.statusBarsPadding()
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
