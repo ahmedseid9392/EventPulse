@@ -154,7 +154,7 @@ export default function AllEventsPage() {
 
   const uniqueOrganizerIds = Array.from(new Set(events.map((e) => e.organizerId).filter((id): id is string => Boolean(id))));
 
-  if (loading) return <div className="text-[#A9B1C2]">Loading events table...</div>;
+  if (loading) return <div className="text-[#94A3B8]">Loading events table...</div>;
 
   return (
     <div className="space-y-8">
@@ -219,8 +219,8 @@ export default function AllEventsPage() {
       {/* Events Table with Horizontal Scroll */}
       <Card className="p-0 overflow-hidden">
         <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-sm text-[#F2F0EB]">
-            <thead className="bg-[#121826] text-xs uppercase font-semibold text-[#A9B1C2] border-b border-[#8B95AB]/20">
+          <table className="w-full text-left text-sm text-[#F8FAFC]">
+            <thead className="bg-[#0F172A] text-xs uppercase font-semibold text-[#94A3B8] border-b border-[#64748B]/20">
               <tr>
                 <th className="px-6 py-4">Event</th>
                 <th className="px-6 py-4">Organizer</th>
@@ -230,10 +230,10 @@ export default function AllEventsPage() {
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#8B95AB]/15">
+            <tbody className="divide-y divide-[#64748B]/15">
               {filteredEvents.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#A9B1C2]">
+                  <td colSpan={6} className="px-6 py-12 text-center text-[#94A3B8]">
                     No events match your criteria.
                   </td>
                 </tr>
@@ -254,26 +254,26 @@ export default function AllEventsPage() {
                             <img
                               src={evt.imageUrl}
                               alt={evt.title || "Event"}
-                              className="w-12 h-12 object-cover rounded-xl border border-[#8B95AB]/20 shrink-0"
+                              className="w-12 h-12 object-cover rounded-xl border border-[#64748B]/20 shrink-0"
                             />
                           ) : (
-                            <div className="w-12 h-12 bg-[#121826] rounded-xl flex items-center justify-center text-xs text-[#A9B1C2] shrink-0">
+                            <div className="w-12 h-12 bg-[#0F172A] rounded-xl flex items-center justify-center text-xs text-[#94A3B8] shrink-0">
                               No Pic
                             </div>
                           )}
                           <div>
-                            <div className="font-bold text-[#F2F0EB] max-w-[200px] truncate">{evt.title || "Untitled"}</div>
-                            <div className="text-xs text-[#A9B1C2] max-w-[200px] truncate">📍 {evt.location || "N/A"}</div>
+                            <div className="font-bold text-[#F8FAFC] max-w-[200px] truncate">{evt.title || "Untitled"}</div>
+                            <div className="text-xs text-[#94A3B8] max-w-[200px] truncate">📍 {evt.location || "N/A"}</div>
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 font-medium text-[#F2F0EB]">
+                      <td className="px-6 py-4 font-medium text-[#F8FAFC]">
                         {orgDisplayName}
                       </td>
 
                       <td className="px-6 py-4">
-                        <div className="text-xs text-[#F2F0EB] font-semibold">{evt.date || "No date"}</div>
+                        <div className="text-xs text-[#F8FAFC] font-semibold">{evt.date || "No date"}</div>
                         <div className="mt-1"><Badge status={evt.status || "approved"} /></div>
                       </td>
 
@@ -283,18 +283,18 @@ export default function AllEventsPage() {
                             Active
                           </span>
                         ) : (
-                          <span className="text-xs font-semibold text-[#A9B1C2] bg-[#121826] px-2.5 py-1 rounded-lg border border-[#8B95AB]/20">
+                          <span className="text-xs font-semibold text-[#94A3B8] bg-[#0F172A] px-2.5 py-1 rounded-lg border border-[#64748B]/20">
                             Deactive (Past)
                           </span>
                         )}
                       </td>
 
                       <td className="px-6 py-4">
-                        <div className="text-xs text-[#F2F0EB] font-semibold">
+                        <div className="text-xs text-[#F8FAFC] font-semibold">
                           Booked: <span className="text-emerald-400">{bookedCount}</span> / {capacity}
                         </div>
-                        <div className="text-[11px] text-[#A9B1C2] mt-0.5">
-                          Left: <span className="text-[#FF9A52]">{ticketsLeft}</span> tickets
+                        <div className="text-[11px] text-[#94A3B8] mt-0.5">
+                          Left: <span className="text-[#FB923C]">{ticketsLeft}</span> tickets
                         </div>
                       </td>
 

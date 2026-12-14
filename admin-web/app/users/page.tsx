@@ -118,7 +118,7 @@ export default function UsersPage() {
     return matchesSearch && matchesRole && matchesStatus;
   });
 
-  if (loading) return <div className="text-[#A9B1C2]">Loading user database...</div>;
+  if (loading) return <div className="text-[#94A3B8]">Loading user database...</div>;
 
   return (
     <div className="space-y-8">
@@ -167,8 +167,8 @@ export default function UsersPage() {
       {/* Users Data Table with Horizontal Scroll */}
       <Card className="p-0 overflow-hidden">
         <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-sm text-[#F2F0EB]">
-            <thead className="bg-[#121826] text-xs uppercase font-semibold text-[#A9B1C2] border-b border-[#8B95AB]/20">
+          <table className="w-full text-left text-sm text-[#F8FAFC]">
+            <thead className="bg-[#0F172A] text-xs uppercase font-semibold text-[#94A3B8] border-b border-[#64748B]/20">
               <tr>
                 <th className="px-6 py-4">User</th>
                 <th className="px-6 py-4">Role</th>
@@ -177,10 +177,10 @@ export default function UsersPage() {
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#8B95AB]/15">
+            <tbody className="divide-y divide-[#64748B]/15">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-[#A9B1C2]">
+                  <td colSpan={5} className="px-6 py-12 text-center text-[#94A3B8]">
                     No users match your criteria.
                   </td>
                 </tr>
@@ -195,8 +195,8 @@ export default function UsersPage() {
                   return (
                     <tr key={u.uid} className="hover:bg-white/5 transition">
                       <td className="px-6 py-4">
-                        <div className="font-semibold text-[#F2F0EB]">{u.fullName || "Unnamed User"}</div>
-                        <div className="text-xs text-[#A9B1C2]">{u.email || "No email"}</div>
+                        <div className="font-semibold text-[#F8FAFC]">{u.fullName || "Unnamed User"}</div>
+                        <div className="text-xs text-[#94A3B8]">{u.email || "No email"}</div>
                       </td>
 
                       <td className="px-6 py-4">
@@ -205,7 +205,7 @@ export default function UsersPage() {
                             u.role === "admin"
                               ? "bg-red-500/15 text-red-400 border border-red-500/20"
                               : isOrganizer
-                              ? "bg-[#FF9A52]/15 text-[#FF9A52] border border-[#FF9A52]/20"
+                              ? "bg-[#FB923C]/15 text-[#FB923C] border border-[#FB923C]/20"
                               : "bg-blue-500/15 text-blue-400 border border-blue-500/20"
                           }`}
                         >
@@ -225,7 +225,7 @@ export default function UsersPage() {
                             </span>
                           )
                         ) : (
-                          <span className="text-xs text-[#A9B1C2]">N/A</span>
+                          <span className="text-xs text-[#94A3B8]">N/A</span>
                         )}
                       </td>
 
@@ -243,7 +243,7 @@ export default function UsersPage() {
                           variant="secondary"
                           className="py-1.5 px-3 text-xs inline-flex"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#FF9A52]" /> Details
+                          <Eye className="w-3.5 h-3.5 text-[#FB923C]" /> Details
                         </Button>
 
                         {isPending && (
@@ -281,39 +281,39 @@ export default function UsersPage() {
       >
         {selectedUserDetail && (
           <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-4 bg-[#121826] p-4 rounded-xl border border-[#8B95AB]/20">
+            <div className="grid grid-cols-2 gap-4 bg-[#0F172A] p-4 rounded-xl border border-[#64748B]/20">
               <div>
-                <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Email</span>
-                <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.email || "N/A"}</span>
+                <span className="text-xs font-semibold text-[#94A3B8] block uppercase">Email</span>
+                <span className="text-[#F8FAFC] font-medium">{selectedUserDetail.email || "N/A"}</span>
               </div>
               <div>
-                <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Role</span>
-                <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.role || "Attendee"}</span>
+                <span className="text-xs font-semibold text-[#94A3B8] block uppercase">Role</span>
+                <span className="text-[#F8FAFC] font-medium">{selectedUserDetail.role || "Attendee"}</span>
               </div>
             </div>
 
             {selectedUserDetail.role === "Organizer" && (
               <div className="space-y-4 pt-2">
-                <h4 className="font-bold text-[#F2F0EB] text-sm border-b border-[#8B95AB]/20 pb-2">
+                <h4 className="font-bold text-[#F8FAFC] text-sm border-b border-[#64748B]/20 pb-2">
                   Organization Details & Verification
                 </h4>
 
-                <div className="grid grid-cols-2 gap-4 bg-[#121826] p-4 rounded-xl border border-[#8B95AB]/20">
+                <div className="grid grid-cols-2 gap-4 bg-[#0F172A] p-4 rounded-xl border border-[#64748B]/20">
                   <div>
-                    <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Organization Name</span>
-                    <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.orgName || "Not set"}</span>
+                    <span className="text-xs font-semibold text-[#94A3B8] block uppercase">Organization Name</span>
+                    <span className="text-[#F8FAFC] font-medium">{selectedUserDetail.orgName || "Not set"}</span>
                   </div>
                   <div>
-                    <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Organization Phone</span>
-                    <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.orgPhone || "Not set"}</span>
+                    <span className="text-xs font-semibold text-[#94A3B8] block uppercase">Organization Phone</span>
+                    <span className="text-[#F8FAFC] font-medium">{selectedUserDetail.orgPhone || "Not set"}</span>
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-xs font-semibold text-[#A9B1C2] block uppercase mb-1">
+                  <span className="text-xs font-semibold text-[#94A3B8] block uppercase mb-1">
                     Submitted Notes / Details
                   </span>
-                  <p className="bg-[#121826] p-3 rounded-xl text-xs text-[#F2F0EB] border border-[#8B95AB]/20">
+                  <p className="bg-[#0F172A] p-3 rounded-xl text-xs text-[#F8FAFC] border border-[#64748B]/20">
                     {selectedUserDetail.approvalNotes || "No details provided by organizer."}
                   </p>
                 </div>

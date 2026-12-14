@@ -95,14 +95,14 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-[#A9B1C2]">
+      <div className="min-h-screen flex items-center justify-center text-[#94A3B8]">
         Loading Admin Dashboard...
       </div>
     );
   }
 
   // Shades of our 3 core colors
-  const PIE_COLORS = ["#FF9A52", "#B84700", "#1E2A44"];
+  const PIE_COLORS = ["#FB923C", "#EA580C", "#1E293B"];
 
   return (
     <div className="space-y-8">
@@ -116,15 +116,15 @@ export default function DashboardPage() {
         {/* Approved Events */}
         <Card className="flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A9B1C2]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
               Live Approved Events
             </span>
-            <div className="p-2.5 bg-[#B84700]/15 text-[#FF9A52] rounded-xl">
+            <div className="p-2.5 bg-[#EA580C]/15 text-[#FB923C] rounded-xl">
               <Calendar className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4">
-            <h2 className="text-3xl font-extrabold text-[#F2F0EB]">{totalApprovedEvents}</h2>
+            <h2 className="text-3xl font-extrabold text-[#F8FAFC]">{totalApprovedEvents}</h2>
             <p className="text-xs text-emerald-400 font-medium mt-1">Active on Mobile App</p>
           </div>
         </Card>
@@ -132,16 +132,16 @@ export default function DashboardPage() {
         {/* Total Registered Users */}
         <Card className="flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A9B1C2]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
               Registered Users
             </span>
-            <div className="p-2.5 bg-[#FF9A52]/15 text-[#FF9A52] rounded-xl">
+            <div className="p-2.5 bg-[#FB923C]/15 text-[#FB923C] rounded-xl">
               <Users className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4">
-            <h2 className="text-3xl font-extrabold text-[#F2F0EB]">{totalUsers}</h2>
-            <p className="text-xs text-[#FF9A52] font-medium mt-1">Platform Accounts</p>
+            <h2 className="text-3xl font-extrabold text-[#F8FAFC]">{totalUsers}</h2>
+            <p className="text-xs text-[#FB923C] font-medium mt-1">Platform Accounts</p>
           </div>
         </Card>
 
@@ -150,16 +150,16 @@ export default function DashboardPage() {
         {/* Pending Organizers */}
         <Card className="flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A9B1C2]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
               Pending Organizers
             </span>
-            <div className="p-2.5 bg-[#B84700]/15 text-[#FF9A52] rounded-xl">
+            <div className="p-2.5 bg-[#EA580C]/15 text-[#FB923C] rounded-xl">
               <UserCheck className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4">
-            <h2 className="text-3xl font-extrabold text-[#F2F0EB]">{pendingOrganizersCount}</h2>
-            <p className="text-xs text-[#FF9A52] font-medium mt-1">Verification Needed</p>
+            <h2 className="text-3xl font-extrabold text-[#F8FAFC]">{pendingOrganizersCount}</h2>
+            <p className="text-xs text-[#FB923C] font-medium mt-1">Verification Needed</p>
           </div>
         </Card>
       </div>
@@ -168,22 +168,22 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Event Distribution Bar Chart */}
         <Card className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#8B95AB]/20 pb-4">
+          <div className="flex items-center justify-between border-b border-[#64748B]/20 pb-4">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-[#FF9A52]" />
-              <h3 className="font-bold text-[#F2F0EB] text-lg">Event Status Distribution</h3>
+              <TrendingUp className="w-5 h-5 text-[#FB923C]" />
+              <h3 className="font-bold text-[#F8FAFC] text-lg">Event Status Distribution</h3>
             </div>
-            <span className="text-xs text-[#A9B1C2]">Database Counts</span>
+            <span className="text-xs text-[#94A3B8]">Database Counts</span>
           </div>
           <div className="h-64 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={eventStatusBreakdown}>
-                <XAxis dataKey="name" stroke="#8B95AB" fontSize={12} />
-                <YAxis stroke="#8B95AB" fontSize={12} allowDecimals={false} />
+                <XAxis dataKey="name" stroke="#64748B" fontSize={12} />
+                <YAxis stroke="#64748B" fontSize={12} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#121826", borderColor: "#8B95AB", borderRadius: "12px", color: "#F2F0EB" }}
+                  contentStyle={{ backgroundColor: "#0F172A", borderColor: "#64748B", borderRadius: "12px", color: "#F8FAFC" }}
                 />
-                <Bar dataKey="count" fill="#B84700" radius={[8, 8, 0, 0]} barSize={45} />
+                <Bar dataKey="count" fill="#EA580C" radius={[8, 8, 0, 0]} barSize={45} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -191,12 +191,12 @@ export default function DashboardPage() {
 
         {/* User Roles Pie Chart */}
         <Card className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#8B95AB]/20 pb-4">
+          <div className="flex items-center justify-between border-b border-[#64748B]/20 pb-4">
             <div className="flex items-center gap-2">
-              <PieIcon className="w-5 h-5 text-[#FF9A52]" />
-              <h3 className="font-bold text-[#F2F0EB] text-lg">User Role Distribution</h3>
+              <PieIcon className="w-5 h-5 text-[#FB923C]" />
+              <h3 className="font-bold text-[#F8FAFC] text-lg">User Role Distribution</h3>
             </div>
-            <span className="text-xs text-[#A9B1C2]">Total: {totalUsers}</span>
+            <span className="text-xs text-[#94A3B8]">Total: {totalUsers}</span>
           </div>
           <div className="h-64 w-full flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
@@ -215,9 +215,9 @@ export default function DashboardPage() {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#121826", borderColor: "#8B95AB", borderRadius: "12px", color: "#F2F0EB" }}
+                  contentStyle={{ backgroundColor: "#0F172A", borderColor: "#64748B", borderRadius: "12px", color: "#F8FAFC" }}
                 />
-                <Legend formatter={(value) => <span className="text-xs text-[#A9B1C2] font-medium">{value}</span>} />
+                <Legend formatter={(value) => <span className="text-xs text-[#94A3B8] font-medium">{value}</span>} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -229,17 +229,17 @@ export default function DashboardPage() {
 
         <Link
           href="/users"
-          className="bg-[#1E2A44] hover:bg-[#1E2A44]/80 border border-[#8B95AB]/20 rounded-2xl p-6 transition group flex items-center justify-between"
+          className="bg-[#1E293B] hover:bg-[#1E293B]/80 border border-[#64748B]/20 rounded-2xl p-6 transition group flex items-center justify-between"
         >
           <div>
-            <h3 className="text-lg font-bold text-[#F2F0EB] group-hover:text-[#FF9A52] transition">
+            <h3 className="text-lg font-bold text-[#F8FAFC] group-hover:text-[#FB923C] transition">
               Manage Users & Verification ({pendingOrganizersCount} Pending)
             </h3>
-            <p className="text-sm text-[#A9B1C2] mt-1">
+            <p className="text-sm text-[#94A3B8] mt-1">
               Verify organizer credentials or manage user accounts
             </p>
           </div>
-          <ArrowRight className="w-6 h-6 text-[#A9B1C2] group-hover:text-[#FF9A52] group-hover:translate-x-1 transition" />
+          <ArrowRight className="w-6 h-6 text-[#94A3B8] group-hover:text-[#FB923C] group-hover:translate-x-1 transition" />
         </Link>
       </div>
 
@@ -249,8 +249,8 @@ export default function DashboardPage() {
           <ShieldCheck className="w-6 h-6" />
         </div>
         <div>
-          <h4 className="font-semibold text-[#F2F0EB]">System Status Operational</h4>
-          <p className="text-sm text-[#A9B1C2]">
+          <h4 className="font-semibold text-[#F8FAFC]">System Status Operational</h4>
+          <p className="text-sm text-[#94A3B8]">
             Connected to Firestore backend database. All security rules active.
           </p>
         </div>
