@@ -28,3 +28,4 @@ body {
   color: var(--foreground);
   font-family: var(--font-poppins), system-ui, sans-serif;
 }
+\n/* Custom Scrollbar */\n.custom-scrollbar::-webkit-scrollbar {\n  width: 6px;\n}\n.custom-scrollbar::-webkit-scrollbar-track {\n  background: transparent;\n}\n.custom-scrollbar::-webkit-scrollbar-thumb {\n  background: #334155;\n  border-radius: 4px;\n}\n.custom-scrollbar::-webkit-scrollbar-thumb:hover {\n  background: #475569;\n}
