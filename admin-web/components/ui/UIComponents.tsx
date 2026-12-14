@@ -136,8 +136,8 @@ export function Modal({
 }) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-[#1E293B] border border-[#64748B]/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 my-auto">
+      <div className="bg-[#1E293B] border border-[#64748B]/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         <div className="px-6 py-4 border-b border-[#64748B]/20 flex items-center justify-between shrink-0">
           <h3 className="text-lg font-bold text-[#F8FAFC]">{title}</h3>
           <button
