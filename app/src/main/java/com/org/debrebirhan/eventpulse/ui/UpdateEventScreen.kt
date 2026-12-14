@@ -3,17 +3,16 @@ package com.org.debrebirhan.eventpulse.ui
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.org.debrebirhan.eventpulse.R
 import com.org.debrebirhan.eventpulse.data.Event
-import com.org.debrebirhan.eventpulse.ui.components.EventMapPickerDialog
+import com.org.debrebirhan.eventpulse.ui.components.*
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 import java.util.Locale
 
@@ -50,17 +49,11 @@ fun UpdateEventScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.update_event), color = Color.White, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF121212))
+            AppTopBar(
+                title = stringResource(R.string.update_event),
+                onBackClick = onBack
             )
-        },
-        containerColor = Color(0xFF121212)
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -69,46 +62,39 @@ fun UpdateEventScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            OutlinedTextField(
+            AppTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.event_title), color = Color.Gray) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                label = stringResource(R.string.event_title)
             )
 
-            OutlinedTextField(
+            AppTextField(
                 value = location,
                 onValueChange = { location = it },
-                label = { Text("Location Address", color = Color.Gray) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                label = stringResource(R.string.location)
             )
 
-            OutlinedButton(
+            SecondaryButton(
+                text = if (latitude != null && longitude != null)
+                    "Coordinates Set: ${String.format(Locale.getDefault(), "%.4f, %.4f", latitude, longitude)}"
+                else
+                    "Select Venue Pin on Map",
+                icon = Icons.Default.Map,
                 onClick = { showMapPicker = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFD35400))
-            ) {
-                Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    if (latitude != null && longitude != null)
-                        "Coordinates Set: ${String.format(Locale.getDefault(), "%.4f, %.4f", latitude, longitude)}"
-                    else
-                        "Select Venue Pin on Map"
-                )
-            }
+                modifier = Modifier.fillMaxWidth()
+            )
 
-            OutlinedTextField(
+            AppTextField(
                 value = date,
                 onValueChange = { date = it },
-                label = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.date), color = Color.Gray) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                label = stringResource(R.string.date)
             )
 
-            Button(
+            Spacer(modifier = Modifier.weight(1f))
+
+            PrimaryButton(
+                text = stringResource(R.string.save_changes),
+                isLoading = isLoading,
                 onClick = {
                     isLoading = true
                     val updatedEvent = event.copy(
@@ -131,16 +117,8 @@ fun UpdateEventScreen(
                         }
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isLoading,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD35400))
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
-                } else {
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.save_changes), color = Color.White)
-                }
-            }
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.org.debrebirhan.eventpulse.ui
 
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,20 +15,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
-import android.widget.Toast
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.org.debrebirhan.eventpulse.R
 import com.org.debrebirhan.eventpulse.data.Event
+import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
+import com.org.debrebirhan.eventpulse.ui.components.*
+import com.org.debrebirhan.eventpulse.ui.theme.IvoryLight
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrganizerDashboardScreen(
+    navController: NavController,
     eventViewModel: EventViewModel = viewModel(),
     authViewModel: AuthViewModel = viewModel(),
     onLogout: () -> Unit,
@@ -36,12 +43,13 @@ fun OrganizerDashboardScreen(
     onEditEvent: (String) -> Unit,
     onOpenScanner: (String?) -> Unit = {}
 ) {
-    val eventPulseOrange = Color(0xFFD35400)
     val context = LocalContext.current
     val userData by authViewModel.userData.collectAsState()
 
     val isSubscribed = userData?.get("isSubscribed") as? Boolean ?: false
     val currentUserId = authViewModel.currentUserId ?: ""
+    val profileImageUrl = userData?.get("profileImageUrl")?.toString() ?: userData?.get("photoUrl")?.toString()
+    val userName = userData?.get("fullName")?.toString() ?: ""
 
     LaunchedEffect(currentUserId) {
         if (currentUserId.isNotEmpty()) {
@@ -61,81 +69,75 @@ fun OrganizerDashboardScreen(
     var eventToDelete by remember { mutableStateOf<Event?>(null) }
 
     if (eventToDelete != null) {
-        AlertDialog(
-            onDismissRequest = { eventToDelete = null },
-            title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete_event_title)) },
-            text = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete_event_message, eventToDelete?.title ?: "")) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val event = eventToDelete
-                        eventToDelete = null
-                        if (event != null) {
-                            eventViewModel.deleteEvent(
-                                eventId = event.id,
-                                organizerId = currentUserId,
-                                onSuccess = {
-                                    Toast.makeText(context, context.getString(com.org.debrebirhan.eventpulse.R.string.event_deleted), Toast.LENGTH_SHORT).show()
-                                },
-                                onError = { error ->
-                                    Toast.makeText(context, context.getString(com.org.debrebirhan.eventpulse.R.string.could_not_delete_event, error), Toast.LENGTH_LONG).show()
-                                }
-                            )
+        ConfirmDialog(
+            title = stringResource(R.string.delete_event_title),
+            message = stringResource(R.string.delete_event_message, eventToDelete?.title ?: ""),
+            confirmText = stringResource(R.string.delete),
+            cancelText = stringResource(R.string.cancel),
+            isDanger = true,
+            onConfirm = {
+                val event = eventToDelete
+                eventToDelete = null
+                if (event != null) {
+                    eventViewModel.deleteEvent(
+                        eventId = event.id,
+                        organizerId = currentUserId,
+                        onSuccess = {
+                            Toast.makeText(context, context.getString(R.string.event_deleted), Toast.LENGTH_SHORT).show()
+                        },
+                        onError = { error ->
+                            Toast.makeText(context, context.getString(R.string.could_not_delete_event, error), Toast.LENGTH_LONG).show()
                         }
-                    }
-                ) {
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete), color = Color.Red)
+                    )
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { eventToDelete = null }) {
-                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.cancel))
-                }
-            }
+            onDismiss = { eventToDelete = null }
         )
     }
 
     val categories = listOf(
-        EventCategory("Concerts", Icons.Default.MusicNote, Color(0xFFE74C3C)),
-        EventCategory("Culture", Icons.Default.Public, Color(0xFFF39C12)),
-        EventCategory("Seminars", Icons.Default.School, Color(0xFF3498DB)),
-        EventCategory("Festivals", Icons.Default.Celebration, Color(0xFF9B59B6)),
-        EventCategory("Sports", Icons.Default.SportsSoccer, Color(0xFF27AE60)),
-        EventCategory("Exhibitions", Icons.Default.TheaterComedy, Color(0xFF34495E))
+        EventCategory("Concerts", Icons.Default.MusicNote),
+        EventCategory("Culture", Icons.Default.Public),
+        EventCategory("Seminars", Icons.Default.School),
+        EventCategory("Festivals", Icons.Default.Celebration),
+        EventCategory("Sports", Icons.Default.SportsSoccer),
+        EventCategory("Exhibitions", Icons.Default.TheaterComedy)
     )
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.organizer_dashboard), color = Color.White, fontWeight = FontWeight.Bold) },
+            AppTopBar(
+                title = stringResource(R.string.app_name),
+                profileImageUrl = profileImageUrl,
+                onProfileClick = { navController.navigate(BottomNavItem.Profile.route) },
+                onNotificationClick = { navController.navigate("notifications") },
                 actions = {
                     if (isSubscribed) {
-                        Surface(
-                            color = Color(0xFF2E7D32),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.padding(end = 8.dp)
+                        IconButton(
+                            onClick = {},
+                            modifier = Modifier.size(48.dp)
                         ) {
-                            Text(
-                                "PRO MEMBER",
-                                color = Color.White,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            Icon(
+                                Icons.Default.WorkspacePremium,
+                                contentDescription = "Pro Member",
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     } else {
-                        IconButton(onClick = onSubscribe) {
-                            Icon(Icons.Default.WorkspacePremium, contentDescription = "Subscribe", tint = Color.Yellow)
+                        IconButton(
+                            onClick = onSubscribe,
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(Icons.Default.WorkspacePremium, contentDescription = "Subscribe", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    IconButton(onClick = { onOpenScanner(null) }) {
-                        Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan QR Code", tint = Color.White)
+                    IconButton(
+                        onClick = { onOpenScanner(null) },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan QR Code", tint = IvoryLight)
                     }
-                    IconButton(onClick = onLogout) {
-                        Icon(Icons.Default.ExitToApp, contentDescription = "Logout", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = eventPulseOrange)
+                }
             )
         },
         floatingActionButton = {
@@ -147,59 +149,56 @@ fun OrganizerDashboardScreen(
                         onCreateEvent()
                     }
                 },
-                containerColor = eventPulseOrange,
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = RoundedCornerShape(16.dp),
+                elevation = FloatingActionButtonDefaults.elevation(4.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Event", tint = Color.White)
+                Icon(Icons.Default.Add, contentDescription = "Add Event", modifier = Modifier.size(24.dp))
             }
         }
     ) { paddingValues ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(bottom = 24.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(vertical = 16.dp)
         ) {
             item {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.welcome_back_organizer), fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.manage_monitor_events), fontSize = 16.sp, color = Color.Gray)
-                    
-                    Spacer(modifier = Modifier.height(12.dp))
-                    
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Text(
+                        text = if (userName.isNotEmpty()) "Welcome, $userName!" else stringResource(R.string.welcome_back_organizer),
+                        style = MaterialTheme.typography.displaySmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Card(
-                            modifier = Modifier.weight(1f),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.total), fontSize = 12.sp, color = Color.Gray)
-                                Text("$myCreatedEventsCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = eventPulseOrange)
-                            }
-                        }
-                        Card(
-                            modifier = Modifier.weight(1f),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.published), fontSize = 12.sp, color = Color.Gray)
-                                Text("$publishedCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-                            }
-                        }
-                        Card(
-                            modifier = Modifier.weight(1f),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1)),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.drafts), fontSize = 12.sp, color = Color.Gray)
-                                Text("$draftCount", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF39C12))
-                            }
-                        }
+                        StatCard(
+                            title = stringResource(R.string.total),
+                            value = "$myCreatedEventsCount",
+                            icon = Icons.Default.Event,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatCard(
+                            title = stringResource(R.string.published),
+                            value = "$publishedCount",
+                            icon = Icons.Default.CheckCircle,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatCard(
+                            title = stringResource(R.string.drafts),
+                            value = "$draftCount",
+                            icon = Icons.Default.EditNote,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             }
@@ -211,8 +210,9 @@ fun OrganizerDashboardScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .clickable { onOpenScanner(null) },
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E88E5)),
-                    shape = RoundedCornerShape(14.dp)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -220,26 +220,45 @@ fun OrganizerDashboardScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+                            Icon(
+                                Icons.Default.QrCodeScanner,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(32.dp)
+                            )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.scan_attendee_tickets), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.live_camera_scanner), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                                Text(
+                                    text = stringResource(R.string.scan_attendee_tickets),
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                )
+                                Text(
+                                    text = stringResource(R.string.live_camera_scanner),
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                )
                             }
                         }
-                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.White)
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
 
-            // Subscription Banner for non-subscribed users or users near/at quota limit
+            // Subscription Banner
             if (!isSubscribed) {
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (myCreatedEventsCount >= 3) Color(0xFFFFF3E0) else Color(0xFFF5F5F5)
-                        ),
-                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp)
@@ -251,25 +270,26 @@ fun OrganizerDashboardScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (myCreatedEventsCount >= 3) "Free Event Limit Reached ($myCreatedEventsCount/3)" else "Free Event Usage ($myCreatedEventsCount/3)",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = if (myCreatedEventsCount >= 3) eventPulseOrange else Color.Black
+                                    text = if (myCreatedEventsCount >= 3) "Free Limit Reached ($myCreatedEventsCount/3)" else "Free Event Limit ($myCreatedEventsCount/3)",
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 )
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Subscribe to Organizer Pro via Chapa for 500 ETB to post unlimited events.",
-                                    fontSize = 12.sp,
-                                    color = Color.DarkGray
+                                    text = "Subscribe to Organizer Pro for 500 ETB/mo to post unlimited events.",
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                            Button(
+                            PrimaryButton(
+                                text = stringResource(R.string.subscribe),
                                 onClick = onSubscribe,
-                                colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.subscribe), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
+                                modifier = Modifier.height(44.dp)
+                            )
                         }
                     }
                 }
@@ -278,28 +298,19 @@ fun OrganizerDashboardScreen(
             if (eventsList.isEmpty()) {
                 item {
                     if (isLoading) {
-                        Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                CircularProgressIndicator(color = eventPulseOrange)
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.loading_your_events), color = Color.Gray)
-                            }
-                        }
+                        LoadingState()
                     } else {
-                        Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.Event, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(64.dp))
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.no_events_created_yet), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Button(
-                                    onClick = onCreateEvent,
-                                    colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
-                                ) {
-                                    Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.create_event), color = Color.White)
-                                }
+                        EmptyState(
+                            title = stringResource(R.string.no_events_created_yet),
+                            subtitle = "Start creating events for your attendees.",
+                            icon = Icons.Default.Event,
+                            actionButton = {
+                                PrimaryButton(
+                                    text = stringResource(R.string.create_event),
+                                    onClick = onCreateEvent
+                                )
                             }
-                        }
+                        )
                     }
                 }
             } else {
@@ -312,15 +323,25 @@ fun OrganizerDashboardScreen(
                 item {
                     Column {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.your_events), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = stringResource(R.string.your_events),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            )
                             Text(
                                 text = "Refresh",
-                                color = eventPulseOrange,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                ),
                                 modifier = Modifier.clickable {
                                     if (currentUserId.isNotEmpty()) {
                                         eventViewModel.fetchOrganizerEvents(currentUserId)
@@ -328,33 +349,89 @@ fun OrganizerDashboardScreen(
                                 }
                             )
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(eventsList) { event ->
-                                Column(modifier = Modifier.width(260.dp)) {
-                                    FeaturedEventItem(event = event, onClick = { onEventClick(event.id) })
+                                Column(modifier = Modifier.width(280.dp)) {
+                                    FeaturedEventCard(event = event, onClick = { onEventClick(event.id) })
+                                    Spacer(modifier = Modifier.height(8.dp))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceEvenly
+                                        horizontalArrangement = Arrangement.End,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        TextButton(onClick = {
-                                            if (event.id.isNotBlank()) {
-                                                onEditEvent(event.id)
-                                            } else {
-                                                Toast.makeText(context, "Invalid event ID", Toast.LENGTH_SHORT).show()
-                                            }
-                                        }) {
-                                            Icon(Icons.Default.Edit, contentDescription = null)
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.edit))
+                                        // Edit Icon Button Only
+                                        IconButton(
+                                            onClick = {
+                                                if (event.id.isNotBlank()) {
+                                                    onEditEvent(event.id)
+                                                } else {
+                                                    Toast.makeText(context, "Invalid event ID", Toast.LENGTH_SHORT).show()
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Edit,
+                                                contentDescription = "Edit Event",
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
                                         }
-                                        TextButton(onClick = { eventToDelete = event }) {
-                                            Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red)
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.delete), color = Color.Red)
+
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        // Publish/Draft Icon Button Only
+                                        val isPublished = event.status.equals("published", ignoreCase = true) || event.status.equals("approved", ignoreCase = true)
+                                        IconButton(
+                                            onClick = {
+                                                val nextStatus = if (isPublished) "draft" else "published"
+                                                val updatedEvent = event.copy(status = nextStatus)
+                                                eventViewModel.updateEvent(
+                                                    event = updatedEvent,
+                                                    onSuccess = {
+                                                        Toast.makeText(context, "Status set to ${nextStatus.uppercase()}", Toast.LENGTH_SHORT).show()
+                                                    },
+                                                    onError = {
+                                                        Toast.makeText(context, "Failed to change status", Toast.LENGTH_SHORT).show()
+                                                    }
+                                                )
+                                            },
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isPublished) Icons.Default.EditNote else Icons.Default.Publish,
+                                                contentDescription = if (isPublished) "Set to Draft" else "Publish Event",
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        // Delete Icon Button Only
+                                        IconButton(
+                                            onClick = { eventToDelete = event },
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Delete Event",
+                                                tint = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.size(20.dp)
+                                            )
                                         }
                                     }
                                 }
@@ -364,14 +441,21 @@ fun OrganizerDashboardScreen(
                 }
 
                 item {
-                    Column(modifier = Modifier.padding(top = 8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.categories), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Column(modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        Text(
+                            text = stringResource(R.string.categories),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             categories.chunked(3).forEach { rowItems ->
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
                                     rowItems.forEach { category ->
                                         CategoryItem(category = category) {
                                             eventViewModel.fetchEventsByCategory(category.name)

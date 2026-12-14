@@ -6,6 +6,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -33,10 +34,11 @@ val PoppinsFontFamily = FontFamily(
 )
 
 val EventPulseTypography = Typography(
+    // Display 28sp
     displayLarge = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp
+        fontSize = 28.sp
     ),
     displayMedium = TextStyle(
         fontFamily = PoppinsFontFamily,
@@ -48,10 +50,11 @@ val EventPulseTypography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp
     ),
+    // Title 20sp
     headlineLarge = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp
+        fontSize = 20.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = PoppinsFontFamily,
@@ -63,6 +66,7 @@ val EventPulseTypography = Typography(
         fontWeight = FontWeight.Medium,
         fontSize = 18.sp
     ),
+    // Subtitle 16sp
     titleLarge = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.SemiBold,
@@ -71,13 +75,14 @@ val EventPulseTypography = Typography(
     titleMedium = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 14.sp
+        fontSize = 16.sp
     ),
     titleSmall = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp
+        fontSize = 14.sp
     ),
+    // Body 14sp
     bodyLarge = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Normal,
@@ -93,6 +98,7 @@ val EventPulseTypography = Typography(
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp
     ),
+    // Caption / Label (min 12sp)
     labelLarge = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Medium,
@@ -106,31 +112,88 @@ val EventPulseTypography = Typography(
     labelSmall = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 10.sp
+        fontSize = 12.sp
     )
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFFD35400),
-    onPrimary = Color.White,
-    surface = Color.White,
-    onSurface = Color(0xFF2D3436),
-    surfaceVariant = Color(0xFFF8F9FA),
-    onSurfaceVariant = Color(0xFF636E72)
+    primary = OrangeAccent,
+    onPrimary = OnAccentLight,
+    primaryContainer = NavyStructure,
+    onPrimaryContainer = IvoryLight,
+    secondary = NavyStructure,
+    onSecondary = SurfaceCardLight,
+    secondaryContainer = Color(0x141E2A44),
+    onSecondaryContainer = NavyStructure,
+    tertiary = OrangeAccent,
+    onTertiary = OnAccentLight,
+    tertiaryContainer = Color(0x1AB84700),
+    onTertiaryContainer = OrangeAccent,
+    background = IvoryLight,
+    onBackground = TextPrimaryLight,
+    surface = SurfaceCardLight,
+    onSurface = TextPrimaryLight,
+    surfaceVariant = IvoryLight,
+    onSurfaceVariant = TextSecondaryLight,
+    surfaceTint = Color.Transparent,
+    inverseSurface = TextPrimaryLight,
+    inverseOnSurface = IvoryLight,
+    inversePrimary = LightOrangeAccent,
+    error = StatusErrorLight,
+    onError = Color.White,
+    errorContainer = Color(0x1AB3261E),
+    onErrorContainer = StatusErrorLight,
+    outline = BorderLight,
+    outlineVariant = DividerLight,
+    scrim = Color(0x80000000),
+    surfaceContainerHighest = SurfaceCardLight,
+    surfaceContainerHigh = SurfaceCardLight,
+    surfaceContainer = SurfaceCardLight,
+    surfaceContainerLow = SurfaceCardLight,
+    surfaceContainerLowest = SurfaceCardLight
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFE67E22),
-    onPrimary = Color.White,
-    surface = Color(0xFF1E1E1E),
-    onSurface = Color(0xFFF8F9FA),
-    surfaceVariant = Color(0xFF2C2C2C),
-    onSurfaceVariant = Color(0xFFB2BEC3)
+    primary = LightOrangeAccent,
+    onPrimary = OnAccentDark,
+    primaryContainer = NavyStructure,
+    onPrimaryContainer = TextPrimaryDark,
+    secondary = NavyStructure,
+    onSecondary = TextPrimaryDark,
+    secondaryContainer = Color(0x331E2A44),
+    onSecondaryContainer = TextPrimaryDark,
+    tertiary = LightOrangeAccent,
+    onTertiary = OnAccentDark,
+    tertiaryContainer = Color(0x26FF9A52),
+    onTertiaryContainer = LightOrangeAccent,
+    background = InkDark,
+    onBackground = TextPrimaryDark,
+    surface = SurfaceCardDark,
+    onSurface = TextPrimaryDark,
+    surfaceVariant = InkDark,
+    onSurfaceVariant = TextSecondaryDark,
+    surfaceTint = Color.Transparent,
+    inverseSurface = TextPrimaryDark,
+    inverseOnSurface = InkDark,
+    inversePrimary = OrangeAccent,
+    error = StatusErrorDark,
+    onError = InkDark,
+    errorContainer = Color(0x33FFB4AB),
+    onErrorContainer = StatusErrorDark,
+    outline = BorderDark,
+    outlineVariant = DividerDark,
+    scrim = Color(0x80000000),
+    surfaceContainerHighest = SurfaceCardDark,
+    surfaceContainerHigh = SurfaceCardDark,
+    surfaceContainer = SurfaceCardDark,
+    surfaceContainerLow = SurfaceCardDark,
+    surfaceContainerLowest = SurfaceCardDark
 )
 
 @Composable
 fun EventPulseTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    accentColorHex: String = "B84700",
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -138,7 +201,31 @@ fun EventPulseTheme(
         ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+
+    val primaryAccent = remember(accentColorHex) {
+        try {
+            Color(android.graphics.Color.parseColor("#$accentColorHex"))
+        } catch (e: Exception) {
+            OrangeAccent
+        }
+    }
+    val lightAccent = remember(primaryAccent) {
+        primaryAccent.copy(alpha = 0.85f)
+    }
+
+    val colorScheme = if (darkTheme) {
+        DarkColorScheme.copy(
+            primary = lightAccent,
+            tertiary = lightAccent,
+            inversePrimary = primaryAccent
+        )
+    } else {
+        LightColorScheme.copy(
+            primary = primaryAccent,
+            tertiary = primaryAccent,
+            inversePrimary = lightAccent
+        )
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

@@ -1,0 +1,155 @@
+import React from "react";
+import { CheckCircle, AlertCircle, Clock } from "lucide-react";
+
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EB]">{title}</h1>
+        {subtitle && <p className="text-sm text-[#A9B1C2] mt-1">{subtitle}</p>}
+      </div>
+      {action && <div>{action}</div>}
+    </div>
+  );
+}
+
+export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`bg-[#1E2A44] border border-[#8B95AB]/20 rounded-2xl p-6 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+export function Button({
+  children,
+  onClick,
+  variant = "primary",
+  disabled = false,
+  type = "button",
+  className = ""
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  variant?: "primary" | "secondary" | "danger";
+  disabled?: boolean;
+  type?: "button" | "submit" | "reset";
+  className?: string;
+}) {
+  const baseStyle = "px-5 py-2.5 rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#FF9A52] disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center justify-center gap-2";
+
+  const variants = {
+    primary: "bg-[#B84700] hover:bg-[#B84700]/90 text-white shadow-sm",
+    secondary: "border border-[#8B95AB] text-[#F2F0EB] hover:bg-[#1E2A44]/50",
+    danger: "border border-red-500/50 text-red-400 hover:bg-red-500/10"
+  };
+
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`${baseStyle} ${variants[variant]} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Input({
+  label,
+  error,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string }) {
+  return (
+    <div className="space-y-1.5 w-full">
+      {label && <label className="block text-sm font-medium text-[#F2F0EB]">{label}</label>}
+      <input
+        {...props}
+        className={`w-full px-4 py-2.5 bg-[#121826] border rounded-xl text-[#F2F0EB] placeholder-[#A9B1C2] text-sm focus:outline-none focus:ring-2 focus:ring-[#FF9A52] transition-all ${
+          error ? "border-red-500 focus:ring-red-500" : "border-[#8B95AB]/40 focus:border-[#FF9A52]"
+        } ${props.className || ""}`}
+      />
+      {error && <p className="text-xs text-red-400 mt-1 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{error}</p>}
+    </div>
+  );
+}
+
+export function Select({
+  label,
+  options,
+  error,
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement> & { label?: string; options: { label: string; value: string }[]; error?: string }) {
+  return (
+    <div className="space-y-1.5 w-full">
+      {label && <label className="block text-sm font-medium text-[#F2F0EB]">{label}</label>}
+      <select
+        {...props}
+        className={`w-full px-4 py-2.5 bg-[#121826] border rounded-xl text-[#F2F0EB] text-sm focus:outline-none focus:ring-2 focus:ring-[#FF9A52] transition-all ${
+          error ? "border-red-500" : "border-[#8B95AB]/40"
+        } ${props.className || ""}`}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value} className="bg-[#121826] text-[#F2F0EB]">
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
+    </div>
+  );
+}
+
+export function Badge({ status }: { status: string }) {
+  const normalized = status.toLowerCase();
+  let bg = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+  let Icon = Clock;
+  let label = status.charAt(0).toUpperCase() + status.slice(1);
+
+  if (["published", "approved", "active", "confirmed"].includes(normalized)) {
+    bg = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+    Icon = CheckCircle;
+  } else if (["rejected", "cancelled", "deleted"].includes(normalized)) {
+    bg = "bg-red-500/10 text-red-400 border-red-500/20";
+    Icon = AlertCircle;
+  }
+
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border ${bg}`}>
+      <Icon className="w-3.5 h-3.5" />
+      {label}
+    </span>
+  );
+}
+
+export function Modal({
+  isOpen,
+  onClose,
+  title,
+  children
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}) {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="bg-[#1E2A44] border border-[#8B95AB]/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+        <div className="px-6 py-4 border-b border-[#8B95AB]/20 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-[#F2F0EB]">{title}</h3>
+          <button
+            onClick={onClose}
+            className="text-[#A9B1C2] hover:text-white text-xl font-semibold leading-none"
+            aria-label="Close modal"
+          >
+            &times;
+          </button>
+        </div>
+        <div className="p-6">{children}</div>
+      </div>
+    </div>
+  );
+}

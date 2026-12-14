@@ -5,7 +5,8 @@ import { collection, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/fire
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { Check, X, Trash2, Search, Filter, Eye, AlertCircle, ExternalLink, Shield, User, Building, Phone, Mail } from "lucide-react";
+import { Check, X, Trash2, Search, Eye, AlertCircle, ExternalLink } from "lucide-react";
+import { PageHeader, Card, Button, Input, Select, Badge, Modal } from "@/components/ui/UIComponents";
 
 interface UserRecord {
   uid: string;
@@ -96,7 +97,6 @@ export default function UsersPage() {
     }
   };
 
-  // Filtering Logic
   const filteredUsers = users.filter((u) => {
     const matchesSearch =
       (u.fullName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -118,80 +118,69 @@ export default function UsersPage() {
     return matchesSearch && matchesRole && matchesStatus;
   });
 
-  if (loading) return <div className="text-zinc-400">Loading user database...</div>;
+  if (loading) return <div className="text-[#A9B1C2]">Loading user database...</div>;
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">User & Organizer Management</h1>
-        <p className="text-zinc-400 mt-1">Search, filter, view details, and manage account permissions</p>
-      </div>
+      <PageHeader
+        title="User & Organizer Management"
+        subtitle="Search, filter, view details, and manage account permissions"
+      />
 
       {/* Search and Filters Bar */}
-      <div className="bg-[#1E1E1E] border border-zinc-800 rounded-2xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
-        {/* Search Input */}
+      <Card className="p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-96">
-          <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="text"
+          <Input
             placeholder="Search by name, email, or org..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-[#161616] border border-zinc-800 rounded-xl text-white text-sm focus:outline-none focus:border-[#D35400] transition"
           />
         </div>
 
-        {/* Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-zinc-400" />
-            <span className="text-xs text-zinc-400 font-semibold uppercase">Role:</span>
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="bg-[#161616] border border-zinc-800 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-[#D35400]"
-            >
-              <option value="ALL">All Roles</option>
-              <option value="ATTENDEE">Attendees</option>
-              <option value="ORGANIZER">Organizers</option>
-              <option value="ADMIN">Admins</option>
-            </select>
-          </div>
+        <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
+          <Select
+            label="Role"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            options={[
+              { label: "All Roles", value: "ALL" },
+              { label: "Attendees", value: "ATTENDEE" },
+              { label: "Organizers", value: "ORGANIZER" },
+              { label: "Admins", value: "ADMIN" }
+            ]}
+          />
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400 font-semibold uppercase">Status:</span>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#161616] border border-zinc-800 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-[#D35400]"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="PENDING">Pending Organizers</option>
-              <option value="APPROVED">Approved Organizers</option>
-              <option value="REJECTED">Rejected Organizers</option>
-            </select>
-          </div>
+          <Select
+            label="Status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            options={[
+              { label: "All Statuses", value: "ALL" },
+              { label: "Pending Organizers", value: "PENDING" },
+              { label: "Approved Organizers", value: "APPROVED" },
+              { label: "Rejected Organizers", value: "REJECTED" }
+            ]}
+          />
         </div>
-      </div>
+      </Card>
 
-      {/* Users Data Table */}
-      <div className="bg-[#1E1E1E] border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-zinc-300">
-            <thead className="bg-[#161616] text-xs uppercase font-semibold text-zinc-400 border-b border-zinc-800">
+      {/* Users Data Table with Horizontal Scroll */}
+      <Card className="p-0 overflow-hidden">
+        <div className="overflow-x-auto w-full">
+          <table className="w-full text-left text-sm text-[#F2F0EB]">
+            <thead className="bg-[#121826] text-xs uppercase font-semibold text-[#A9B1C2] border-b border-[#8B95AB]/20">
               <tr>
                 <th className="px-6 py-4">User</th>
                 <th className="px-6 py-4">Role</th>
-                <th className="px-6 py-4">Verification Files Sent</th>
+                <th className="px-6 py-4">Verification Files</th>
                 <th className="px-6 py-4">Status</th>
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60">
+            <tbody className="divide-y divide-[#8B95AB]/15">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-zinc-500">
+                  <td colSpan={5} className="px-6 py-12 text-center text-[#A9B1C2]">
                     No users match your criteria.
                   </td>
                 </tr>
@@ -204,93 +193,76 @@ export default function UsersPage() {
                   );
 
                   return (
-                    <tr key={u.uid} className="hover:bg-zinc-800/40 transition">
-                      {/* Name & Email */}
+                    <tr key={u.uid} className="hover:bg-white/5 transition">
                       <td className="px-6 py-4">
-                        <div className="font-semibold text-white">{u.fullName || "Unnamed User"}</div>
-                        <div className="text-xs text-zinc-400">{u.email || "No email"}</div>
+                        <div className="font-semibold text-[#F2F0EB]">{u.fullName || "Unnamed User"}</div>
+                        <div className="text-xs text-[#A9B1C2]">{u.email || "No email"}</div>
                       </td>
 
-                      {/* Role Badge */}
                       <td className="px-6 py-4">
                         <span
                           className={`inline-block px-2.5 py-1 rounded-lg text-xs font-semibold uppercase ${
                             u.role === "admin"
-                              ? "bg-red-500/20 text-red-400 border border-red-500/30"
+                              ? "bg-red-500/15 text-red-400 border border-red-500/20"
                               : isOrganizer
-                              ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
-                              : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                              ? "bg-[#FF9A52]/15 text-[#FF9A52] border border-[#FF9A52]/20"
+                              : "bg-blue-500/15 text-blue-400 border border-blue-500/20"
                           }`}
                         >
                           {u.role || "Attendee"}
                         </span>
                       </td>
 
-                      {/* Verification Status */}
                       <td className="px-6 py-4">
                         {isOrganizer ? (
                           hasVerification ? (
                             <span className="text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
-                              Yes (Files Attached)
+                              Files Attached
                             </span>
                           ) : (
                             <span className="text-xs text-amber-400 font-semibold bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
-                              No Files Sent Yet
+                              No Files Sent
                             </span>
                           )
                         ) : (
-                          <span className="text-xs text-zinc-500">N/A</span>
+                          <span className="text-xs text-[#A9B1C2]">N/A</span>
                         )}
                       </td>
 
-                      {/* Status */}
                       <td className="px-6 py-4">
                         {isOrganizer ? (
-                          u.isApproved ? (
-                            <span className="text-xs font-semibold text-emerald-400">Approved</span>
-                          ) : u.approvalStatus === "rejected" ? (
-                            <span className="text-xs font-semibold text-red-400">Rejected</span>
-                          ) : (
-                            <span className="text-xs font-semibold text-amber-400">Pending Review</span>
-                          )
+                          <Badge status={u.isApproved ? "approved" : u.approvalStatus === "rejected" ? "rejected" : "pending"} />
                         ) : (
-                          <span className="text-xs font-semibold text-zinc-400">Active</span>
+                          <Badge status="active" />
                         )}
                       </td>
 
-                      {/* Actions */}
                       <td className="px-6 py-4 text-right space-x-2">
-                        <button
+                        <Button
                           onClick={() => setSelectedUserDetail(u)}
-                          className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg transition inline-flex items-center gap-1 text-xs font-semibold"
-                          title="View Detail"
+                          variant="secondary"
+                          className="py-1.5 px-3 text-xs inline-flex"
                         >
-                          <Eye className="w-4 h-4 text-[#D35400]" /> Details
-                        </button>
+                          <Eye className="w-3.5 h-3.5 text-[#FF9A52]" /> Details
+                        </Button>
 
-                        {/* Approve Button (Disabled if no verification files sent) */}
                         {isPending && (
-                          <button
+                          <Button
                             onClick={() => handleApproveOrganizer(u.uid)}
                             disabled={!hasVerification}
-                            title={
-                              !hasVerification
-                                ? "Disabled: Organizer must send verification files before approval"
-                                : "Approve Organizer"
-                            }
-                            className="p-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-800 disabled:text-zinc-600 disabled:border disabled:border-zinc-700 text-white rounded-lg transition inline-flex items-center gap-1 text-xs font-semibold"
+                            className="py-1.5 px-3 text-xs inline-flex bg-emerald-600 hover:bg-emerald-700"
                           >
-                            <Check className="w-4 h-4" /> Approve
-                          </button>
+                            <Check className="w-3.5 h-3.5" /> Approve
+                          </Button>
                         )}
 
-                        <button
+                        <Button
                           onClick={() => setDeleteModalUser(u)}
-                          className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition inline-flex items-center"
-                          title="Delete Account"
+                          variant="danger"
+                          className="py-1.5 px-2 text-xs inline-flex"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
                       </td>
                     </tr>
                   );
@@ -299,158 +271,139 @@ export default function UsersPage() {
             </tbody>
           </table>
         </div>
-      </div>
+      </Card>
 
       {/* USER DETAIL MODAL */}
-      {selectedUserDetail && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1E1E1E] border border-zinc-800 rounded-2xl p-6 max-w-lg w-full space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="flex justify-between items-start border-b border-zinc-800 pb-4">
+      <Modal
+        isOpen={selectedUserDetail !== null}
+        onClose={() => setSelectedUserDetail(null)}
+        title={selectedUserDetail?.fullName || "User Details"}
+      >
+        {selectedUserDetail && (
+          <div className="space-y-4 text-sm">
+            <div className="grid grid-cols-2 gap-4 bg-[#121826] p-4 rounded-xl border border-[#8B95AB]/20">
               <div>
-                <h3 className="text-xl font-bold text-white">
-                  {selectedUserDetail.fullName || "User Details"}
-                </h3>
-                <p className="text-xs text-zinc-400">UID: {selectedUserDetail.uid}</p>
+                <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Email</span>
+                <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.email || "N/A"}</span>
               </div>
-              <button
-                onClick={() => setSelectedUserDetail(null)}
-                className="text-zinc-400 hover:text-white p-1"
-              >
-                <X className="w-6 h-6" />
-              </button>
+              <div>
+                <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Role</span>
+                <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.role || "Attendee"}</span>
+              </div>
             </div>
 
-            <div className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-4 bg-[#161616] p-4 rounded-xl">
-                <div>
-                  <span className="text-xs font-semibold text-zinc-500 block uppercase">Email</span>
-                  <span className="text-zinc-200 font-medium">{selectedUserDetail.email || "N/A"}</span>
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-zinc-500 block uppercase">Role</span>
-                  <span className="text-zinc-200 font-medium">{selectedUserDetail.role || "Attendee"}</span>
-                </div>
-              </div>
+            {selectedUserDetail.role === "Organizer" && (
+              <div className="space-y-4 pt-2">
+                <h4 className="font-bold text-[#F2F0EB] text-sm border-b border-[#8B95AB]/20 pb-2">
+                  Organization Details & Verification
+                </h4>
 
-              {/* Organizer Specs */}
-              {selectedUserDetail.role === "Organizer" && (
-                <div className="space-y-4 pt-2">
-                  <h4 className="font-bold text-white text-sm border-b border-zinc-800 pb-2">
-                    Organization Details & Verification
-                  </h4>
-
-                  <div className="grid grid-cols-2 gap-4 bg-[#161616] p-4 rounded-xl">
-                    <div>
-                      <span className="text-xs font-semibold text-zinc-500 block uppercase">Organization Name</span>
-                      <span className="text-white font-medium">{selectedUserDetail.orgName || "Not set"}</span>
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold text-zinc-500 block uppercase">Organization Phone</span>
-                      <span className="text-white font-medium">{selectedUserDetail.orgPhone || "Not set"}</span>
-                    </div>
-                  </div>
-
+                <div className="grid grid-cols-2 gap-4 bg-[#121826] p-4 rounded-xl border border-[#8B95AB]/20">
                   <div>
-                    <span className="text-xs font-semibold text-zinc-500 block uppercase mb-1">
-                      Submitted Notes / Details
-                    </span>
-                    <p className="bg-[#161616] p-3 rounded-xl text-xs text-zinc-300">
-                      {selectedUserDetail.approvalNotes || "No details provided by organizer."}
-                    </p>
+                    <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Organization Name</span>
+                    <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.orgName || "Not set"}</span>
                   </div>
-
-                  {/* Document Preview */}
                   <div>
-                    <span className="text-xs font-semibold text-zinc-500 block uppercase mb-2">
-                      Verification Document
-                    </span>
-                    {selectedUserDetail.approvalDocumentUrl ? (
-                      <a
-                        href={selectedUserDetail.approvalDocumentUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block relative group rounded-xl overflow-hidden border border-zinc-700"
-                      >
-                        <img
-                          src={selectedUserDetail.approvalDocumentUrl}
-                          alt="Verification Document"
-                          className="w-full max-h-56 object-cover rounded-xl"
-                        />
-                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-2">
-                          <ExternalLink className="w-4 h-4" /> Open Full Resolution Document
-                        </div>
-                      </a>
-                    ) : (
-                      <div className="p-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl text-xs flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                        Organizer has NOT uploaded any verification document file yet.
-                      </div>
-                    )}
+                    <span className="text-xs font-semibold text-[#A9B1C2] block uppercase">Organization Phone</span>
+                    <span className="text-[#F2F0EB] font-medium">{selectedUserDetail.orgPhone || "Not set"}</span>
                   </div>
+                </div>
 
-                  {/* Actions inside Detail Modal */}
-                  {selectedUserDetail.isApproved !== true && (
-                    <div className="pt-2">
-                      {!selectedUserDetail.approvalDocumentUrl &&
-                      (!selectedUserDetail.approvalNotes || selectedUserDetail.approvalNotes.trim().length === 0) ? (
-                        <p className="text-xs text-amber-400 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20 mb-3">
-                          ⚠️ "Approve Organizer" button is disabled because the organizer has not submitted any verification documents or notes.
-                        </p>
-                      ) : null}
+                <div>
+                  <span className="text-xs font-semibold text-[#A9B1C2] block uppercase mb-1">
+                    Submitted Notes / Details
+                  </span>
+                  <p className="bg-[#121826] p-3 rounded-xl text-xs text-[#F2F0EB] border border-[#8B95AB]/20">
+                    {selectedUserDetail.approvalNotes || "No details provided by organizer."}
+                  </p>
+                </div>
 
-                      <div className="flex gap-3">
-                        <button
-                          onClick={() => handleApproveOrganizer(selectedUserDetail.uid)}
-                          disabled={
-                            !selectedUserDetail.approvalDocumentUrl &&
-                            (!selectedUserDetail.approvalNotes || selectedUserDetail.approvalNotes.trim().length === 0)
-                          }
-                          className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-800 disabled:text-zinc-600 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"
-                        >
-                          <Check className="w-4 h-4" /> Approve Organizer
-                        </button>
-                        <button
-                          onClick={() => handleRejectOrganizer(selectedUserDetail.uid)}
-                          className="flex-1 py-2.5 bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"
-                        >
-                          <X className="w-4 h-4" /> Reject Request
-                        </button>
+                <div>
+                  <span className="text-xs font-semibold text-[#A9B1C2] block uppercase mb-2">
+                    Verification Document
+                  </span>
+                  {selectedUserDetail.approvalDocumentUrl ? (
+                    <a
+                      href={selectedUserDetail.approvalDocumentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block relative group rounded-xl overflow-hidden border border-[#8B95AB]/30"
+                    >
+                      <img
+                        src={selectedUserDetail.approvalDocumentUrl}
+                        alt="Verification Document"
+                        className="w-full max-h-56 object-cover rounded-xl"
+                      />
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-2">
+                        <ExternalLink className="w-4 h-4" /> Open Full Resolution Document
                       </div>
+                    </a>
+                  ) : (
+                    <div className="p-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      Organizer has NOT uploaded any verification document file yet.
                     </div>
                   )}
                 </div>
-              )}
-            </div>
+
+                {selectedUserDetail.isApproved !== true && (
+                  <div className="flex gap-3 pt-2">
+                    <Button
+                      onClick={() => handleApproveOrganizer(selectedUserDetail.uid)}
+                      disabled={
+                        !selectedUserDetail.approvalDocumentUrl &&
+                        (!selectedUserDetail.approvalNotes || selectedUserDetail.approvalNotes.trim().length === 0)
+                      }
+                      className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                    >
+                      <Check className="w-4 h-4" /> Approve
+                    </Button>
+                    <Button
+                      onClick={() => handleRejectOrganizer(selectedUserDetail.uid)}
+                      variant="danger"
+                      className="flex-1"
+                    >
+                      <X className="w-4 h-4" /> Reject
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* DELETE CONFIRMATION MODAL */}
-      {deleteModalUser && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1E1E1E] border border-zinc-800 rounded-2xl p-6 max-w-sm w-full space-y-4">
-            <h3 className="text-lg font-bold text-white">Delete User Account</h3>
-            <p className="text-sm text-zinc-400">
+      <Modal
+        isOpen={deleteModalUser !== null}
+        onClose={() => setDeleteModalUser(null)}
+        title="Delete User Account"
+      >
+        {deleteModalUser && (
+          <div className="space-y-4">
+            <p className="text-sm text-[#A9B1C2]">
               Are you sure you want to delete the user record for{" "}
-              <span className="text-white font-semibold">{deleteModalUser.fullName || deleteModalUser.email}</span>?
+              <span className="text-[#F2F0EB] font-semibold">{deleteModalUser.fullName || deleteModalUser.email}</span>?
             </p>
             <div className="flex gap-3 pt-2">
-              <button
+              <Button
                 onClick={handleDeleteUser}
-                className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition"
+                variant="danger"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white"
               >
                 Permanently Delete
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setDeleteModalUser(null)}
-                className="flex-1 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-semibold rounded-xl transition"
+                variant="secondary"
+                className="flex-1"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }

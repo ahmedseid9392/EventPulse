@@ -1,13 +1,15 @@
 package com.org.debrebirhan.eventpulse
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -18,17 +20,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
+import com.org.debrebirhan.eventpulse.data.LanguagePreferences
 import com.org.debrebirhan.eventpulse.data.ThemePreferences
 import com.org.debrebirhan.eventpulse.notification.NotificationHelper
 import com.org.debrebirhan.eventpulse.ui.AppNavigation
 import com.org.debrebirhan.eventpulse.ui.theme.EventPulseTheme
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
-
-import android.content.Context
-import android.content.res.Configuration
 import java.util.Locale
-import com.org.debrebirhan.eventpulse.data.LanguagePreferences
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -53,8 +52,12 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val themeMode by ThemePreferences.themeMode.collectAsState()
+            val accentColorHex by ThemePreferences.accentColorHex.collectAsState()
 
-            EventPulseTheme(themeMode = themeMode) {
+            EventPulseTheme(
+                themeMode = themeMode,
+                accentColorHex = accentColorHex
+            ) {
                 RequestNotificationPermission()
 
                 Surface(

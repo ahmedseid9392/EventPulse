@@ -3,31 +3,31 @@ package com.org.debrebirhan.eventpulse.ui
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.org.debrebirhan.eventpulse.R
 import com.org.debrebirhan.eventpulse.data.Booking
 import com.org.debrebirhan.eventpulse.data.Event
-import com.org.debrebirhan.eventpulse.navigation.BottomNavItem
-import com.org.debrebirhan.eventpulse.ui.components.EventMapPreview
+import com.org.debrebirhan.eventpulse.ui.components.*
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
@@ -41,7 +41,6 @@ fun EventDetailScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val eventColor = Color(0xFFD35400) // Deep Orange color
 
     val userMap by authViewModel.userData.collectAsState()
     val userRole = userMap?.get("role")?.toString() ?: "Attendee"
@@ -77,63 +76,41 @@ fun EventDetailScreen(
     val hasAlreadyBooked = myTickets.any { it.eventId == event.id }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Event?", fontWeight = FontWeight.Bold) },
-            text = { 
-                if (bookings.isNotEmpty()) {
-                    Text("This event has active bookings. You cannot delete an event that has booked tickets. You can set it to Draft instead.")
-                } else {
-                    Text("Are you sure you want to delete this event? This action cannot be undone.")
-                }
+        ConfirmDialog(
+            title = stringResource(R.string.delete_event_title),
+            message = if (bookings.isNotEmpty()) {
+                "This event has active bookings. You cannot delete an event that has booked tickets. You can set it to Draft instead."
+            } else {
+                stringResource(R.string.delete_event_message, event.title)
             },
-            confirmButton = {
+            confirmText = if (bookings.isEmpty()) stringResource(R.string.delete) else stringResource(R.string.ok),
+            cancelText = if (bookings.isEmpty()) stringResource(R.string.cancel) else null,
+            isDanger = bookings.isEmpty(),
+            onConfirm = {
+                showDeleteDialog = false
                 if (bookings.isEmpty()) {
-                    Button(
-                        onClick = {
-                            showDeleteDialog = false
-                            eventViewModel.deleteEvent(
-                                eventId = event.id,
-                                organizerId = currentUserId,
-                                onSuccess = {
-                                    Toast.makeText(context, "Event deleted successfully!", Toast.LENGTH_SHORT).show()
-                                    onBack()
-                                },
-                                onError = { err ->
-                                    Toast.makeText(context, "Delete failed: $err", Toast.LENGTH_SHORT).show()
-                                }
-                            )
+                    eventViewModel.deleteEvent(
+                        eventId = event.id,
+                        organizerId = currentUserId,
+                        onSuccess = {
+                            Toast.makeText(context, "Event deleted successfully!", Toast.LENGTH_SHORT).show()
+                            onBack()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                    ) {
-                        Text("Delete", color = Color.White)
-                    }
+                        onError = { err ->
+                            Toast.makeText(context, "Delete failed: $err", Toast.LENGTH_SHORT).show()
+                        }
+                    )
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(if (bookings.isEmpty()) "Cancel" else "OK")
-                }
-            }
+            onDismiss = { showDeleteDialog = false }
         )
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(if (isOrganizer) "Organizer - ${androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.event_details)}" else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.event_details), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+            AppTopBar(
+                title = if (isOrganizer) "Organizer - ${stringResource(R.string.event_details)}" else stringResource(R.string.event_details),
+                onBackClick = onBack
             )
         }
     ) { paddingValues ->
@@ -146,18 +123,23 @@ fun EventDetailScreen(
         ) {
 
             // --- EVENT IMAGE ---
-            AsyncImage(
-                model = event.imageUrl.ifEmpty {
-                    "https://via.placeholder.com/400x250?text=Event+Image"
-                },
-                contentDescription = "Event Image",
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp),
-                contentScale = ContentScale.Crop
-            )
+                    .height(240.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                AsyncImage(
+                    model = event.imageUrl.ifEmpty {
+                        "https://via.placeholder.com/400x250?text=Event+Image"
+                    },
+                    contentDescription = event.title,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
 
-            Column(modifier = Modifier.padding(20.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
 
                 // --- TITLE & STATUS BADGE ---
                 Row(
@@ -167,64 +149,74 @@ fun EventDetailScreen(
                 ) {
                     Text(
                         text = event.title,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = eventColor,
+                        style = MaterialTheme.typography.displaySmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        ),
                         modifier = Modifier.weight(1f)
                     )
-
-                    Surface(
-                        color = if (
-                            currentStatus.equals("published", ignoreCase = true) ||
-                            currentStatus.equals("approved", ignoreCase = true)
-                        ) Color(0xFF2E7D32) else Color(0xFFF39C12),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = currentStatus.uppercase(),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    StatusBadge(status = currentStatus)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // --- DATE & TIME ---
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Schedule, contentDescription = null, tint = eventColor, modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.Default.Schedule,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = "${event.date} • ${event.time}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = "${event.date} • ${event.time}",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // --- LOCATION & MAP PREVIEW ---
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = eventColor, modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = event.location, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = event.location,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
                 }
 
                 if (event.latitude != null && event.longitude != null) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
+                        Column(modifier = Modifier.padding(12.dp)) {
                             EventMapPreview(
                                 latitude = event.latitude,
                                 longitude = event.longitude,
                                 title = event.title
                             )
 
-                            Spacer(modifier = Modifier.height(10.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
 
-                            Button(
+                            SecondaryButton(
+                                text = "Get Directions / Navigation",
+                                icon = Icons.Default.Navigation,
                                 onClick = {
                                     val lat = event.latitude
                                     val lng = event.longitude
@@ -237,72 +229,104 @@ fun EventDetailScreen(
                                         Toast.makeText(context, "No maps app available to open navigation.", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = eventColor),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Icon(Icons.Default.Navigation, contentDescription = "Navigate", modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Get Directions / Navigation", fontWeight = FontWeight.Bold)
-                            }
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
-                } else {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "No map pin set for this venue.",
-                        fontSize = 12.sp,
-                        color = Color.Gray,
-                        modifier = Modifier.padding(start = 30.dp)
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // --- PRICE SECTION ---
+                val priceNum = event.price.toDoubleOrNull() ?: 0.0
+                val displayPrice = if (priceNum == 0.0 || event.price == "0") "Free" else "${event.price} ETB"
+
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = eventColor.copy(alpha = 0.1f)),
-                    shape = RoundedCornerShape(8.dp)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Text(
-                        text = "Ticket Price: ${event.price} ETB",
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = eventColor
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Ticket Price",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontWeight = FontWeight.Medium
+                            )
+                        )
+                        Text(
+                            text = displayPrice,
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // --- ORGANIZER DASHBOARD CONTROLS & METRICS (ONLY FOR ORGANIZERS) ---
-                if (isOrganizer) {
+                // --- ABOUT SECTION ---
+                Text(
+                    text = stringResource(R.string.about_this_event),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                )
 
-                    // ORGANIZER ACTIONS (EDIT, STATUS TOGGLE, DELETE)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = event.description.ifEmpty { "No description available for this event." },
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 24.sp
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // --- ORGANIZER DASHBOARD CONTROLS & METRICS ---
+                if (isOrganizer) {
                     Card(
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Organizer Actions", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(
+                                text = "Organizer Actions",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            )
                             Spacer(modifier = Modifier.height(12.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Button(
+                                SecondaryButton(
+                                    text = "Edit",
+                                    icon = Icons.Default.Edit,
                                     onClick = { navController.navigate("edit_event/${event.id}") },
-                                    modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(containerColor = eventColor)
-                                ) {
-                                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Edit", fontSize = 13.sp)
-                                }
+                                    modifier = Modifier.weight(1f)
+                                )
 
-                                Button(
+                                SecondaryButton(
+                                    text = if (currentStatus.equals("published", ignoreCase = true)) "Draft" else "Publish",
+                                    icon = Icons.Default.Publish,
                                     onClick = {
                                         val nextStatus = if (currentStatus.equals("published", ignoreCase = true)) "draft" else "published"
                                         isUpdatingStatus = true
@@ -320,33 +344,20 @@ fun EventDetailScreen(
                                             }
                                         )
                                     },
-                                    modifier = Modifier.weight(1.3f),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (currentStatus.equals("published", ignoreCase = true)) Color(0xFFF39C12) else Color(0xFF27AE60)
-                                    )
-                                ) {
-                                    if (isUpdatingStatus) {
-                                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                                    } else {
-                                        Icon(Icons.Default.Publish, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(if (currentStatus.equals("published", ignoreCase = true)) "Draft" else "Publish", fontSize = 12.sp)
-                                    }
-                                }
+                                    modifier = Modifier.weight(1.3f)
+                                )
 
-                                Button(
+                                DangerButton(
+                                    text = "Delete",
+                                    icon = Icons.Default.Delete,
                                     onClick = {
                                         if (bookings.isNotEmpty()) {
                                             Toast.makeText(context, "Cannot delete event: Attendees have already booked tickets. You can set it to Draft instead.", Toast.LENGTH_LONG).show()
                                         } else {
                                             showDeleteDialog = true
                                         }
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
-                                    contentPadding = PaddingValues(horizontal = 12.dp)
-                                ) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(16.dp))
-                                }
+                                    }
+                                )
                             }
                         }
                     }
@@ -359,19 +370,24 @@ fun EventDetailScreen(
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA)),
-                        shape = RoundedCornerShape(16.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Analytics, contentDescription = null, tint = eventColor)
+                                Icon(
+                                    Icons.Default.Analytics,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Organizer Event Analytics",
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.Black
+                                    text = "Event Analytics",
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                 )
                             }
 
@@ -381,35 +397,26 @@ fun EventDetailScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Card(
-                                    modifier = Modifier.weight(1f),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD))
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Booked", fontSize = 11.sp, color = Color.Gray)
-                                        Text("$bookedCount", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1976D2))
-                                    }
-                                }
+                                StatCard(
+                                    title = "Booked",
+                                    value = "$bookedCount",
+                                    icon = Icons.Default.ConfirmationNumber,
+                                    modifier = Modifier.weight(1f)
+                                )
 
-                                Card(
-                                    modifier = Modifier.weight(1f),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Tickets Left", fontSize = 11.sp, color = Color.Gray)
-                                        Text("$ticketsLeft / $totalCap", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = eventColor)
-                                    }
-                                }
+                                StatCard(
+                                    title = "Tickets Left",
+                                    value = "$ticketsLeft",
+                                    icon = Icons.Default.EventSeat,
+                                    modifier = Modifier.weight(1f)
+                                )
 
-                                Card(
-                                    modifier = Modifier.weight(1f),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Booking Fee", fontSize = 11.sp, color = Color.Gray)
-                                        Text("${totalRevenue.toInt()} ETB", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-                                    }
-                                }
+                                StatCard(
+                                    title = "Revenue",
+                                    value = "${totalRevenue.toInt()} ETB",
+                                    icon = Icons.Default.AttachMoney,
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
                     }
@@ -419,32 +426,45 @@ fun EventDetailScreen(
                     // --- TICKET & QR CODE VERIFICATION TOOL ---
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        shape = RoundedCornerShape(16.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = eventColor)
+                                Icon(
+                                    Icons.Default.QrCodeScanner,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Scan / Verify Booking QR Code", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = "Verify Attendee QR Code",
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                )
                             }
 
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text("Enter Booking ID or scanned QR code value to verify attendee entry and claim booking fee.", fontSize = 12.sp, color = Color.Gray)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Enter Booking ID or scan QR code value to verify attendee entry.",
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            OutlinedTextField(
+                            AppTextField(
                                 value = inputCode,
                                 onValueChange = {
                                     inputCode = it
                                     verificationResult = null
                                 },
-                                label = { Text("Booking ID / Ticket Number") },
-                                placeholder = { Text("e.g. EP-4921 or 8-char Booking ID") },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
+                                label = "Booking ID / Ticket Number",
+                                placeholder = "e.g. EP-4921",
                                 trailingIcon = {
                                     IconButton(
                                         onClick = {
@@ -453,206 +473,71 @@ fun EventDetailScreen(
                                             }
                                         }
                                     ) {
-                                        Icon(Icons.Default.CheckCircle, contentDescription = "Verify", tint = eventColor)
+                                        Icon(
+                                            Icons.Default.CheckCircle,
+                                            contentDescription = "Verify",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
                                     }
                                 }
                             )
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
 
-                            Button(
-                                onClick = {
-                                    navController.navigate("qr_scanner?eventId=${event.id}")
-                                },
+                            Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5)),
-                                shape = RoundedCornerShape(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Open Camera Scanner", fontWeight = FontWeight.Bold)
-                            }
+                                PrimaryButton(
+                                    text = "Camera Scanner",
+                                    icon = Icons.Default.CameraAlt,
+                                    onClick = { navController.navigate("qr_scanner?eventId=${event.id}") },
+                                    modifier = Modifier.weight(1f)
+                                )
 
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Button(
-                                onClick = {
-                                    eventViewModel.verifyBookingTicket(inputCode, event.id, event.title) { success, _, message ->
-                                        verificationResult = Pair(success, message)
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = eventColor),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Verify Manual Ticket ID", fontWeight = FontWeight.Bold)
+                                SecondaryButton(
+                                    text = "Manual Verify",
+                                    icon = Icons.Default.QrCode,
+                                    onClick = {
+                                        eventViewModel.verifyBookingTicket(inputCode, event.id, event.title) { success, _, message ->
+                                            verificationResult = Pair(success, message)
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
 
                             verificationResult?.let { (success, message) ->
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Surface(
-                                    color = if (success) Color(0xFFE8F5E9) else Color(0xFFFFEBEE),
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = if (success) Icons.Default.CheckCircle else Icons.Default.Error,
-                                            contentDescription = null,
-                                            tint = if (success) Color(0xFF2E7D32) else Color.Red
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = message,
-                                            fontSize = 13.sp,
-                                            color = if (success) Color(0xFF2E7D32) else Color.Red,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                StatusBadge(status = if (success) "approved" else "rejected")
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = message,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        color = if (success) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                )
                             }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
-
-                    // --- ATTENDEE BOOKINGS LIST ---
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Attendee Bookings (${bookings.size})",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
-
-                        TextButton(
-                            onClick = {
-                                isLoadingBookings = true
-                                eventViewModel.fetchEventBookings(event.id, event.title) { list ->
-                                    bookings = list
-                                    isLoadingBookings = false
-                                }
-                            }
-                        ) {
-                            Text("Refresh List", color = eventColor, fontWeight = FontWeight.Bold)
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    if (isLoadingBookings) {
-                        CircularProgressIndicator(color = eventColor, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    } else if (bookings.isEmpty()) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFAFAFA))
-                        ) {
-                            Text(
-                                text = "No attendees have booked tickets for this event yet.",
-                                modifier = Modifier.padding(16.dp),
-                                color = Color.Gray,
-                                fontSize = 14.sp
-                            )
-                        }
-                    } else {
-                        bookings.forEach { booking ->
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(14.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Booking ID: ${booking.bookingId.take(12)}",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 14.sp
-                                        )
-                                        if (booking.ticketNumber.isNotEmpty()) {
-                                            Text(
-                                                text = "Ticket Pass: ${booking.ticketNumber}",
-                                                fontSize = 12.sp,
-                                                color = Color.DarkGray
-                                            )
-                                        }
-                                        Text(
-                                            text = "Status: ${booking.status.uppercase()}",
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF2E7D32),
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text(
-                                            text = "${booking.price} ETB",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 15.sp,
-                                            color = eventColor
-                                        )
-                                        IconButton(
-                                            onClick = {
-                                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                                val clip = android.content.ClipData.newPlainText("Booking ID", booking.bookingId)
-                                                clipboard.setPrimaryClip(clip)
-                                                Toast.makeText(context, "Booking ID copied to clipboard!", Toast.LENGTH_SHORT).show()
-                                            }
-                                        ) {
-                                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy ID", tint = Color.Gray, modifier = Modifier.size(18.dp))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(30.dp))
                 }
 
-                // --- ABOUT SECTION ---
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.about_this_event),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = event.description.ifEmpty { "No description available for this event." },
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 24.sp
-                )
-
-                Spacer(modifier = Modifier.height(30.dp))
-
-                // --- BOOK TICKET BUTTON (ONLY FOR ATTENDEES - ORGANIZERS CANNOT BOOK TICKETS) ---
+                // --- BOOK TICKET BUTTON (ONLY FOR ATTENDEES) ---
                 if (!isOrganizer) {
-                    Button(
+                    PrimaryButton(
+                        text = if (hasAlreadyBooked) stringResource(R.string.ticket_already_booked) else stringResource(R.string.book_ticket_now),
+                        enabled = !hasAlreadyBooked,
                         onClick = {
                             if (authViewModel.isUserLoggedIn()) {
                                 if (!hasAlreadyBooked) {
-                                    val encodedId = android.net.Uri.encode(event.id)
-                                    val encodedTitle = android.net.Uri.encode(event.title)
-                                    val encodedPrice = android.net.Uri.encode(event.price)
-                                    val encodedDate = android.net.Uri.encode(event.date)
-                                    val encodedTime = android.net.Uri.encode(event.time)
+                                    val encodedId = Uri.encode(event.id)
+                                    val encodedTitle = Uri.encode(event.title)
+                                    val encodedPrice = Uri.encode(event.price)
+                                    val encodedDate = Uri.encode(event.date)
+                                    val encodedTime = Uri.encode(event.time)
                                     navController.navigate("payment/$encodedId/$encodedTitle/$encodedPrice/$encodedDate?eventTime=$encodedTime")
                                 } else {
                                     Toast.makeText(context, "You have already booked this event", Toast.LENGTH_SHORT).show()
@@ -661,26 +546,10 @@ fun EventDetailScreen(
                                 navController.navigate("login")
                             }
                         },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        enabled = !hasAlreadyBooked,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = eventColor,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            text = if (hasAlreadyBooked) androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.ticket_already_booked) else androidx.compose.ui.res.stringResource(com.org.debrebirhan.eventpulse.R.string.book_ticket_now),
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-                    Spacer(modifier = Modifier.height(30.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }

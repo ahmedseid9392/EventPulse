@@ -6,18 +6,17 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlin.OptIn
 import androidx.camera.core.*
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,24 +25,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import com.org.debrebirhan.eventpulse.R
+import com.org.debrebirhan.eventpulse.data.Booking
 import com.org.debrebirhan.eventpulse.data.Event
+import com.org.debrebirhan.eventpulse.ui.components.*
+import com.org.debrebirhan.eventpulse.ui.theme.IvoryLight
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.TicketValidationResult
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.Executors
-import androidx.compose.material3.ExperimentalMaterial3Api
 
 @OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalGetImage
@@ -55,7 +57,6 @@ fun QRScannerScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val eventPulseOrange = Color(0xFFD35400)
     val currentUserId = authViewModel.currentUserId ?: ""
 
     // Fetch organizer events for event selector
@@ -112,34 +113,29 @@ fun QRScannerScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Organizer QR Scanner", color = Color.White, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                },
+            AppTopBar(
+                title = "Organizer QR Scanner",
+                onBackClick = onBack,
                 actions = {
                     IconButton(
                         onClick = {
                             isFlashOn = !isFlashOn
                             cameraControl?.enableTorch(isFlashOn)
-                        }
+                        },
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = if (isFlashOn) Icons.Default.FlashOn else Icons.Default.FlashOff,
                             contentDescription = "Toggle Torch",
-                            tint = if (isFlashOn) Color.Yellow else Color.White
+                            tint = IvoryLight
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = eventPulseOrange)
+                }
             )
         }
     ) { paddingValues ->
 
         if (!hasCameraPermission) {
-            // Permission Denied View
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -154,39 +150,39 @@ fun QRScannerScreen(
                     Icon(
                         Icons.Default.CameraAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(72.dp),
-                        tint = eventPulseOrange
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        "Camera Access Required",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
+                        text = "Camera Access Required",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "EventPulse needs camera permission to scan attendee QR codes and process check-ins.",
+                        text = "EventPulse needs camera permission to scan attendee QR codes and process check-ins.",
                         textAlign = TextAlign.Center,
-                        color = Color.Gray,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     )
                     Spacer(modifier = Modifier.height(24.dp))
-                    Button(
-                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-                        colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
-                    ) {
-                        Text("Grant Camera Permission", color = Color.White)
-                    }
+                    PrimaryButton(
+                        text = "Grant Camera Permission",
+                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }
+                    )
                 }
             }
         } else {
-            // Camera Scanner Screen
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                // 1. Live Camera Preview
+                // Live Camera Preview
                 CameraPreviewView(
                     isScanActive = isScanActive && validationResult is TicketValidationResult.Idle,
                     onQrCodeDetected = { rawQr ->
@@ -207,17 +203,16 @@ fun QRScannerScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // 2. Scanner Viewfinder Overlay
+                // Scanner Viewfinder Overlay
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Top Bar: Event Filter Selection
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.7f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Row(
@@ -228,18 +223,26 @@ fun QRScannerScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Checking in for:", fontSize = 11.sp, color = Color.LightGray)
                                 Text(
-                                    selectedEvent?.title ?: "All My Events (Auto-Detect)",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    text = "Checking in for:",
+                                    style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                )
+                                Text(
+                                    text = selectedEvent?.title ?: "All My Events (Auto-Detect)",
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                 )
                             }
                             if (organizerEvents.isNotEmpty()) {
                                 Box {
                                     IconButton(onClick = { eventDropdownExpanded = true }) {
-                                        Icon(Icons.Default.FilterList, contentDescription = "Filter Event", tint = Color.White)
+                                        Icon(
+                                            Icons.Default.FilterList,
+                                            contentDescription = "Filter Event",
+                                            tint = MaterialTheme.colorScheme.onSurface
+                                        )
                                     }
                                     DropdownMenu(
                                         expanded = eventDropdownExpanded,
@@ -270,53 +273,52 @@ fun QRScannerScreen(
 
                     Spacer(modifier = Modifier.weight(1f))
 
-                    // Square Viewfinder Target Box
+                    // Square Viewfinder Box
                     Box(
                         modifier = Modifier
                             .size(260.dp)
-                            .border(3.dp, eventPulseOrange, RoundedCornerShape(16.dp)),
+                            .border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "Position QR Code in frame",
-                            color = Color.White.copy(alpha = 0.8f),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
+                            text = "Position QR Code in frame",
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.Medium
+                            ),
                             modifier = Modifier
-                                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                                .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
 
                     Spacer(modifier = Modifier.weight(1f))
 
-                    // Bottom Action Panel
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.7f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
+                                .padding(8.dp),
+                            horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TextButton(
-                                onClick = { showManualInputDialog = true }
-                            ) {
-                                Icon(Icons.Default.Keyboard, contentDescription = null, tint = Color.White)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Enter Code Manually", color = Color.White)
-                            }
+                            SecondaryButton(
+                                text = "Enter Code Manually",
+                                icon = Icons.Default.Keyboard,
+                                onClick = { showManualInputDialog = true },
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
                 }
 
-                // 3. Scan Result Dialog/Overlay
+                // Scan Result Dialog/Overlay
                 when (val result = validationResult) {
                     is TicketValidationResult.Validating -> {
                         Box(
@@ -325,19 +327,7 @@ fun QRScannerScreen(
                                 .background(Color.Black.copy(alpha = 0.6f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Card(
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(24.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    CircularProgressIndicator(color = eventPulseOrange)
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Text("Validating Ticket...", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                }
-                            }
+                            LoadingState(message = "Validating Ticket...")
                         }
                     }
 
@@ -346,9 +336,7 @@ fun QRScannerScreen(
                             title = "VALID TICKET",
                             message = result.message,
                             booking = result.booking,
-                            containerColor = Color(0xFF1B5E20),
-                            icon = Icons.Default.CheckCircle,
-                            iconColor = Color(0xFF4CAF50),
+                            status = "approved",
                             onScanNext = {
                                 validationResult = TicketValidationResult.Idle
                                 isScanActive = true
@@ -367,9 +355,7 @@ fun QRScannerScreen(
                             message = "DUPLICATE TICKET WARNING\nThis ticket has already been used for entry." +
                                     if (formatTime != null) "\nChecked in on: $formatTime" else "",
                             booking = result.booking,
-                            containerColor = Color(0xFFE65100),
-                            icon = Icons.Default.Warning,
-                            iconColor = Color(0xFFFF9800),
+                            status = "pending",
                             onScanNext = {
                                 validationResult = TicketValidationResult.Idle
                                 isScanActive = true
@@ -382,9 +368,7 @@ fun QRScannerScreen(
                             title = "INVALID TICKET",
                             message = result.reason,
                             booking = null,
-                            containerColor = Color(0xFFB71C1C),
-                            icon = Icons.Default.Cancel,
-                            iconColor = Color(0xFFEF5350),
+                            status = "rejected",
                             onScanNext = {
                                 validationResult = TicketValidationResult.Idle
                                 isScanActive = true
@@ -398,49 +382,26 @@ fun QRScannerScreen(
         }
     }
 
-    // Manual Code Entry Dialog
     if (showManualInputDialog) {
-        AlertDialog(
-            onDismissRequest = { showManualInputDialog = false },
-            title = { Text("Manual Check-in", fontWeight = FontWeight.Bold) },
-            text = {
-                Column {
-                    Text("Enter Booking ID or Ticket Code (e.g., Ticket:abc123xyz or doc ID):", fontSize = 13.sp, color = Color.Gray)
-                    Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = manualInputCode,
-                        onValueChange = { manualInputCode = it },
-                        label = { Text("Booking / Ticket ID") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+        ConfirmDialog(
+            title = "Manual Check-in",
+            message = "Enter Booking ID or Ticket Code below to verify entry.",
+            confirmText = "Submit & Verify",
+            cancelText = stringResource(R.string.cancel),
+            onConfirm = {
+                val codeToSubmit = manualInputCode
+                showManualInputDialog = false
+                manualInputCode = ""
+                isScanActive = false
+                eventViewModel.verifyAndCheckInTicket(
+                    inputCode = codeToSubmit,
+                    targetEventId = selectedEvent?.id,
+                    targetEventTitle = selectedEvent?.title
+                ) { result ->
+                    validationResult = result
                 }
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val codeToSubmit = manualInputCode
-                        showManualInputDialog = false
-                        manualInputCode = ""
-                        isScanActive = false
-                        eventViewModel.verifyAndCheckInTicket(
-                            inputCode = codeToSubmit,
-                            targetEventId = selectedEvent?.id,
-                            targetEventTitle = selectedEvent?.title
-                        ) { result ->
-                            validationResult = result
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
-                ) {
-                    Text("Submit & Verify", color = Color.White)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showManualInputDialog = false }) {
-                    Text("Cancel")
-                }
-            }
+            onDismiss = { showManualInputDialog = false }
         )
     }
 }
@@ -449,46 +410,37 @@ fun QRScannerScreen(
 private fun ResultDialog(
     title: String,
     message: String,
-    booking: com.org.debrebirhan.eventpulse.data.Booking?,
-    containerColor: Color,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    iconColor: Color,
+    booking: Booking?,
+    status: String,
     onScanNext: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.75f))
+            .background(Color.Black.copy(alpha = 0.8f))
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Card(
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = containerColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = Color.White,
-                    modifier = Modifier.size(64.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(48.dp))
-                    }
-                }
+                StatusBadge(status = status)
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = title,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
                     textAlign = TextAlign.Center
                 )
 
@@ -496,40 +448,52 @@ private fun ResultDialog(
 
                 Text(
                     text = message,
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
                     textAlign = TextAlign.Center
                 )
 
                 if (booking != null) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.3f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color.Black.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                             .padding(12.dp)
                     ) {
-                        Text("Event: ${booking.eventTitle}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("Booking ID: ${booking.bookingId.take(12)}", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
-                        Text("Price: ${booking.price} ETB", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+                        Text(
+                            text = "Event: ${booking.eventTitle}",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                        Text(
+                            text = "Booking ID: ${booking.bookingId.take(12)}",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                        Text(
+                            text = "Price: ${booking.price} ETB",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Button(
+                PrimaryButton(
+                    text = "Scan Next Ticket",
                     onClick = onScanNext,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Scan Next Ticket", color = containerColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                }
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
