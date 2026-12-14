@@ -24,7 +24,6 @@ export default function Sidebar() {
 
   const navItems = [
     { label: "Dashboard", href: "/", icon: LayoutDashboard },
-    { label: "Event Requests", href: "/approvals", icon: CheckCircle },
     { label: "Manage Users", href: "/users", icon: Users },
     { label: "All Events", href: "/events", icon: Calendar },
   ];

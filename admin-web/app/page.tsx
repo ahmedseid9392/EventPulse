@@ -27,7 +27,6 @@ export default function DashboardPage() {
 
   const [totalApprovedEvents, setTotalApprovedEvents] = useState(0);
   const [totalUsers, setTotalUsers] = useState(0);
-  const [pendingEventsCount, setPendingEventsCount] = useState(0);
   const [pendingOrganizersCount, setPendingOrganizersCount] = useState(0);
 
   // Breakdown Data for Charts
@@ -45,22 +44,18 @@ export default function DashboardPage() {
 
     const unsubEvents = onSnapshot(collection(db, "events"), (snapshot) => {
       let approved = 0;
-      let pending = 0;
       let other = 0;
 
       snapshot.forEach((docSnap) => {
         const data = docSnap.data();
         const status = (data.status || "approved").toLowerCase();
         if (status === "approved" || status === "published") approved++;
-        else if (status === "pending") pending++;
         else other++;
       });
 
       setTotalApprovedEvents(approved);
-      setPendingEventsCount(pending);
       setEventStatusBreakdown([
         { name: "Live Approved", count: approved },
-        { name: "Pending Review", count: pending },
         { name: "Other / Draft", count: other },
       ]);
     });
@@ -150,21 +145,7 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        {/* Pending Event Approvals */}
-        <Card className="flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A9B1C2]">
-              Pending Event Requests
-            </span>
-            <div className="p-2.5 bg-amber-500/15 text-amber-400 rounded-xl">
-              <Clock className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-4">
-            <h2 className="text-3xl font-extrabold text-[#F2F0EB]">{pendingEventsCount}</h2>
-            <p className="text-xs text-amber-400 font-medium mt-1">Review Needed</p>
-          </div>
-        </Card>
+
 
         {/* Pending Organizers */}
         <Card className="flex flex-col justify-between">
@@ -244,21 +225,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Quick Access Action Banners */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Link
-          href="/approvals"
-          className="bg-[#1E2A44] hover:bg-[#1E2A44]/80 border border-[#8B95AB]/20 rounded-2xl p-6 transition group flex items-center justify-between"
-        >
-          <div>
-            <h3 className="text-lg font-bold text-[#F2F0EB] group-hover:text-[#FF9A52] transition">
-              Review Event Requests ({pendingEventsCount})
-            </h3>
-            <p className="text-sm text-[#A9B1C2] mt-1">
-              Approve or reject event submissions from organizers
-            </p>
-          </div>
-          <ArrowRight className="w-6 h-6 text-[#A9B1C2] group-hover:text-[#FF9A52] group-hover:translate-x-1 transition" />
-        </Link>
+      <div className="grid grid-cols-1 gap-6">
 
         <Link
           href="/users"
