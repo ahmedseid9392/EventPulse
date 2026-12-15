@@ -5,8 +5,8 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EB]">{title}</h1>
-        {subtitle && <p className="text-sm text-[#A9B1C2] mt-1">{subtitle}</p>}
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]">{title}</h1>
+        {subtitle && <p className="text-sm text-[#94A3B8] mt-1">{subtitle}</p>}
       </div>
       {action && <div>{action}</div>}
     </div>
@@ -15,7 +15,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-[#1E2A44] border border-[#8B95AB]/20 rounded-2xl p-6 ${className}`}>
+    <div className={`bg-[#1E293B] border border-[#64748B]/20 rounded-2xl p-6 ${className}`}>
       {children}
     </div>
   );
@@ -36,11 +36,11 @@ export function Button({
   type?: "button" | "submit" | "reset";
   className?: string;
 }) {
-  const baseStyle = "px-5 py-2.5 rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#FF9A52] disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center justify-center gap-2";
+  const baseStyle = "px-5 py-2.5 rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#FB923C] disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center justify-center gap-2";
 
   const variants = {
-    primary: "bg-[#B84700] hover:bg-[#B84700]/90 text-white shadow-sm",
-    secondary: "border border-[#8B95AB] text-[#F2F0EB] hover:bg-[#1E2A44]/50",
+    primary: "bg-[#EA580C] hover:bg-[#EA580C]/90 text-white shadow-sm",
+    secondary: "border border-[#64748B] text-[#F8FAFC] hover:bg-[#1E293B]/50",
     danger: "border border-red-500/50 text-red-400 hover:bg-red-500/10"
   };
 
@@ -63,11 +63,11 @@ export function Input({
 }: React.InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string }) {
   return (
     <div className="space-y-1.5 w-full">
-      {label && <label className="block text-sm font-medium text-[#F2F0EB]">{label}</label>}
+      {label && <label className="block text-sm font-medium text-[#F8FAFC]">{label}</label>}
       <input
         {...props}
-        className={`w-full px-4 py-2.5 bg-[#121826] border rounded-xl text-[#F2F0EB] placeholder-[#A9B1C2] text-sm focus:outline-none focus:ring-2 focus:ring-[#FF9A52] transition-all ${
-          error ? "border-red-500 focus:ring-red-500" : "border-[#8B95AB]/40 focus:border-[#FF9A52]"
+        className={`w-full px-4 py-2.5 bg-[#0F172A] border rounded-xl text-[#F8FAFC] placeholder-[#94A3B8] text-sm focus:outline-none focus:ring-2 focus:ring-[#FB923C] transition-all ${
+          error ? "border-red-500 focus:ring-red-500" : "border-[#64748B]/40 focus:border-[#FB923C]"
         } ${props.className || ""}`}
       />
       {error && <p className="text-xs text-red-400 mt-1 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{error}</p>}
@@ -83,15 +83,15 @@ export function Select({
 }: React.SelectHTMLAttributes<HTMLSelectElement> & { label?: string; options: { label: string; value: string }[]; error?: string }) {
   return (
     <div className="space-y-1.5 w-full">
-      {label && <label className="block text-sm font-medium text-[#F2F0EB]">{label}</label>}
+      {label && <label className="block text-sm font-medium text-[#F8FAFC]">{label}</label>}
       <select
         {...props}
-        className={`w-full px-4 py-2.5 bg-[#121826] border rounded-xl text-[#F2F0EB] text-sm focus:outline-none focus:ring-2 focus:ring-[#FF9A52] transition-all ${
-          error ? "border-red-500" : "border-[#8B95AB]/40"
+        className={`w-full px-4 py-2.5 bg-[#0F172A] border rounded-xl text-[#F8FAFC] text-sm focus:outline-none focus:ring-2 focus:ring-[#FB923C] transition-all ${
+          error ? "border-red-500" : "border-[#64748B]/40"
         } ${props.className || ""}`}
       >
         {options.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-[#121826] text-[#F2F0EB]">
+          <option key={opt.value} value={opt.value} className="bg-[#0F172A] text-[#F8FAFC]">
             {opt.label}
           </option>
         ))}
@@ -136,19 +136,19 @@ export function Modal({
 }) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-[#1E2A44] border border-[#8B95AB]/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
-        <div className="px-6 py-4 border-b border-[#8B95AB]/20 flex items-center justify-between">
-          <h3 className="text-lg font-bold text-[#F2F0EB]">{title}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 my-auto">
+      <div className="bg-[#1E293B] border border-[#64748B]/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+        <div className="px-6 py-4 border-b border-[#64748B]/20 flex items-center justify-between shrink-0">
+          <h3 className="text-lg font-bold text-[#F8FAFC]">{title}</h3>
           <button
             onClick={onClose}
-            className="text-[#A9B1C2] hover:text-white text-xl font-semibold leading-none"
+            className="text-[#94A3B8] hover:text-white text-xl font-semibold leading-none"
             aria-label="Close modal"
           >
             &times;
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar">{children}</div>
       </div>
     </div>
   );
