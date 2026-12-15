@@ -124,14 +124,12 @@ fun AppTopBar(
                 }
             }
         },
-        windowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = NavyStructure,
             titleContentColor = IvoryLight,
             navigationIconContentColor = IvoryLight,
             actionIconContentColor = IvoryLight
-        ),
-        modifier = Modifier.height(56.dp)
+        )
     )
 }
 
