@@ -5,11 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
   LayoutDashboard,
-  CheckCircle,
   Users,
   Calendar,
-  LogOut,
-  Sparkles
+  LogOut
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -53,7 +51,7 @@ export default function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 md:px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                className={`flex items-center gap-3 px-3 md:px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer active:scale-[0.98] touch-manipulation select-none ${
                   isActive
                     ? "bg-[#EA580C]/20 text-[#FB923C] font-semibold border-l-4 border-[#EA580C]"
                     : "text-[#94A3B8] hover:text-white hover:bg-white/5"
@@ -72,7 +70,7 @@ export default function Sidebar() {
       <div className="pt-4 border-t border-[#64748B]/20">
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 w-full px-3 md:px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
+          className="flex items-center gap-3 w-full px-3 md:px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-500/10 active:bg-red-500/20 rounded-xl transition-all cursor-pointer active:scale-[0.98] touch-manipulation select-none"
           title="Logout"
         >
           <LogOut className="w-5 h-5 text-red-400 shrink-0" />
