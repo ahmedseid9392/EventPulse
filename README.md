@@ -1,6 +1,6 @@
-# EventPulse
+# HahuEvents
 
-EventPulse is a modern Android application designed for discovering local events, booking tickets, managing event listings, and handling administrative approvals. Built with Kotlin and Jetpack Compose, it supports multi-role user workflows (Attendees, Organizers, and Administrators) powered by Firebase Authentication and Cloud Firestore.
+HahuEvents is a modern Android application designed for discovering local events, booking tickets, managing event listings, and handling administrative approvals. Built with Kotlin and Jetpack Compose, it supports multi-role user workflows (Attendees, Organizers, and Administrators) powered by Firebase Authentication and Cloud Firestore.
 
 ---
 

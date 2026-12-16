@@ -35,11 +35,11 @@ export default function Sidebar() {
       <div>
         {/* Brand Header */}
         <div className="flex items-center gap-3 mb-8 px-1 md:px-2">
-          <div className="p-2 bg-[#EA580C] rounded-xl text-white shrink-0">
-            <Sparkles className="w-5 h-5 md:w-6 md:h-6" />
+          <div className="p-1.5 bg-white rounded-xl text-white shrink-0 shadow-sm">
+            <img src="/logo.png" alt="HahuEvents Logo" className="w-7 h-7 md:w-8 md:h-8 rounded-lg object-contain" />
           </div>
           <div className="hidden md:block">
-            <h1 className="text-xl font-bold tracking-tight text-[#F8FAFC]">EventPulse</h1>
+            <h1 className="text-xl font-bold tracking-tight text-[#F8FAFC]">HahuEvents</h1>
             <p className="text-xs text-[#FB923C] font-semibold tracking-wider">ADMIN PORTAL</p>
           </div>
         </div>

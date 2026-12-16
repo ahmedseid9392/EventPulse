@@ -58,10 +58,10 @@ export default function LoginPage() {
     <div className="min-h-screen w-full flex items-center justify-center bg-[#121826] p-4">
       <Card className="w-full max-w-md p-8 shadow-2xl border-[#8B95AB]/30">
         <div className="text-center mb-8">
-          <div className="inline-flex p-3 bg-[#B84700] rounded-2xl text-white mb-4 shadow-lg shadow-[#B84700]/20">
-            <Sparkles className="w-8 h-8" />
+          <div className="inline-flex p-2 bg-white rounded-2xl text-white mb-4 shadow-lg shadow-black/20">
+            <img src="/logo.png" alt="HahuEvents Logo" className="w-16 h-16 rounded-xl object-contain" />
           </div>
-          <h1 className="text-2xl font-bold text-[#F2F0EB]">EventPulse Admin</h1>
+          <h1 className="text-2xl font-bold text-[#F2F0EB]">HahuEvents Admin</h1>
           <p className="text-sm text-[#A9B1C2] mt-1">Log in to manage platform events, users and approvals</p>
         </div>
 
@@ -82,7 +82,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@eventpulse.com"
+            placeholder="admin@hahuevents.com"
           />
 
           <Input

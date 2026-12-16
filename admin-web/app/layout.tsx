@@ -11,8 +11,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "EventPulse Admin Portal",
-  description: "Web Admin Management for EventPulse Platform",
+  title: "HahuEvents Admin Portal",
+  description: "Web Admin Management for HahuEvents Platform",
 };
 
 export default function RootLayout({
