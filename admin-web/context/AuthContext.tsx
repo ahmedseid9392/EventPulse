@@ -7,7 +7,7 @@ import { auth, db } from "@/lib/firebase";
 
 interface AuthContextType {
   user: User | null;
-  userData: any | null;
+  userData: Record<string, unknown> | null;
   isAdmin: boolean;
   loading: boolean;
   logout: () => Promise<void>;
@@ -23,7 +23,7 @@ const AuthContext = createContext<AuthContextType>({
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [userData, setUserData] = useState<any | null>(null);
+  const [userData, setUserData] = useState<Record<string, unknown> | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
 

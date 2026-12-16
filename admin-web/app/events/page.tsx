@@ -64,7 +64,7 @@ export default function AllEventsPage() {
     const unsubUsers = onSnapshot(collection(db, "users"), (snapshot) => {
       const map: UserMap = {};
       snapshot.forEach((docSnap) => {
-        map[docSnap.id] = docSnap.data() as any;
+        map[docSnap.id] = docSnap.data() as UserMap[string];
       });
       setUserMap(map);
     });
@@ -298,22 +298,24 @@ export default function AllEventsPage() {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-right space-x-2">
-                        <Button
-                          onClick={() => setSelectedEventDetail(evt)}
-                          variant="secondary"
-                          className="py-1.5 px-3 text-xs inline-flex"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-[#FF9A52]" /> Details
-                        </Button>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2 flex-wrap">
+                          <Button
+                            onClick={() => setSelectedEventDetail(evt)}
+                            variant="secondary"
+                            className="py-1.5 px-3 text-xs min-h-[36px]"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-[#FF9A52]" /> Details
+                          </Button>
 
-                        <Button
-                          onClick={() => setDeleteModalEvent(evt)}
-                          variant="danger"
-                          className="py-1.5 px-2 text-xs inline-flex"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
+                          <Button
+                            onClick={() => setDeleteModalEvent(evt)}
+                            variant="danger"
+                            className="py-1.5 px-2.5 text-xs min-h-[36px]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -399,16 +401,18 @@ export default function AllEventsPage() {
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-between items-center border-t border-[#64748B]/20">
+              <div className="pt-2 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 border-t border-[#64748B]/20">
                 <Button
                   onClick={() => setDeleteModalEvent(selectedEventDetail)}
                   variant="danger"
+                  className="w-full sm:w-auto"
                 >
                   <Trash2 className="w-4 h-4" /> Delete Event
                 </Button>
                 <Button
                   onClick={() => setSelectedEventDetail(null)}
                   variant="secondary"
+                  className="w-full sm:w-auto"
                 >
                   Close
                 </Button>
@@ -428,22 +432,22 @@ export default function AllEventsPage() {
           <div className="space-y-4">
             <p className="text-sm text-[#94A3B8]">
               Are you sure you want to permanently delete event{" "}
-              <span className="text-[#F8FAFC] font-semibold">'{deleteModalEvent.title}'</span>?
+              <span className="text-[#F8FAFC] font-semibold">&quot;{deleteModalEvent.title}&quot;</span>?
             </p>
-            <div className="flex gap-3 pt-2">
-              <Button
-                onClick={handleDeleteEvent}
-                variant="danger"
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white"
-              >
-                Permanently Delete
-              </Button>
+            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
               <Button
                 onClick={() => setDeleteModalEvent(null)}
                 variant="secondary"
-                className="flex-1"
+                className="w-full sm:flex-1"
               >
                 Cancel
+              </Button>
+              <Button
+                onClick={handleDeleteEvent}
+                variant="danger"
+                className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
+              >
+                Permanently Delete
               </Button>
             </div>
           </div>

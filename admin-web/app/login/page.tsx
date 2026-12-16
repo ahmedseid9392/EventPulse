@@ -5,7 +5,7 @@ import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
-import { Sparkles, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Button, Input, Card } from "@/components/ui/UIComponents";
 
 export default function LoginPage() {
@@ -35,15 +35,16 @@ export default function LoginPage() {
           detail: "Only registered Administrator accounts are allowed to log into this portal."
         });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
+      const authErr = err as { code?: string; message?: string };
       let detail = "Incorrect email address or password. Please try again.";
-      if (err.code === "auth/invalid-email") {
+      if (authErr.code === "auth/invalid-email") {
         detail = "The email address format is invalid.";
-      } else if (err.code === "auth/too-many-requests") {
+      } else if (authErr.code === "auth/too-many-requests") {
         detail = "Access temporarily blocked due to too many failed attempts. Try again later.";
-      } else if (err.message) {
-        detail = err.message;
+      } else if (authErr.message) {
+        detail = authErr.message;
       }
       setError({
         title: "Authentication Failed",
