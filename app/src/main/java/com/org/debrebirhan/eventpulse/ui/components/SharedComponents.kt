@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -63,8 +64,9 @@ fun AppTopBar(
                     Image(
                         painter = painterResource(id = R.drawable.ic_app_logo),
                         contentDescription = "HahuEvents Logo",
+                        colorFilter = ColorFilter.tint(IvoryLight),
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(38.dp)
                             .padding(end = 8.dp)
                     )
                 }
