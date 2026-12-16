@@ -59,7 +59,7 @@ fun NotificationScreen(
             listOf(
                 NotificationItemData(
                     id = "1",
-                    title = "Welcome to EventPulse!",
+                    title = "Welcome to HahuEvents!",
                     message = "Discover, book, and manage exciting events around Debre Birhan.",
                     timestamp = "Just now",
                     icon = Icons.Default.Info,

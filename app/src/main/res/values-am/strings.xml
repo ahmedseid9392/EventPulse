@@ -33,7 +33,7 @@
     <string name="log_out">ውጣ</string>
 
     <!-- Home -->
-    <string name="welcome_to_event_pulse">እንኳን ወደ ኢቨንት ፐልስ በደህና መጡ!</string>
+    <string name="welcome_to_event_pulse">እንኳን ወደ ሃሁ ኢቨንትስ በደህና መጡ!</string>
     <string name="welcome_user">እንኳን ደህና መጡ, %s!</string>
     <string name="discover_amazing_events">አስደናቂ ዝግጅቶችን እና ትርኢቶችን ያግኙ</string>
     <string name="signup_to_book">ተወዳጅ ዝግጅቶችዎን ለመግዛት ይመዝገቡ</string>

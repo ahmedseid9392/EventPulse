@@ -180,15 +180,15 @@ fun PaymentScreen(
             return
         }
 
-        val email = (userData?.get("email") as? String) ?: viewModel.currentUserEmail ?: "guest@eventpulse.app"
+        val email = (userData?.get("email") as? String) ?: viewModel.currentUserEmail ?: "guest@hahuevents.app"
         val fullName = (userData?.get("fullName") as? String) ?: "Event User"
         val phone = (userData?.get("phoneNumber") as? String) ?: "0900000000"
 
         val nameParts = fullName.trim().split(" ")
-        val firstName = nameParts.firstOrNull() ?: "Event"
+        val firstName = nameParts.firstOrNull() ?: "HahuEvents"
         val lastName = if (nameParts.size > 1) nameParts.drop(1).joinToString(" ") else "User"
 
-        val txRef = "EP-BOOKING-${UUID.randomUUID().toString().take(12)}"
+        val txRef = "HE-BOOKING-${UUID.randomUUID().toString().take(12)}"
         currentTxRef = txRef
 
         coroutineScope.launch {
@@ -200,7 +200,7 @@ fun PaymentScreen(
                 phoneNumber = phone,
                 txRef = txRef,
                 title = "Ticket: $eventName",
-                description = "Event ticket booking on EventPulse"
+                description = "Event ticket booking on HahuEvents"
             )
 
             isProcessing = false

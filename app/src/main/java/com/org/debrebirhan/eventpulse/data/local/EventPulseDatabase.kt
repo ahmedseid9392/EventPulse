@@ -23,7 +23,7 @@ abstract class EventPulseDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     EventPulseDatabase::class.java,
-                    "event_pulse_database"
+                    "hahu_events_database"
                 )
                 .fallbackToDestructiveMigration()
                 .build()

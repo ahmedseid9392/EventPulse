@@ -22,7 +22,7 @@ class NotificationHelper(val context: Context) {
 
             val reminderChannel = NotificationChannel(
                 DEFAULT_CHANNEL_ID,
-                "Event Pulse Reminders",
+                "HahuEvents Reminders",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = "Notifications for event reminders"

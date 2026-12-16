@@ -32,6 +32,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import com.org.debrebirhan.eventpulse.R
 import com.org.debrebirhan.eventpulse.data.Event
@@ -49,17 +51,31 @@ fun AppTopBar(
     profileImageUrl: String? = null,
     onProfileClick: (() -> Unit)? = null,
     onNotificationClick: (() -> Unit)? = null,
+    showLogo: Boolean = (onBackClick == null),
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = IvoryLight
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (showLogo) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_app_logo),
+                        contentDescription = "HahuEvents Logo",
+                        modifier = Modifier
+                            .size(32.dp)
+                            .padding(end = 8.dp)
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = IvoryLight
+                    )
                 )
-            )
+            }
         },
         navigationIcon = {
             if (onBackClick != null) {
