@@ -8,7 +8,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]">{title}</h1>
         {subtitle && <p className="text-sm text-[#94A3B8] mt-1">{subtitle}</p>}
       </div>
-      {action && <div>{action}</div>}
+      {action && <div className="w-full sm:w-auto flex flex-wrap items-center gap-3">{action}</div>}
     </div>
   );
 }
@@ -30,18 +30,19 @@ export function Button({
   className = ""
 }: {
   children: React.ReactNode;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   variant?: "primary" | "secondary" | "danger";
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
   className?: string;
 }) {
-  const baseStyle = "px-5 py-2.5 rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#FB923C] disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center justify-center gap-2";
+  const baseStyle =
+    "px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#FB923C] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none min-h-[44px] flex items-center justify-center gap-2 cursor-pointer select-none active:scale-[0.98] touch-manipulation";
 
   const variants = {
-    primary: "bg-[#EA580C] hover:bg-[#EA580C]/90 text-white shadow-sm",
-    secondary: "border border-[#64748B] text-[#F8FAFC] hover:bg-[#1E293B]/50",
-    danger: "border border-red-500/50 text-red-400 hover:bg-red-500/10"
+    primary: "bg-[#EA580C] hover:bg-[#EA580C]/90 text-white shadow-sm active:bg-[#EA580C]/80",
+    secondary: "border border-[#64748B] text-[#F8FAFC] hover:bg-white/10 active:bg-white/15",
+    danger: "border border-red-500/50 text-red-400 hover:bg-red-500/15 active:bg-red-500/25"
   };
 
   return (
@@ -66,7 +67,7 @@ export function Input({
       {label && <label className="block text-sm font-medium text-[#F8FAFC]">{label}</label>}
       <input
         {...props}
-        className={`w-full px-4 py-2.5 bg-[#0F172A] border rounded-xl text-[#F8FAFC] placeholder-[#94A3B8] text-sm focus:outline-none focus:ring-2 focus:ring-[#FB923C] transition-all ${
+        className={`w-full px-4 py-2.5 bg-[#0F172A] border rounded-xl text-[#F8FAFC] placeholder-[#94A3B8] text-sm focus:outline-none focus:ring-2 focus:ring-[#FB923C] transition-all touch-manipulation ${
           error ? "border-red-500 focus:ring-red-500" : "border-[#64748B]/40 focus:border-[#FB923C]"
         } ${props.className || ""}`}
       />
@@ -86,7 +87,7 @@ export function Select({
       {label && <label className="block text-sm font-medium text-[#F8FAFC]">{label}</label>}
       <select
         {...props}
-        className={`w-full px-4 py-2.5 bg-[#0F172A] border rounded-xl text-[#F8FAFC] text-sm focus:outline-none focus:ring-2 focus:ring-[#FB923C] transition-all ${
+        className={`w-full px-4 py-2.5 bg-[#0F172A] border rounded-xl text-[#F8FAFC] text-sm focus:outline-none focus:ring-2 focus:ring-[#FB923C] transition-all cursor-pointer touch-manipulation ${
           error ? "border-red-500" : "border-[#64748B]/40"
         } ${props.className || ""}`}
       >
@@ -105,7 +106,7 @@ export function Badge({ status }: { status: string }) {
   const normalized = status.toLowerCase();
   let bg = "bg-amber-500/10 text-amber-400 border-amber-500/20";
   let Icon = Clock;
-  let label = status.charAt(0).toUpperCase() + status.slice(1);
+  const label = status.charAt(0).toUpperCase() + status.slice(1);
 
   if (["published", "approved", "active", "confirmed"].includes(normalized)) {
     bg = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
@@ -137,12 +138,12 @@ export function Modal({
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 my-auto">
-      <div className="bg-[#1E293B] border border-[#64748B]/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="bg-[#1E293B] border border-[#64748B]/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         <div className="px-6 py-4 border-b border-[#64748B]/20 flex items-center justify-between shrink-0">
           <h3 className="text-lg font-bold text-[#F8FAFC]">{title}</h3>
           <button
             onClick={onClose}
-            className="text-[#94A3B8] hover:text-white text-xl font-semibold leading-none"
+            className="p-1 rounded-xl text-[#94A3B8] hover:text-white hover:bg-white/10 active:scale-95 transition cursor-pointer touch-manipulation flex items-center justify-center w-8 h-8 text-xl font-bold leading-none"
             aria-label="Close modal"
           >
             &times;

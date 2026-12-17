@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -32,6 +33,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import com.org.debrebirhan.eventpulse.R
 import com.org.debrebirhan.eventpulse.data.Event
@@ -49,17 +52,32 @@ fun AppTopBar(
     profileImageUrl: String? = null,
     onProfileClick: (() -> Unit)? = null,
     onNotificationClick: (() -> Unit)? = null,
+    showLogo: Boolean = (onBackClick == null),
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = IvoryLight
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (showLogo) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_app_logo),
+                        contentDescription = "HahuEvents Logo",
+                        colorFilter = ColorFilter.tint(IvoryLight),
+                        modifier = Modifier
+                            .size(38.dp)
+                            .padding(end = 8.dp)
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = IvoryLight
+                    )
                 )
-            )
+            }
         },
         navigationIcon = {
             if (onBackClick != null) {

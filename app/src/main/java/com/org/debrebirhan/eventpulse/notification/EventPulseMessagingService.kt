@@ -31,7 +31,7 @@ class EventPulseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Event Pulse Notification"
+            ?: "HahuEvents Notification"
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]

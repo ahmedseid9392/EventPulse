@@ -16,7 +16,7 @@ data class ChapaInitRequest(
     @SerializedName("phone_number") val phoneNumber: String,
     @SerializedName("tx_ref") val txRef: String,
     @SerializedName("callback_url") val callbackUrl: String = "https://checkout.chapa.co/dev/null",
-    @SerializedName("return_url") val returnUrl: String = "https://eventpulse.app/chapa-return",
+    @SerializedName("return_url") val returnUrl: String = "https://hahuevents.app/chapa-return",
     @SerializedName("title") val title: String? = null,
     @SerializedName("description") val description: String? = null
 )

@@ -5,7 +5,7 @@ import { collection, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/fire
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { Check, X, Trash2, Search, Eye, AlertCircle, ExternalLink } from "lucide-react";
+import { Check, X, Trash2, Eye, AlertCircle, ExternalLink } from "lucide-react";
 import { PageHeader, Card, Button, Input, Select, Badge, Modal } from "@/components/ui/UIComponents";
 
 interface UserRecord {
@@ -237,32 +237,34 @@ export default function UsersPage() {
                         )}
                       </td>
 
-                      <td className="px-6 py-4 text-right space-x-2">
-                        <Button
-                          onClick={() => setSelectedUserDetail(u)}
-                          variant="secondary"
-                          className="py-1.5 px-3 text-xs inline-flex"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-[#FB923C]" /> Details
-                        </Button>
-
-                        {isPending && (
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2 flex-wrap">
                           <Button
-                            onClick={() => handleApproveOrganizer(u.uid)}
-                            disabled={!hasVerification}
-                            className="py-1.5 px-3 text-xs inline-flex bg-emerald-600 hover:bg-emerald-700"
+                            onClick={() => setSelectedUserDetail(u)}
+                            variant="secondary"
+                            className="py-1.5 px-3 text-xs min-h-[36px]"
                           >
-                            <Check className="w-3.5 h-3.5" /> Approve
+                            <Eye className="w-3.5 h-3.5 text-[#FB923C]" /> Details
                           </Button>
-                        )}
 
-                        <Button
-                          onClick={() => setDeleteModalUser(u)}
-                          variant="danger"
-                          className="py-1.5 px-2 text-xs inline-flex"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
+                          {isPending && (
+                            <Button
+                              onClick={() => handleApproveOrganizer(u.uid)}
+                              disabled={!hasVerification}
+                              className="py-1.5 px-3 text-xs min-h-[36px] bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                              <Check className="w-3.5 h-3.5" /> Approve
+                            </Button>
+                          )}
+
+                          <Button
+                            onClick={() => setDeleteModalUser(u)}
+                            variant="danger"
+                            className="py-1.5 px-2.5 text-xs min-h-[36px]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -347,23 +349,23 @@ export default function UsersPage() {
                 </div>
 
                 {selectedUserDetail.isApproved !== true && (
-                  <div className="flex gap-3 pt-2">
+                  <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+                    <Button
+                      onClick={() => handleRejectOrganizer(selectedUserDetail.uid)}
+                      variant="danger"
+                      className="w-full sm:flex-1"
+                    >
+                      <X className="w-4 h-4" /> Reject
+                    </Button>
                     <Button
                       onClick={() => handleApproveOrganizer(selectedUserDetail.uid)}
                       disabled={
                         !selectedUserDetail.approvalDocumentUrl &&
                         (!selectedUserDetail.approvalNotes || selectedUserDetail.approvalNotes.trim().length === 0)
                       }
-                      className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                      className="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                       <Check className="w-4 h-4" /> Approve
-                    </Button>
-                    <Button
-                      onClick={() => handleRejectOrganizer(selectedUserDetail.uid)}
-                      variant="danger"
-                      className="flex-1"
-                    >
-                      <X className="w-4 h-4" /> Reject
                     </Button>
                   </div>
                 )}
@@ -385,20 +387,20 @@ export default function UsersPage() {
               Are you sure you want to delete the user record for{" "}
               <span className="text-[#F2F0EB] font-semibold">{deleteModalUser.fullName || deleteModalUser.email}</span>?
             </p>
-            <div className="flex gap-3 pt-2">
-              <Button
-                onClick={handleDeleteUser}
-                variant="danger"
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white"
-              >
-                Permanently Delete
-              </Button>
+            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
               <Button
                 onClick={() => setDeleteModalUser(null)}
                 variant="secondary"
-                className="flex-1"
+                className="w-full sm:flex-1"
               >
                 Cancel
+              </Button>
+              <Button
+                onClick={handleDeleteUser}
+                variant="danger"
+                className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
+              >
+                Permanently Delete
               </Button>
             </div>
           </div>

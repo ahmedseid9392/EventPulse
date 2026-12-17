@@ -24,7 +24,7 @@ import com.org.debrebirhan.eventpulse.data.LanguagePreferences
 import com.org.debrebirhan.eventpulse.data.ThemePreferences
 import com.org.debrebirhan.eventpulse.notification.NotificationHelper
 import com.org.debrebirhan.eventpulse.ui.AppNavigation
-import com.org.debrebirhan.eventpulse.ui.theme.EventPulseTheme
+import com.org.debrebirhan.eventpulse.ui.theme.HahuEventsTheme
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 import java.util.Locale
@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by ThemePreferences.themeMode.collectAsState()
             val accentColorHex by ThemePreferences.accentColorHex.collectAsState()
 
-            EventPulseTheme(
+            HahuEventsTheme(
                 themeMode = themeMode,
                 accentColorHex = accentColorHex
             ) {

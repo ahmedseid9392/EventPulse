@@ -163,7 +163,7 @@ fun QRScannerScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "EventPulse needs camera permission to scan attendee QR codes and process check-ins.",
+                        text = "HahuEvents needs camera permission to scan attendee QR codes and process check-ins.",
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             color = MaterialTheme.colorScheme.onSurfaceVariant

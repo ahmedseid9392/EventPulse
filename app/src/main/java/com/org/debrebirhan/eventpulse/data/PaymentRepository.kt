@@ -57,8 +57,8 @@ class PaymentRepository {
 
             val request = ChapaInitRequest(
                 amount = sanitizedAmount,
-                email = email.ifBlank { "guest@eventpulse.app" },
-                firstName = firstName.ifBlank { "EventPulse" },
+                email = email.ifBlank { "guest@hahuevents.app" },
+                firstName = firstName.ifBlank { "HahuEvents" },
                 lastName = lastName.ifBlank { "User" },
                 phoneNumber = phoneNumber.ifBlank { "0900000000" },
                 txRef = txRef,

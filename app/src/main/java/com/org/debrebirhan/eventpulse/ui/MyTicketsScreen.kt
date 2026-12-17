@@ -94,11 +94,11 @@ fun saveTicketAsImage(context: Context, eventName: String, ticketId: String) {
     paint.color = android.graphics.Color.WHITE
     paint.textSize = 35f
     paint.textAlign = Paint.Align.CENTER
-    canvas.drawText("EVENT PASS", 825f, 220f, paint)
+    canvas.drawText("HAHUEVENTS PASS", 825f, 220f, paint)
 
     try {
         val directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-        val file = File(directory, "EventPulse_${eventName.replace(" ", "_")}.jpg")
+        val file = File(directory, "HahuEvents_${eventName.replace(" ", "_")}.jpg")
         val out = FileOutputStream(file)
         bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out)
         out.flush()

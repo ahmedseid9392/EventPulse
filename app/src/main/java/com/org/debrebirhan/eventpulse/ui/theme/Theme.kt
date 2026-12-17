@@ -233,3 +233,16 @@ fun EventPulseTheme(
         content = content
     )
 }
+
+@Composable
+fun HahuEventsTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    accentColorHex: String = "B84700",
+    content: @Composable () -> Unit
+) {
+    EventPulseTheme(
+        themeMode = themeMode,
+        accentColorHex = accentColorHex,
+        content = content
+    )
+}

@@ -5,7 +5,7 @@ import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
-import { Sparkles, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Button, Input, Card } from "@/components/ui/UIComponents";
 
 export default function LoginPage() {
@@ -35,15 +35,16 @@ export default function LoginPage() {
           detail: "Only registered Administrator accounts are allowed to log into this portal."
         });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
+      const authErr = err as { code?: string; message?: string };
       let detail = "Incorrect email address or password. Please try again.";
-      if (err.code === "auth/invalid-email") {
+      if (authErr.code === "auth/invalid-email") {
         detail = "The email address format is invalid.";
-      } else if (err.code === "auth/too-many-requests") {
+      } else if (authErr.code === "auth/too-many-requests") {
         detail = "Access temporarily blocked due to too many failed attempts. Try again later.";
-      } else if (err.message) {
-        detail = err.message;
+      } else if (authErr.message) {
+        detail = authErr.message;
       }
       setError({
         title: "Authentication Failed",
@@ -58,10 +59,10 @@ export default function LoginPage() {
     <div className="min-h-screen w-full flex items-center justify-center bg-[#121826] p-4">
       <Card className="w-full max-w-md p-8 shadow-2xl border-[#8B95AB]/30">
         <div className="text-center mb-8">
-          <div className="inline-flex p-3 bg-[#B84700] rounded-2xl text-white mb-4 shadow-lg shadow-[#B84700]/20">
-            <Sparkles className="w-8 h-8" />
+          <div className="inline-flex p-2 bg-white rounded-2xl text-white mb-4 shadow-lg shadow-black/20">
+            <img src="/logo.png" alt="HahuEvents Logo" className="w-16 h-16 rounded-xl object-contain" />
           </div>
-          <h1 className="text-2xl font-bold text-[#F2F0EB]">EventPulse Admin</h1>
+          <h1 className="text-2xl font-bold text-[#F2F0EB]">HahuEvents Admin</h1>
           <p className="text-sm text-[#A9B1C2] mt-1">Log in to manage platform events, users and approvals</p>
         </div>
 
@@ -82,7 +83,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@eventpulse.com"
+            placeholder="admin@hahuevents.com"
           />
 
           <Input

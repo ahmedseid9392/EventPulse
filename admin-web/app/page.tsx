@@ -6,8 +6,8 @@ import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Calendar, Users, Clock, ArrowRight, ShieldCheck, UserCheck, TrendingUp, PieChart as PieIcon } from "lucide-react";
-import { PageHeader, Card, Badge } from "@/components/ui/UIComponents";
+import { Calendar, Users, ArrowRight, ShieldCheck, UserCheck, TrendingUp, PieChart as PieIcon } from "lucide-react";
+import { PageHeader, Card } from "@/components/ui/UIComponents";
 import {
   BarChart,
   Bar,
@@ -229,7 +229,7 @@ export default function DashboardPage() {
 
         <Link
           href="/users"
-          className="bg-[#1E293B] hover:bg-[#1E293B]/80 border border-[#64748B]/20 rounded-2xl p-6 transition group flex items-center justify-between"
+          className="bg-[#1E293B] hover:bg-[#1E293B]/80 active:bg-[#1E293B]/90 border border-[#64748B]/20 rounded-2xl p-6 transition group flex items-center justify-between cursor-pointer active:scale-[0.99] touch-manipulation select-none"
         >
           <div>
             <h3 className="text-lg font-bold text-[#F8FAFC] group-hover:text-[#FB923C] transition">
