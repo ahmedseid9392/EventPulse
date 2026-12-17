@@ -76,21 +76,24 @@ fun OrganizerDashboardScreen(
     }
 
     if (eventToDelete != null) {
+        val isUpcoming = isDateNotInPast(eventToDelete?.date ?: "")
         val hasActiveBookings = (eventToDelete?.bookedCount ?: 0) > 0
+        val isBlocked = isUpcoming && hasActiveBookings
+
         ConfirmDialog(
-            title = if (hasActiveBookings) "Cannot Delete Event" else stringResource(R.string.delete_event_title),
-            message = if (hasActiveBookings) {
-                "This event has active attendee bookings (${eventToDelete?.bookedCount} booked ticket(s)). Active events with booked tickets cannot be deleted."
-            } else {
-                stringResource(R.string.delete_event_message, eventToDelete?.title ?: "")
+            title = if (isBlocked) "Cannot Delete Active Event" else stringResource(R.string.delete_event_title),
+            message = when {
+                isBlocked -> "This upcoming event has active attendee bookings (${eventToDelete?.bookedCount} booked ticket(s)). Active events cannot be deleted until completed."
+                !isUpcoming && hasActiveBookings -> "This event has passed. Are you sure you want to delete this completed event record (${eventToDelete?.title})?"
+                else -> stringResource(R.string.delete_event_message, eventToDelete?.title ?: "")
             },
-            confirmText = if (hasActiveBookings) "OK" else stringResource(R.string.delete),
-            cancelText = if (hasActiveBookings) null else stringResource(R.string.cancel),
-            isDanger = !hasActiveBookings,
+            confirmText = if (isBlocked) "OK" else stringResource(R.string.delete),
+            cancelText = if (isBlocked) null else stringResource(R.string.cancel),
+            isDanger = !isBlocked,
             onConfirm = {
                 val event = eventToDelete
                 eventToDelete = null
-                if (event != null && !hasActiveBookings) {
+                if (event != null && !isBlocked) {
                     eventViewModel.deleteEvent(
                         eventId = event.id,
                         organizerId = currentUserId,

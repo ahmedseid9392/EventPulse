@@ -27,11 +27,22 @@ export default function LoginPage() {
       // Check Admin or Organizer Role in Firestore
       const userDoc = await getDoc(doc(db, "users", user.uid));
       if (userDoc.exists()) {
-        const role = userDoc.data().role;
+        const data = userDoc.data();
+        const role = data.role;
+        const isApproved = data.isApproved ?? true;
+
         if (role === "admin") {
           router.push("/");
         } else if (role === "Organizer") {
-          router.push("/organizer/dashboard");
+          if (isApproved === false) {
+            await signOut(auth);
+            setError({
+              title: "Approval Pending ⏳",
+              detail: "Your organizer account registration is currently pending administrator approval."
+            });
+          } else {
+            router.push("/organizer/dashboard");
+          }
         } else {
           await signOut(auth);
           setError({

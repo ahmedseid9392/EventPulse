@@ -136,6 +136,27 @@ fun MyTicketsScreen(
         }
     }
 
+    var ticketToDelete by remember { mutableStateOf<Booking?>(null) }
+
+    if (ticketToDelete != null) {
+        ConfirmDialog(
+            title = "Delete Ticket Pass",
+            message = "Are you sure you want to delete your ticket pass for '${ticketToDelete?.eventTitle}'? This action cannot be undone.",
+            confirmText = "Delete Pass",
+            cancelText = stringResource(R.string.cancel),
+            isDanger = true,
+            onConfirm = {
+                val ticket = ticketToDelete
+                ticketToDelete = null
+                if (ticket != null) {
+                    eventViewModel.deleteTicket(ticket.bookingId)
+                    Toast.makeText(context, context.getString(R.string.ticket_deleted), Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDismiss = { ticketToDelete = null }
+        )
+    }
+
     Scaffold(
         topBar = {
             AppTopBar(
@@ -176,8 +197,7 @@ fun MyTicketsScreen(
                         ticket = ticket,
                         eventsList = eventsList,
                         onDelete = {
-                            eventViewModel.deleteTicket(ticket.bookingId)
-                            Toast.makeText(navController.context, navController.context.getString(R.string.ticket_deleted), Toast.LENGTH_SHORT).show()
+                            ticketToDelete = ticket
                         }
                     )
                 }

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { collection, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
@@ -59,6 +59,18 @@ export default function UsersPage() {
         isApproved: true,
         approvalStatus: "approved",
       });
+
+      // Send approval notification to Organizer
+      const notifRef = doc(collection(db, "users", uid, "notifications"));
+      await setDoc(notifRef, {
+        id: notifRef.id,
+        title: "Organizer Account Verified ✅",
+        message: "Your organizer account is active. You can now publish and manage events.",
+        type: "APPROVAL",
+        timestamp: Date.now(),
+        isRead: false
+      });
+
       if (selectedUserDetail?.uid === uid) {
         setSelectedUserDetail((prev) => prev ? { ...prev, isApproved: true, approvalStatus: "approved" } : null);
       }

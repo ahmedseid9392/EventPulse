@@ -128,6 +128,36 @@ fun PaymentScreen(
                         .addOnSuccessListener {
                             scheduleReminder(eventName, eventDate, eventTime)
                             viewModel.fetchUserTickets()
+
+                            // 1. Send confirmation notification to Attendee
+                            val attendeeNotifRef = db.collection("users").document(userId).collection("notifications").document()
+                            val attendeeNotif = mapOf(
+                                "id" to attendeeNotifRef.id,
+                                "title" to "Ticket Pass Confirmed! 🎟️",
+                                "message" to "Your ticket pass for '$eventName' ($combinedDateTime) has been issued and saved to My Tickets.",
+                                "type" to "TICKET",
+                                "timestamp" to System.currentTimeMillis(),
+                                "isRead" to false
+                            )
+                            attendeeNotifRef.set(attendeeNotif)
+
+                            // 2. Send ticket booking alert notification to Organizer
+                            db.collection("events").document(eventId).get().addOnSuccessListener { eventDoc ->
+                                val organizerId = eventDoc.getString("organizerId") ?: ""
+                                if (organizerId.isNotBlank()) {
+                                    val orgNotifRef = db.collection("users").document(organizerId).collection("notifications").document()
+                                    val orgNotif = mapOf(
+                                        "id" to orgNotifRef.id,
+                                        "title" to "New Ticket Booking! 🎟️",
+                                        "message" to "An attendee booked a ticket pass for your event '$eventName'.",
+                                        "type" to "TICKET",
+                                        "timestamp" to System.currentTimeMillis(),
+                                        "isRead" to false
+                                    )
+                                    orgNotifRef.set(orgNotif)
+                                }
+                            }
+
                             isProcessing = false
                             isVerifying = false
                             showCheckoutDialog = false

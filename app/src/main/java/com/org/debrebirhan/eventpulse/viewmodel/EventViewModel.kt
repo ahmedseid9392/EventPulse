@@ -13,6 +13,7 @@ import com.org.debrebirhan.eventpulse.data.local.TicketDao
 import com.org.debrebirhan.eventpulse.data.toDomain
 import com.org.debrebirhan.eventpulse.data.toEntity
 import com.org.debrebirhan.eventpulse.data.toSummaryEntity
+import com.org.debrebirhan.eventpulse.ui.isDateNotInPast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -292,35 +293,47 @@ class EventViewModel : ViewModel() {
             return
         }
 
-        db.collection("bookings")
-            .whereEqualTo("eventId", eventId)
+        db.collection("events")
+            .document(eventId)
             .get()
-            .addOnSuccessListener { snapshot ->
-                val activeBookings = snapshot.documents.mapNotNull { doc ->
-                    doc.toObject(Booking::class.java)
-                }.filter { !it.status.equals("cancelled", ignoreCase = true) }
+            .addOnSuccessListener { eventDoc ->
+                val eventDate = eventDoc.getString("date") ?: ""
+                val isUpcoming = isDateNotInPast(eventDate)
 
-                if (activeBookings.isNotEmpty()) {
-                    onError("There are ${activeBookings.size} active attendee booking(s) for this event. Event cannot be deleted while attendees have active tickets.")
-                    return@addOnSuccessListener
-                }
+                db.collection("bookings")
+                    .whereEqualTo("eventId", eventId)
+                    .get()
+                    .addOnSuccessListener { snapshot ->
+                        val activeBookings = snapshot.documents.mapNotNull { doc ->
+                            doc.toObject(Booking::class.java)
+                        }.filter { !it.status.equals("cancelled", ignoreCase = true) }
 
-                db.collection("events")
-                    .document(eventId)
-                    .delete()
-                    .addOnSuccessListener {
-                        fetchEvents()
-                        if (organizerId.isNotEmpty()) {
-                            fetchOrganizerEvents(organizerId)
+                        // Block deletion ONLY IF the event is active/upcoming AND has active bookings
+                        if (isUpcoming && activeBookings.isNotEmpty()) {
+                            onError("There are ${activeBookings.size} active attendee booking(s) for this upcoming event. Active events cannot be deleted until completed.")
+                            return@addOnSuccessListener
                         }
-                        onSuccess()
+
+                        db.collection("events")
+                            .document(eventId)
+                            .delete()
+                            .addOnSuccessListener {
+                                fetchEvents()
+                                if (organizerId.isNotEmpty()) {
+                                    fetchOrganizerEvents(organizerId)
+                                }
+                                onSuccess()
+                            }
+                            .addOnFailureListener { e ->
+                                onError(e.message ?: "Failed to delete event")
+                            }
                     }
                     .addOnFailureListener { e ->
-                        onError(e.message ?: "Failed to delete event")
+                        onError("Failed to verify event bookings: ${e.message}")
                     }
             }
             .addOnFailureListener { e ->
-                onError("Failed to verify event bookings: ${e.message}")
+                onError("Failed to load event: ${e.message}")
             }
     }
 

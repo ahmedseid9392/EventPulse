@@ -51,11 +51,12 @@ fun SearchScreen(
     val sourceEvents = if (isOrganizer) eventViewModel.organizerEvents.value else eventViewModel.events.value
 
     val filteredEvents = sourceEvents.filter {
-        searchQuery.isBlank() ||
+        (isOrganizer || isDateNotInPast(it.date)) &&
+        (searchQuery.isBlank() ||
                 it.title.contains(searchQuery.trim(), ignoreCase = true) ||
                 it.description.contains(searchQuery.trim(), ignoreCase = true) ||
                 it.location.contains(searchQuery.trim(), ignoreCase = true) ||
-                it.category.contains(searchQuery.trim(), ignoreCase = true)
+                it.category.contains(searchQuery.trim(), ignoreCase = true))
     }
 
     val categories = listOf(

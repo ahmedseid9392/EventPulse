@@ -154,6 +154,16 @@ class AuthViewModel : ViewModel() {
             .update("isRead", true)
     }
 
+    fun deleteNotification(notificationId: String) {
+        val uid = currentUserId ?: return
+        if (notificationId.isBlank()) return
+        db.collection("users")
+            .document(uid)
+            .collection("notifications")
+            .document(notificationId)
+            .delete()
+    }
+
     fun clearAllNotifications() {
         val uid = currentUserId ?: return
         db.collection("users")

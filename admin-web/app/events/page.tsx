@@ -104,13 +104,24 @@ export default function AllEventsPage() {
     return () => unsubBookings();
   }, [user, isAdmin]);
 
+  const isEventActive = (dateStr?: string) => {
+    if (!dateStr) return true;
+    const eventDate = new Date(dateStr);
+    if (isNaN(eventDate.getTime())) return true;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return eventDate >= today;
+  };
+
   const handleDeleteEvent = async () => {
     if (!deleteModalEvent) return;
 
-    // Active booking protection
     const bookedCount = bookingsCountMap[deleteModalEvent.id] || 0;
-    if (bookedCount > 0) {
-      alert(`Cannot delete event: There are ${bookedCount} active attendee booking(s) for this event.`);
+    const active = isEventActive(deleteModalEvent.date);
+
+    // Block deletion ONLY IF upcoming/active AND has active bookings
+    if (active && bookedCount > 0) {
+      alert(`Cannot delete active event: There are ${bookedCount} active attendee booking(s) for this upcoming event.`);
       return;
     }
 
@@ -124,15 +135,6 @@ export default function AllEventsPage() {
       console.error(err);
       alert("Failed to delete event.");
     }
-  };
-
-  const isEventActive = (dateStr?: string) => {
-    if (!dateStr) return true;
-    const eventDate = new Date(dateStr);
-    if (isNaN(eventDate.getTime())) return true;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return eventDate >= today;
   };
 
   const filteredEvents = events.filter((evt) => {
@@ -388,23 +390,32 @@ export default function AllEventsPage() {
         isOpen={deleteModalEvent !== null}
         onClose={() => setDeleteModalEvent(null)}
         title={
-          deleteModalEvent && (bookingsCountMap[deleteModalEvent.id] || 0) > 0
-            ? "Cannot Delete Event"
-            : "Delete Event"
+          deleteModalEvent && isEventActive(deleteModalEvent.date) && (bookingsCountMap[deleteModalEvent.id] || 0) > 0
+            ? "Cannot Delete Active Event"
+            : "Delete Event Confirmation"
         }
       >
         {deleteModalEvent && (() => {
           const bookedCount = bookingsCountMap[deleteModalEvent.id] || 0;
-          const hasBookings = bookedCount > 0;
+          const active = isEventActive(deleteModalEvent.date);
+          const isBlocked = active && bookedCount > 0;
 
           return (
             <div className="space-y-4">
-              {hasBookings ? (
+              {isBlocked ? (
                 <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300 text-sm">
-                  <p className="font-bold text-red-400 mb-1">Active Bookings Safeguard</p>
+                  <p className="font-bold text-red-400 mb-1">Active Upcoming Event Safeguard</p>
                   <p className="text-xs">
-                    This event has <strong className="text-white">{bookedCount} active attendee booking(s)</strong>.
-                    Active events with booked tickets cannot be deleted.
+                    This event is active and has <strong className="text-white">{bookedCount} active attendee booking(s)</strong>.
+                    Active upcoming events cannot be deleted until completed.
+                  </p>
+                </div>
+              ) : !active && bookedCount > 0 ? (
+                <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-sm space-y-1">
+                  <p className="font-bold text-amber-400">Completed Event Deletion Confirmation</p>
+                  <p className="text-xs">
+                    This event date has passed. Are you sure you want to permanently delete completed event record{" "}
+                    <span className="text-[#F8FAFC] font-semibold">&quot;{deleteModalEvent.title}&quot;</span>?
                   </p>
                 </div>
               ) : (
@@ -420,9 +431,9 @@ export default function AllEventsPage() {
                   variant="secondary"
                   className="w-full sm:flex-1"
                 >
-                  {hasBookings ? "OK, Close" : "Cancel"}
+                  {isBlocked ? "OK, Close" : "Cancel"}
                 </Button>
-                {!hasBookings && (
+                {!isBlocked && (
                   <Button
                     onClick={handleDeleteEvent}
                     variant="danger"
