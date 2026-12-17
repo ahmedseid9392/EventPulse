@@ -195,13 +195,13 @@ export default function OrganizerDashboardPage() {
   };
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="mx-auto max-w-7xl space-y-8">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between lg:items-center">
         <PageHeader
           title="Organizer Dashboard"
           subtitle="Manage your events, track attendee ticket sales, and publish new event passes"
         />
-        <Button onClick={() => setShowCreateModal(true)} className="px-5">
+        <Button onClick={() => setShowCreateModal(true)} className="w-full shrink-0 px-5 sm:w-auto">
           <Plus className="w-5 h-5 mr-1.5" /> Publish New Event
         </Button>
       </div>
@@ -258,7 +258,7 @@ export default function OrganizerDashboardPage() {
       </div>
 
       {/* My Events Section */}
-      <Card className="p-6 space-y-6">
+      <Card className="space-y-5 p-4 sm:space-y-6 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#64748B]/20 pb-4">
           <div>
             <h2 className="text-xl font-bold text-[#F8FAFC]">My Managed Events</h2>
@@ -513,7 +513,7 @@ export default function OrganizerDashboardPage() {
                 <p className="text-xs text-[#FB923C] font-semibold mt-0.5">{selectedEventDetail.category || "General"}</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 text-xs bg-slate-900/60 p-3.5 rounded-xl border border-[#64748B]/20">
+              <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#64748B]/20 bg-slate-900/60 p-3.5 text-xs sm:grid-cols-2">
                 <div>
                   <span className="text-[#94A3B8]">Date & Time:</span>
                   <p className="text-[#F8FAFC] font-semibold">{selectedEventDetail.date} {selectedEventDetail.time}</p>
@@ -538,7 +538,7 @@ export default function OrganizerDashboardPage() {
 
               <p className="text-xs text-[#94A3B8] leading-relaxed">{selectedEventDetail.description}</p>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row">
                 <Button onClick={() => setSelectedEventDetail(null)} variant="secondary" size="sm">
                   Close
                 </Button>
@@ -596,7 +596,7 @@ export default function OrganizerDashboardPage() {
                   </div>
                 )}
 
-                <div className="flex justify-end gap-3 pt-2">
+                <div className="flex flex-col-reverse justify-end gap-3 pt-2 sm:flex-row">
                   <Button variant="ghost" onClick={() => setDeleteModalEvent(null)}>
                     {isBlocked ? "OK, Close" : "Cancel"}
                   </Button>

@@ -125,7 +125,7 @@ export default function AttendeeManagementPage() {
   });
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl space-y-8">
       <PageHeader
         title="Attendee Management"
         subtitle="Track registered attendees, ticket validation status, and live check-in logs"
@@ -157,7 +157,7 @@ export default function AttendeeManagementPage() {
       </div>
 
       {/* Attendees Table Card */}
-      <Card className="p-6 space-y-6">
+      <Card className="space-y-5 p-4 sm:space-y-6 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#64748B]/20 pb-4">
           <div>
             <h2 className="text-xl font-bold text-[#F8FAFC]">Attendee Passes & Verification</h2>
@@ -238,7 +238,7 @@ export default function AttendeeManagementPage() {
                           </div>
                           <div>
                             <p className="font-semibold text-[#F8FAFC]">{attendee.fullName || "Guest Attendee"}</p>
-                            <p className="text-xs text-[#94A3B8]">{attendee.email || "No email provided"}</p>
+                            <p className="break-all text-xs text-[#94A3B8]">{attendee.email || "No email provided"}</p>
                           </div>
                         </div>
                       </td>

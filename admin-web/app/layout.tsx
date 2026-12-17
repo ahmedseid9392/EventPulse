@@ -22,10 +22,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${poppins.variable} h-full antialiased dark`}>
-      <body className="bg-[#0F172A] text-[#F8FAFC] min-h-screen flex font-sans">
+      <body className="bg-[#0F172A] text-[#F8FAFC] min-h-dvh flex font-sans">
         <AuthProvider>
           <Sidebar />
-          <main className="flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+          <main className="min-w-0 min-h-dvh w-full flex-1 overflow-x-hidden p-4 pb-24 md:p-8">{children}</main>
         </AuthProvider>
       </body>
     </html>

@@ -180,8 +180,8 @@ export function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-[#1E293B] border border-[#64748B]/30 rounded-2xl shadow-2xl p-6 text-[#F8FAFC] space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#64748B]/30 bg-[#1E293B] p-4 text-[#F8FAFC] shadow-2xl space-y-4 sm:max-h-[calc(100dvh-2rem)] sm:p-6">
         <div className="flex items-center justify-between border-b border-[#64748B]/20 pb-3">
           <h3 className="text-lg font-bold text-[#F8FAFC]">{title}</h3>
           <button

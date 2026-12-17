@@ -160,13 +160,13 @@ export default function AllEventsPage() {
   });
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl space-y-8">
       <PageHeader
         title="Event Management"
         subtitle="Review, approve, and manage all events published across the platform"
       />
 
-      <Card className="p-6 space-y-6">
+      <Card className="space-y-5 p-4 sm:space-y-6 sm:p-6">
         {/* Filters */}
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="w-full md:w-80">

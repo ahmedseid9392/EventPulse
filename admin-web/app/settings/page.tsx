@@ -68,7 +68,7 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
         title="Admin System Settings"
         subtitle="Manage organizer subscription plans, pricing rates, and platform configuration"
@@ -81,7 +81,7 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      <Card className="p-6 md:p-8 space-y-6">
+      <Card className="p-4 space-y-6 sm:p-6 md:p-8">
         <div className="border-b border-[#64748B]/20 pb-4">
           <div className="flex items-center gap-2 text-[#FB923C]">
             <DollarSign className="w-5 h-5" />
