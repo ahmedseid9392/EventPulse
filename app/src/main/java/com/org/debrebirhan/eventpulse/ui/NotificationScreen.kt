@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Info
@@ -23,24 +22,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.org.debrebirhan.eventpulse.R
+import com.org.debrebirhan.eventpulse.data.AppNotification
 import com.org.debrebirhan.eventpulse.ui.components.*
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 import com.org.debrebirhan.eventpulse.viewmodel.EventViewModel
 
-data class NotificationItemData(
-    val id: String,
-    val title: String,
-    val message: String,
-    val timestamp: String,
-    val icon: ImageVector,
-    val isRead: Boolean = false
-)
+private fun getNotificationIcon(type: String, userRole: String): ImageVector {
+    return when (type.uppercase()) {
+        "REMINDER" -> Icons.Default.CalendarToday
+        "APPROVAL" -> Icons.Default.VerifiedUser
+        "TICKET" -> Icons.Default.ConfirmationNumber
+        "EVENT_UPDATE", "UPDATE" -> Icons.Default.Info
+        else -> if (userRole == "Organizer") Icons.Default.VerifiedUser else Icons.Default.Notifications
+    }
+}
+
+private fun formatTimestampAgo(timestampMs: Long): String {
+    if (timestampMs <= 0) return "Just now"
+    val diff = System.currentTimeMillis() - timestampMs
+    val seconds = diff / 1000
+    val minutes = seconds / 60
+    val hours = minutes / 60
+    val days = hours / 24
+
+    return when {
+        days > 0 -> "$days day${if (days > 1) "s" else ""} ago"
+        hours > 0 -> "$hours hour${if (hours > 1) "s" else ""} ago"
+        minutes > 0 -> "$minutes min${if (minutes > 1) "s" else ""} ago"
+        else -> "Just now"
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,37 +67,45 @@ fun NotificationScreen(
 ) {
     val userMap by authViewModel.userData.collectAsState()
     val userRole = userMap?.get("role")?.toString() ?: "Attendee"
-    val isApproved = userMap?.get("isApproved") as? Boolean ?: false
 
-    var notifications by remember(userRole, isApproved) {
-        mutableStateOf(
+    val firestoreNotifications by authViewModel.notifications.collectAsState()
+
+    LaunchedEffect(Unit) {
+        authViewModel.fetchUserNotifications()
+    }
+
+    // Combine default welcome notifications with real Firestore push/reminder notifications
+    val displayList = remember(firestoreNotifications, userRole) {
+        if (firestoreNotifications.isNotEmpty()) {
+            firestoreNotifications
+        } else {
             listOf(
-                NotificationItemData(
-                    id = "1",
+                AppNotification(
+                    id = "default_welcome",
                     title = "Welcome to HahuEvents!",
                     message = "Discover, book, and manage exciting events around Debre Birhan.",
-                    timestamp = "Just now",
-                    icon = Icons.Default.Info,
+                    type = "GENERAL",
+                    timestamp = System.currentTimeMillis(),
                     isRead = false
                 ),
-                NotificationItemData(
-                    id = "2",
-                    title = if (userRole == "Organizer") "Organizer Account Verified" else "Ticket Pass Confirmed",
-                    message = if (userRole == "Organizer") "Your organizer account is active. You can now publish events." else "Your digital ticket pass has been issued and stored in My Tickets.",
-                    timestamp = "2 hours ago",
-                    icon = if (userRole == "Organizer") Icons.Default.VerifiedUser else Icons.Default.ConfirmationNumber,
+                AppNotification(
+                    id = "default_status",
+                    title = if (userRole == "Organizer") "Organizer Account Active" else "Ticket Pass Confirmed",
+                    message = if (userRole == "Organizer") "Your organizer account is active. You can publish and manage events." else "Your digital ticket pass will be issued and stored in My Tickets upon booking.",
+                    type = if (userRole == "Organizer") "APPROVAL" else "TICKET",
+                    timestamp = System.currentTimeMillis() - 7200000L,
                     isRead = false
                 ),
-                NotificationItemData(
-                    id = "3",
+                AppNotification(
+                    id = "default_reminder",
                     title = "Upcoming Event Reminder",
-                    message = "Don't forget to check your active ticket passes for upcoming events today.",
-                    timestamp = "1 day ago",
-                    icon = Icons.Default.CalendarToday,
+                    message = "Don't forget to check your active ticket passes for upcoming events.",
+                    type = "REMINDER",
+                    timestamp = System.currentTimeMillis() - 86400000L,
                     isRead = true
                 )
             )
-        )
+        }
     }
 
     Scaffold(
@@ -91,9 +114,9 @@ fun NotificationScreen(
                 title = "Notifications",
                 onBackClick = onBack,
                 actions = {
-                    if (notifications.isNotEmpty()) {
+                    if (displayList.isNotEmpty()) {
                         IconButton(
-                            onClick = { notifications = emptyList() },
+                            onClick = { authViewModel.clearAllNotifications() },
                             modifier = Modifier.size(40.dp)
                         ) {
                             Icon(
@@ -107,7 +130,7 @@ fun NotificationScreen(
             )
         }
     ) { padding ->
-        if (notifications.isEmpty()) {
+        if (displayList.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -128,13 +151,16 @@ fun NotificationScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(notifications, key = { it.id }) { item ->
+                items(displayList, key = { it.id }) { item ->
+                    val iconVector = getNotificationIcon(item.type, userRole)
+                    val formattedTime = formatTimestampAgo(item.timestamp)
+
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                notifications = notifications.map {
-                                    if (it.id == item.id) it.copy(isRead = true) else it
+                                if (!item.id.startsWith("default_")) {
+                                    authViewModel.markNotificationAsRead(item.id)
                                 }
                             },
                         shape = RoundedCornerShape(16.dp),
@@ -156,7 +182,7 @@ fun NotificationScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = item.icon,
+                                    imageVector = iconVector,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
@@ -203,7 +229,7 @@ fun NotificationScreen(
                                 Spacer(modifier = Modifier.height(8.dp))
 
                                 Text(
-                                    text = item.timestamp,
+                                    text = formattedTime,
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

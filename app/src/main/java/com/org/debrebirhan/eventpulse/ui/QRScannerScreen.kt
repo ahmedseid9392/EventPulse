@@ -363,6 +363,19 @@ fun QRScannerScreen(
                         )
                     }
 
+                    is TicketValidationResult.Expired -> {
+                        ResultDialog(
+                            title = "TICKET EXPIRED!",
+                            message = "EXPIRED TICKET WARNING\nThis ticket cannot be used for check-in because the event date (${result.eventDate}) has already passed.",
+                            booking = result.booking,
+                            status = "rejected",
+                            onScanNext = {
+                                validationResult = TicketValidationResult.Idle
+                                isScanActive = true
+                            }
+                        )
+                    }
+
                     is TicketValidationResult.Invalid -> {
                         ResultDialog(
                             title = "INVALID TICKET",

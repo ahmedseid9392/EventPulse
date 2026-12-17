@@ -52,30 +52,36 @@ fun isValidEthiopianPhone(phone: String): Boolean {
 }
 
 fun isDateNotInPast(dateStr: String): Boolean {
-    if (dateStr.isBlank()) return false
-    try {
-        val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-        dateFormat.isLenient = false
-        val parsedDate = dateFormat.parse(dateStr) ?: return false
+    if (dateStr.isBlank()) return true
+    val cleanDate = dateStr.trim()
+    val dateFormats = listOf(
+        "yyyy-MM-dd",
+        "MMM dd, yyyy",
+        "MM/dd/yyyy",
+        "dd/MM/yyyy",
+        "yyyy/MM/dd",
+        "dd MMM yyyy"
+    )
 
-        val calEvent = Calendar.getInstance().apply {
-            time = parsedDate
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val calToday = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-
-        return calEvent.timeInMillis >= calToday.timeInMillis
-    } catch (e: Exception) {
-        return true
+    for (df in dateFormats) {
+        try {
+            val sdf = SimpleDateFormat(df, Locale.ENGLISH)
+            sdf.isLenient = true
+            val parsedDate = sdf.parse(cleanDate)
+            if (parsedDate != null) {
+                val calEvent = Calendar.getInstance().apply {
+                    time = parsedDate
+                    set(Calendar.HOUR_OF_DAY, 23)
+                    set(Calendar.MINUTE, 59)
+                    set(Calendar.SECOND, 59)
+                    set(Calendar.MILLISECOND, 999)
+                }
+                val calToday = Calendar.getInstance()
+                return calEvent.timeInMillis >= calToday.timeInMillis
+            }
+        } catch (_: Exception) {}
     }
+    return true
 }
 
 @Composable

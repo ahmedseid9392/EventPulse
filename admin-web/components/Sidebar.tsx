@@ -7,24 +7,35 @@ import {
   LayoutDashboard,
   Users,
   Calendar,
-  LogOut
+  LogOut,
+  UserCheck,
+  Settings
 } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, isAdmin, isOrganizer } = useAuth();
 
   const handleLogout = async () => {
     await logout();
     router.push("/login");
   };
 
-  const navItems = [
+  const adminNavItems = [
     { label: "Dashboard", href: "/", icon: LayoutDashboard },
     { label: "Manage Users", href: "/users", icon: Users },
     { label: "All Events", href: "/events", icon: Calendar },
+    { label: "Settings", href: "/settings", icon: Settings },
   ];
+
+  const organizerNavItems = [
+    { label: "My Dashboard", href: "/organizer/dashboard", icon: LayoutDashboard },
+    { label: "Attendee Management", href: "/organizer/attendees", icon: UserCheck },
+    { label: "All Events", href: "/events", icon: Calendar },
+  ];
+
+  const navItems = isOrganizer && !isAdmin ? organizerNavItems : adminNavItems;
 
   if (pathname === "/login") return null;
 
@@ -38,7 +49,9 @@ export default function Sidebar() {
           </div>
           <div className="hidden md:block">
             <h1 className="text-xl font-bold tracking-tight text-[#F8FAFC]">HahuEvents</h1>
-            <p className="text-xs text-[#FB923C] font-semibold tracking-wider">ADMIN PORTAL</p>
+            <p className="text-xs text-[#FB923C] font-semibold tracking-wider">
+              {isOrganizer && !isAdmin ? "ORGANIZER PORTAL" : "ADMIN PORTAL"}
+            </p>
           </div>
         </div>
 

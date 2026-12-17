@@ -14,6 +14,7 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
 val chapaSecretKey: String = localProperties.getProperty("CHAPA_SECRET_KEY") ?: "CHASECK_TEST-xxxxxx"
+val imgbbKey: String = localProperties.getProperty("IMGBB_API_KEY") ?: "60b3c6cbf5294deb0a5aea8b1c90a7d0"
 
 android {
     namespace = "com.org.debrebirhan.eventpulse"
@@ -29,6 +30,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "CHAPA_SECRET_KEY", "\"$chapaSecretKey\"")
+        buildConfigField("String", "IMGBB_API_KEY", "\"$imgbbKey\"")
     }
 
     buildTypes {
@@ -65,7 +67,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     // ✅ የ Compose BOM ስሪትን በግልጽ መጥራት (ለተሻለ መጣጣም)
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation(platform(libs.androidx.compose.bom))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")

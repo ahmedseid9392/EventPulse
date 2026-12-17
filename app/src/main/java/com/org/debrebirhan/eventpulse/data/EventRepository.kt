@@ -111,16 +111,31 @@ class EventRepository(private val ticketDao: TicketDao? = null) {
 
     // DELETE EVENT
     fun deleteEvent(eventId: String, onComplete: (Boolean) -> Unit) {
+        db.collection("bookings")
+            .whereEqualTo("eventId", eventId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val activeBookings = snapshot.documents.filter { doc ->
+                    val status = doc.getString("status") ?: ""
+                    !status.equals("cancelled", ignoreCase = true)
+                }
 
-        db.collection("events")
-            .document(eventId)
-            .delete()
-            .addOnSuccessListener {
+                if (activeBookings.isNotEmpty()) {
+                    onComplete(false)
+                    return@addOnSuccessListener
+                }
 
-                onComplete(true)
+                db.collection("events")
+                    .document(eventId)
+                    .delete()
+                    .addOnSuccessListener {
+                        onComplete(true)
+                    }
+                    .addOnFailureListener {
+                        onComplete(false)
+                    }
             }
             .addOnFailureListener {
-
                 onComplete(false)
             }
     }

@@ -57,8 +57,14 @@ fun HomeScreen(
     val profileImageUrl = userMap?.get("profileImageUrl")?.toString() ?: userMap?.get("photoUrl")?.toString()
     val isLoggedIn = authViewModel.isUserLoggedIn()
 
+    val notificationsList by authViewModel.notifications.collectAsState()
+    val hasUnread = remember(notificationsList) { notificationsList.any { !it.isRead } }
+
     LaunchedEffect(Unit) {
         eventViewModel.fetchEvents()
+        if (isLoggedIn) {
+            authViewModel.fetchUserNotifications()
+        }
     }
 
     val categories = listOf(
@@ -70,6 +76,10 @@ fun HomeScreen(
         EventCategory("Exhibitions", Icons.Default.TheaterComedy)
     )
 
+    val activeEventsList = remember(eventsList) {
+        eventsList.filter { isDateNotInPast(it.date) }
+    }
+
     Scaffold(
         topBar = {
             AppTopBar(
@@ -77,6 +87,7 @@ fun HomeScreen(
                 profileImageUrl = profileImageUrl,
                 onProfileClick = if (isLoggedIn) { { navController.navigate(BottomNavItem.Profile.route) } } else null,
                 onNotificationClick = { navController.navigate("notifications") },
+                hasUnreadNotifications = hasUnread,
                 actions = {
                     if (!isLoggedIn) {
                         TextButton(
@@ -95,7 +106,7 @@ fun HomeScreen(
         }
     ) { paddingValues ->
 
-        if (eventsList.isEmpty()) {
+        if (activeEventsList.isEmpty()) {
             if (isLoading) {
                 Box(
                     modifier = Modifier
@@ -147,7 +158,7 @@ fun HomeScreen(
                 }
 
                 // --- HERO EVENT BANNER ---
-                eventsList.firstOrNull()?.let { topEvent ->
+                activeEventsList.firstOrNull()?.let { topEvent ->
                     item {
                         HeroEventBanner(event = topEvent, onClick = { onEventClick(topEvent.id) })
                     }
@@ -169,7 +180,7 @@ fun HomeScreen(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            items(eventsList.take(5)) { event ->
+                            items(activeEventsList.take(5)) { event ->
                                 FeaturedEventCard(
                                     event = event,
                                     onClick = { onEventClick(event.id) }

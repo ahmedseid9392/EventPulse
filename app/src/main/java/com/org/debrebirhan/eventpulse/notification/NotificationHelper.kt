@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.org.debrebirhan.eventpulse.MainActivity
+import com.org.debrebirhan.eventpulse.R
 
 class NotificationHelper(val context: Context) {
 
@@ -59,7 +60,7 @@ class NotificationHelper(val context: Context) {
         val pendingIntent = PendingIntent.getActivity(context, 0, intent, pendingIntentFlags)
 
         val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.round_circle_notifications_24)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))

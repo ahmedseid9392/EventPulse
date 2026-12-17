@@ -242,6 +242,37 @@ class EventViewModel : ViewModel() {
                 if (event.organizerId.isNotEmpty()) {
                     fetchOrganizerEvents(event.organizerId)
                 }
+
+                // Notify all active booked attendees about the event update
+                db.collection("bookings")
+                    .whereEqualTo("eventId", event.id)
+                    .get()
+                    .addOnSuccessListener { snapshot ->
+                        val activeUserIds = snapshot.documents
+                            .mapNotNull { doc -> doc.toObject(Booking::class.java) }
+                            .filter { !it.status.equals("cancelled", ignoreCase = true) && it.userId.isNotBlank() }
+                            .map { it.userId }
+                            .distinct()
+
+                        activeUserIds.forEach { attendeeUid ->
+                            val notifRef = db.collection("users")
+                                .document(attendeeUid)
+                                .collection("notifications")
+                                .document()
+
+                            val notificationMap = mapOf(
+                                "id" to notifRef.id,
+                                "title" to "Event Updated 📢",
+                                "message" to "The organizer has updated details for '${event.title}'. Tap to view the updated event details.",
+                                "type" to "EVENT_UPDATE",
+                                "eventId" to event.id,
+                                "timestamp" to System.currentTimeMillis(),
+                                "isRead" to false
+                            )
+                            notifRef.set(notificationMap)
+                        }
+                    }
+
                 onSuccess()
             }
             .addOnFailureListener { e ->
@@ -261,18 +292,35 @@ class EventViewModel : ViewModel() {
             return
         }
 
-        db.collection("events")
-            .document(eventId)
-            .delete()
-            .addOnSuccessListener {
-                fetchEvents()
-                if (organizerId.isNotEmpty()) {
-                    fetchOrganizerEvents(organizerId)
+        db.collection("bookings")
+            .whereEqualTo("eventId", eventId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val activeBookings = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(Booking::class.java)
+                }.filter { !it.status.equals("cancelled", ignoreCase = true) }
+
+                if (activeBookings.isNotEmpty()) {
+                    onError("There are ${activeBookings.size} active attendee booking(s) for this event. Event cannot be deleted while attendees have active tickets.")
+                    return@addOnSuccessListener
                 }
-                onSuccess()
+
+                db.collection("events")
+                    .document(eventId)
+                    .delete()
+                    .addOnSuccessListener {
+                        fetchEvents()
+                        if (organizerId.isNotEmpty()) {
+                            fetchOrganizerEvents(organizerId)
+                        }
+                        onSuccess()
+                    }
+                    .addOnFailureListener { e ->
+                        onError(e.message ?: "Failed to delete event")
+                    }
             }
             .addOnFailureListener { e ->
-                onError(e.message ?: "Failed to delete event")
+                onError("Failed to verify event bookings: ${e.message}")
             }
     }
 
@@ -458,13 +506,44 @@ class EventViewModel : ViewModel() {
                     throw IllegalStateException("CANCELLED")
                 }
 
-                // 3. Atomic duplicate check-in check
+                // 3. Expiration check inside atomic transaction
+                val cleanDate = currentBooking.eventDate.trim()
+                if (cleanDate.isNotBlank()) {
+                    val dateFormats = listOf("yyyy-MM-dd", "MMM dd, yyyy", "MM/dd/yyyy", "dd/MM/yyyy", "yyyy/MM/dd", "dd MMM yyyy")
+                    var isExpired = false
+                    for (df in dateFormats) {
+                        try {
+                            val sdf = java.text.SimpleDateFormat(df, java.util.Locale.ENGLISH)
+                            sdf.isLenient = true
+                            val parsedDate = sdf.parse(cleanDate)
+                            if (parsedDate != null) {
+                                val calEvent = java.util.Calendar.getInstance().apply {
+                                    time = parsedDate
+                                    set(java.util.Calendar.HOUR_OF_DAY, 23)
+                                    set(java.util.Calendar.MINUTE, 59)
+                                    set(java.util.Calendar.SECOND, 59)
+                                    set(java.util.Calendar.MILLISECOND, 999)
+                                }
+                                val calToday = java.util.Calendar.getInstance()
+                                if (calEvent.timeInMillis < calToday.timeInMillis) {
+                                    isExpired = true
+                                    break
+                                }
+                            }
+                        } catch (_: Exception) {}
+                    }
+                    if (isExpired) {
+                        throw IllegalStateException("EXPIRED:${currentBooking.eventDate}")
+                    }
+                }
+
+                // 4. Atomic duplicate check-in check
                 if (currentBooking.checkedIn) {
                     val checkedInAtTime = currentBooking.checkedInAt ?: 0L
                     throw IllegalStateException("ALREADY_USED:$checkedInAtTime")
                 }
 
-                // 4. Perform atomic update of check-in fields
+                // 5. Perform atomic update of check-in fields
                 val checkInTime = System.currentTimeMillis()
                 transaction.update(docRef, mapOf(
                     "checkedIn" to true,
@@ -485,6 +564,10 @@ class EventViewModel : ViewModel() {
                     msg.startsWith("ALREADY_USED") -> {
                         val timeVal = msg.substringAfter("ALREADY_USED:").toLongOrNull()
                         onResult(TicketValidationResult.AlreadyUsed(booking = initialBooking, checkedInAt = timeVal))
+                    }
+                    msg.startsWith("EXPIRED") -> {
+                        val dateVal = msg.substringAfter("EXPIRED:")
+                        onResult(TicketValidationResult.Expired(booking = initialBooking, eventDate = dateVal))
                     }
                     msg.startsWith("EVENT_MISMATCH") -> {
                         val titleVal = msg.substringAfter("EVENT_MISMATCH:")
@@ -589,6 +672,7 @@ class EventViewModel : ViewModel() {
             when (result) {
                 is TicketValidationResult.Valid -> onResult(true, result.booking, result.message)
                 is TicketValidationResult.AlreadyUsed -> onResult(false, result.booking, "ALREADY USED! Ticket was already checked in.")
+                is TicketValidationResult.Expired -> onResult(false, result.booking, "EXPIRED! Event date (${result.eventDate}) has passed.")
                 is TicketValidationResult.Invalid -> onResult(false, null, result.reason)
                 TicketValidationResult.Validating, TicketValidationResult.Idle -> {}
             }
@@ -601,5 +685,6 @@ sealed interface TicketValidationResult {
     object Validating : TicketValidationResult
     data class Valid(val booking: Booking, val message: String) : TicketValidationResult
     data class AlreadyUsed(val booking: Booking, val checkedInAt: Long?) : TicketValidationResult
+    data class Expired(val booking: Booking, val eventDate: String) : TicketValidationResult
     data class Invalid(val reason: String) : TicketValidationResult
 }

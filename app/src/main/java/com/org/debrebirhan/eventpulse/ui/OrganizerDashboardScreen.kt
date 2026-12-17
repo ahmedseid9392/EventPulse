@@ -68,17 +68,29 @@ fun OrganizerDashboardScreen(
     val draftCount = eventsList.count { it.status.equals("draft", ignoreCase = true) }
     var eventToDelete by remember { mutableStateOf<Event?>(null) }
 
+    val notificationsList by authViewModel.notifications.collectAsState()
+    val hasUnread = remember(notificationsList) { notificationsList.any { !it.isRead } }
+
+    LaunchedEffect(Unit) {
+        authViewModel.fetchUserNotifications()
+    }
+
     if (eventToDelete != null) {
+        val hasActiveBookings = (eventToDelete?.bookedCount ?: 0) > 0
         ConfirmDialog(
-            title = stringResource(R.string.delete_event_title),
-            message = stringResource(R.string.delete_event_message, eventToDelete?.title ?: ""),
-            confirmText = stringResource(R.string.delete),
-            cancelText = stringResource(R.string.cancel),
-            isDanger = true,
+            title = if (hasActiveBookings) "Cannot Delete Event" else stringResource(R.string.delete_event_title),
+            message = if (hasActiveBookings) {
+                "This event has active attendee bookings (${eventToDelete?.bookedCount} booked ticket(s)). Active events with booked tickets cannot be deleted."
+            } else {
+                stringResource(R.string.delete_event_message, eventToDelete?.title ?: "")
+            },
+            confirmText = if (hasActiveBookings) "OK" else stringResource(R.string.delete),
+            cancelText = if (hasActiveBookings) null else stringResource(R.string.cancel),
+            isDanger = !hasActiveBookings,
             onConfirm = {
                 val event = eventToDelete
                 eventToDelete = null
-                if (event != null) {
+                if (event != null && !hasActiveBookings) {
                     eventViewModel.deleteEvent(
                         eventId = event.id,
                         organizerId = currentUserId,
@@ -111,6 +123,7 @@ fun OrganizerDashboardScreen(
                 profileImageUrl = profileImageUrl,
                 onProfileClick = { navController.navigate(BottomNavItem.Profile.route) },
                 onNotificationClick = { navController.navigate("notifications") },
+                hasUnreadNotifications = hasUnread,
                 actions = {
                     if (isSubscribed) {
                         IconButton(

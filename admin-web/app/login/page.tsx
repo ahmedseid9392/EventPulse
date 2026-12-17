@@ -24,15 +24,26 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Check Admin Role in Firestore
+      // Check Admin or Organizer Role in Firestore
       const userDoc = await getDoc(doc(db, "users", user.uid));
-      if (userDoc.exists() && userDoc.data().role === "admin") {
-        router.push("/");
+      if (userDoc.exists()) {
+        const role = userDoc.data().role;
+        if (role === "admin") {
+          router.push("/");
+        } else if (role === "Organizer") {
+          router.push("/organizer/dashboard");
+        } else {
+          await signOut(auth);
+          setError({
+            title: "Access Denied",
+            detail: "Only Administrator and Organizer accounts are allowed to log into this portal."
+          });
+        }
       } else {
         await signOut(auth);
         setError({
           title: "Access Denied",
-          detail: "Only registered Administrator accounts are allowed to log into this portal."
+          detail: "Account profile not found in database."
         });
       }
     } catch (err: unknown) {

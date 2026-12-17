@@ -62,6 +62,16 @@ data class Booking(
     val isOfflineCached: Boolean = false
 )
 
+// APP NOTIFICATION
+data class AppNotification(
+    val id: String = "",
+    val title: String = "",
+    val message: String = "",
+    val type: String = "GENERAL",
+    val timestamp: Long = System.currentTimeMillis(),
+    val isRead: Boolean = false
+)
+
 // Mappings between Domain Models and Room Entities
 
 fun Booking.toEntity(isOfflineCached: Boolean = true): TicketEntity = TicketEntity(

@@ -97,14 +97,14 @@ object ReminderScheduler {
             return
         }
 
-        // Target reminder time is 30 minutes before event start (30 * 60 * 1000 ms = 1,800,000 ms)
-        val reminderLeadTimeMs = 30 * 60 * 1000L
+        // Target reminder time is 60 minutes before event start (60 * 60 * 1000 ms = 3,600,000 ms)
+        val reminderLeadTimeMs = 60 * 60 * 1000L
         val targetReminderTimeMs = eventTimeMillis - reminderLeadTimeMs
 
         val initialDelay = if (targetReminderTimeMs > currentTimeMillis) {
             targetReminderTimeMs - currentTimeMillis
         } else {
-            // If event starts in less than 30 minutes, trigger short 5-second delay
+            // If event starts in less than 60 minutes, trigger immediate 5-second reminder
             5000L
         }
 

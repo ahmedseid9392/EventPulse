@@ -46,7 +46,6 @@ export default function AllEventsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [activeFilter, setActiveFilter] = useState("ALL");
-  const [organizerFilter, setOrganizerFilter] = useState("ALL");
 
   // Modals
   const [selectedEventDetail, setSelectedEventDetail] = useState<EventItem | null>(null);
@@ -94,7 +93,8 @@ export default function AllEventsPage() {
       snapshot.forEach((docSnap) => {
         const data = docSnap.data();
         const eventId = data.eventId;
-        if (eventId) {
+        const status = data.status || "";
+        if (eventId && status !== "cancelled") {
           countMap[eventId] = (countMap[eventId] || 0) + 1;
         }
       });
@@ -106,6 +106,14 @@ export default function AllEventsPage() {
 
   const handleDeleteEvent = async () => {
     if (!deleteModalEvent) return;
+
+    // Active booking protection
+    const bookedCount = bookingsCountMap[deleteModalEvent.id] || 0;
+    if (bookedCount > 0) {
+      alert(`Cannot delete event: There are ${bookedCount} active attendee booking(s) for this event.`);
+      return;
+    }
+
     try {
       await deleteDoc(doc(db, "events", deleteModalEvent.id));
       if (selectedEventDetail?.id === deleteModalEvent.id) {
@@ -140,180 +148,152 @@ export default function AllEventsPage() {
       (statusFilter === "DRAFT" && evtStatus === "draft") ||
       (statusFilter === "REJECTED" && evtStatus === "rejected");
 
-    const activeState = isEventActive(evt.date);
+    const active = isEventActive(evt.date);
     const matchesActive =
       activeFilter === "ALL" ||
-      (activeFilter === "ACTIVE" && activeState) ||
-      (activeFilter === "DEACTIVE" && !activeState);
+      (activeFilter === "ACTIVE" && active) ||
+      (activeFilter === "PASSED" && !active);
 
-    const matchesOrganizer =
-      organizerFilter === "ALL" || evt.organizerId === organizerFilter;
-
-    return matchesSearch && matchesStatus && matchesActive && matchesOrganizer;
+    return matchesSearch && matchesStatus && matchesActive;
   });
 
-  const uniqueOrganizerIds = Array.from(new Set(events.map((e) => e.organizerId).filter((id): id is string => Boolean(id))));
-
-  if (loading) return <div className="text-[#94A3B8]">Loading events table...</div>;
-
   return (
-    <div className="space-y-8">
+    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
       <PageHeader
-        title="Events Management"
-        subtitle="Comprehensive table of all platform events with real-time ticket attendance stats"
+        title="Event Management"
+        subtitle="Review, approve, and manage all events published across the platform"
       />
 
-      {/* Search and Filters Controls */}
-      <Card className="p-4 space-y-4">
+      <Card className="p-6 space-y-6">
+        {/* Filters */}
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-          <div className="relative w-full md:w-96">
+          <div className="w-full md:w-80">
             <Input
-              placeholder="Search by event title or location..."
+              placeholder="Search by title or location..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <Select
-              label="Status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { label: "All Statuses", value: "ALL" },
-                { label: "Published / Approved", value: "APPROVED" },
-                { label: "Pending Review", value: "PENDING" },
-                { label: "Drafts", value: "DRAFT" },
-                { label: "Rejected", value: "REJECTED" }
-              ]}
-            />
+          <div className="flex flex-wrap gap-3 w-full md:w-auto">
+            <div className="w-full sm:w-44">
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { label: "All Statuses", value: "ALL" },
+                  { label: "Approved / Published", value: "APPROVED" },
+                  { label: "Pending", value: "PENDING" },
+                  { label: "Draft", value: "DRAFT" },
+                  { label: "Rejected", value: "REJECTED" },
+                ]}
+              />
+            </div>
 
-            <Select
-              label="Schedule"
-              value={activeFilter}
-              onChange={(e) => setActiveFilter(e.target.value)}
-              options={[
-                { label: "All Events", value: "ALL" },
-                { label: "Active (Upcoming)", value: "ACTIVE" },
-                { label: "Deactive (Past)", value: "DEACTIVE" }
-              ]}
-            />
-
-            <Select
-              label="Organizer"
-              value={organizerFilter}
-              onChange={(e) => setOrganizerFilter(e.target.value)}
-              options={[
-                { label: "All Organizers", value: "ALL" },
-                ...uniqueOrganizerIds.map((orgId) => {
-                  const orgUser = userMap[orgId];
-                  const label = orgUser?.orgName || orgUser?.fullName || orgUser?.email || orgId;
-                  return { label, value: orgId };
-                })
-              ]}
-            />
+            <div className="w-full sm:w-44">
+              <Select
+                value={activeFilter}
+                onChange={(e) => setActiveFilter(e.target.value)}
+                options={[
+                  { label: "All Dates", value: "ALL" },
+                  { label: "Active Events", value: "ACTIVE" },
+                  { label: "Passed Events", value: "PASSED" },
+                ]}
+              />
+            </div>
           </div>
         </div>
-      </Card>
 
-      {/* Events Table with Horizontal Scroll */}
-      <Card className="p-0 overflow-hidden">
-        <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-sm text-[#F8FAFC]">
-            <thead className="bg-[#0F172A] text-xs uppercase font-semibold text-[#94A3B8] border-b border-[#64748B]/20">
-              <tr>
-                <th className="px-6 py-4">Event</th>
-                <th className="px-6 py-4">Organizer</th>
-                <th className="px-6 py-4">Date & Status</th>
-                <th className="px-6 py-4">State</th>
-                <th className="px-6 py-4">Bookings / Capacity</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr className="border-b border-[#64748B]/20 text-[#94A3B8] text-xs uppercase tracking-wider">
+                <th className="py-3 px-4">Event Details</th>
+                <th className="py-3 px-4">Organizer</th>
+                <th className="py-3 px-4">Date & Time</th>
+                <th className="py-3 px-4">Bookings</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#64748B]/15">
+            <tbody className="divide-y divide-[#64748B]/10 text-sm">
               {filteredEvents.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#94A3B8]">
-                    No events match your criteria.
+                  <td colSpan={6} className="text-center py-8 text-[#94A3B8]">
+                    No events found matching your criteria.
                   </td>
                 </tr>
               ) : (
                 filteredEvents.map((evt) => {
-                  const orgUser = evt.organizerId ? userMap[evt.organizerId] : null;
-                  const orgDisplayName = orgUser?.orgName || orgUser?.fullName || orgUser?.email || "Unknown Organizer";
-                  const activeState = isEventActive(evt.date);
-                  const bookedCount = bookingsCountMap[evt.id] || evt.bookedTickets || 0;
-                  const capacity = evt.capacity || evt.totalTickets || 100;
-                  const ticketsLeft = Math.max(0, capacity - bookedCount);
+                  const orgInfo = userMap[evt.organizerId || ""] || {};
+                  const orgDisplayName = orgInfo.orgName || orgInfo.fullName || "Unknown Organizer";
+                  const bookedCount = bookingsCountMap[evt.id] || 0;
+                  const active = isEventActive(evt.date);
 
                   return (
                     <tr key={evt.id} className="hover:bg-white/5 transition">
-                      <td className="px-6 py-4">
+                      <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          {evt.imageUrl ? (
-                            <img
-                              src={evt.imageUrl}
-                              alt={evt.title || "Event"}
-                              className="w-12 h-12 object-cover rounded-xl border border-[#64748B]/20 shrink-0"
-                            />
-                          ) : (
-                            <div className="w-12 h-12 bg-[#0F172A] rounded-xl flex items-center justify-center text-xs text-[#94A3B8] shrink-0">
-                              No Pic
-                            </div>
-                          )}
+                          <img
+                            src={evt.imageUrl || "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4"}
+                            alt={evt.title}
+                            className="w-10 h-10 rounded-lg object-cover bg-slate-800"
+                          />
                           <div>
-                            <div className="font-bold text-[#F8FAFC] max-w-[200px] truncate">{evt.title || "Untitled"}</div>
-                            <div className="text-xs text-[#94A3B8] max-w-[200px] truncate">📍 {evt.location || "N/A"}</div>
+                            <p className="font-semibold text-[#F8FAFC]">{evt.title || "Untitled Event"}</p>
+                            <p className="text-xs text-[#94A3B8]">{evt.location || "No location"}</p>
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 font-medium text-[#F8FAFC]">
-                        {orgDisplayName}
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <div className="text-xs text-[#F8FAFC] font-semibold">{evt.date || "No date"}</div>
-                        <div className="mt-1"><Badge status={evt.status || "approved"} /></div>
-                      </td>
-
-                      <td className="px-6 py-4">
-                        {activeState ? (
-                          <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
-                            Active
-                          </span>
-                        ) : (
-                          <span className="text-xs font-semibold text-[#94A3B8] bg-[#0F172A] px-2.5 py-1 rounded-lg border border-[#64748B]/20">
-                            Deactive (Past)
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <div className="text-xs text-[#F8FAFC] font-semibold">
-                          Booked: <span className="text-emerald-400">{bookedCount}</span> / {capacity}
-                        </div>
-                        <div className="text-[11px] text-[#94A3B8] mt-0.5">
-                          Left: <span className="text-[#FB923C]">{ticketsLeft}</span> tickets
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-1.5 text-[#F8FAFC]">
+                          <User className="w-3.5 h-3.5 text-[#FB923C]" />
+                          <span className="text-xs font-medium">{orgDisplayName}</span>
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2 flex-wrap">
+                      <td className="py-4 px-4 text-[#F8FAFC]">
+                        <p>{evt.date || "TBD"}</p>
+                        <p className="text-xs text-[#94A3B8]">
+                          {evt.time} {!active && <span className="text-red-400">(Passed)</span>}
+                        </p>
+                      </td>
+
+                      <td className="py-4 px-4 text-[#F8FAFC] font-semibold">{bookedCount} booked</td>
+
+                      <td className="py-4 px-4">
+                        <Badge
+                          variant={
+                            evt.status === "approved" || evt.status === "published"
+                              ? "success"
+                              : evt.status === "rejected"
+                              ? "danger"
+                              : "warning"
+                          }
+                        >
+                          {evt.status || "pending"}
+                        </Badge>
+                      </td>
+
+                      <td className="py-4 px-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
                           <Button
-                            onClick={() => setSelectedEventDetail(evt)}
                             variant="secondary"
-                            className="py-1.5 px-3 text-xs min-h-[36px]"
+                            size="sm"
+                            onClick={() => setSelectedEventDetail(evt)}
+                            title="View Event Details"
                           >
-                            <Eye className="w-3.5 h-3.5 text-[#FF9A52]" /> Details
+                            <Eye className="w-4 h-4" />
                           </Button>
-
                           <Button
-                            onClick={() => setDeleteModalEvent(evt)}
                             variant="danger"
-                            className="py-1.5 px-2.5 text-xs min-h-[36px]"
+                            size="sm"
+                            onClick={() => setDeleteModalEvent(evt)}
+                            title="Delete Event"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
                       </td>
@@ -330,89 +310,70 @@ export default function AllEventsPage() {
       <Modal
         isOpen={selectedEventDetail !== null}
         onClose={() => setSelectedEventDetail(null)}
-        title={selectedEventDetail?.title || "Event Details"}
+        title="Event Details"
       >
         {selectedEventDetail && (() => {
-          const orgUser = selectedEventDetail.organizerId ? userMap[selectedEventDetail.organizerId] : null;
-          const orgName = orgUser?.orgName || orgUser?.fullName || "Unknown Organizer";
-          const orgEmail = orgUser?.email || "No email";
-          const bookedCount = bookingsCountMap[selectedEventDetail.id] || selectedEventDetail.bookedTickets || 0;
-          const capacity = selectedEventDetail.capacity || selectedEventDetail.totalTickets || 100;
-          const ticketsLeft = Math.max(0, capacity - bookedCount);
+          const org = userMap[selectedEventDetail.organizerId || ""] || {};
+          const bookedCount = bookingsCountMap[selectedEventDetail.id] || 0;
 
           return (
-            <div className="space-y-4 text-sm">
-              {selectedEventDetail.imageUrl && (
-                <div className="rounded-xl overflow-hidden border border-[#8B95AB]/20 max-h-56">
-                  <img
-                    src={selectedEventDetail.imageUrl}
-                    alt={selectedEventDetail.title}
-                    className="w-full object-cover"
-                  />
-                </div>
-              )}
-
-              <div className="grid grid-cols-3 gap-3 bg-[#121826] p-4 rounded-xl text-center border border-[#8B95AB]/20">
-                <div>
-                  <span className="text-xs text-[#A9B1C2] font-semibold uppercase block">Booked</span>
-                  <span className="text-xl font-extrabold text-emerald-400">{bookedCount}</span>
-                </div>
-                <div className="border-x border-[#64748B]/20">
-                  <span className="text-xs text-[#94A3B8] font-semibold uppercase block">Tickets Left</span>
-                  <span className="text-xl font-extrabold text-[#FB923C]">{ticketsLeft}</span>
-                </div>
-                <div>
-                  <span className="text-xs text-[#94A3B8] font-semibold uppercase block">Capacity</span>
-                  <span className="text-xl font-extrabold text-[#F8FAFC]">{capacity}</span>
-                </div>
-              </div>
-
-              <div className="bg-[#0F172A] p-4 rounded-xl space-y-1 border border-[#64748B]/20">
-                <h4 className="text-xs font-semibold text-[#94A3B8] uppercase flex items-center gap-2">
-                  <User className="w-4 h-4 text-[#FB923C]" /> Organizer Info
-                </h4>
-                <div className="text-[#F8FAFC] font-bold">{orgName}</div>
-                <div className="text-xs text-[#94A3B8]">Email: {orgEmail}</div>
-              </div>
-
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 bg-[#0F172A] p-4 rounded-xl border border-[#64748B]/20">
-                <div>
-                  <span className="text-xs font-semibold text-[#94A3B8] uppercase block">Date & Time</span>
-                  <span className="text-[#F8FAFC] font-medium">
-                    {selectedEventDetail.date || "N/A"} {selectedEventDetail.time ? `• ${selectedEventDetail.time}` : ""}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-[#94A3B8] uppercase block">Location</span>
-                  <span className="text-[#F8FAFC] font-medium">{selectedEventDetail.location || "N/A"}</span>
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-[#94A3B8] uppercase block">Price</span>
-                  <span className="text-[#F8FAFC] font-medium">
-                    {selectedEventDetail.price ? `${selectedEventDetail.price} ETB` : "Free"}
-                  </span>
-                </div>
+            <div className="space-y-5">
+              <div className="h-44 w-full rounded-xl overflow-hidden bg-slate-800 relative">
+                <img
+                  src={selectedEventDetail.imageUrl || "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4"}
+                  alt={selectedEventDetail.title}
+                  className="w-full h-full object-cover"
+                />
               </div>
 
               <div>
-                <span className="text-xs font-semibold text-[#94A3B8] uppercase block mb-1">Full Description</span>
-                <div className="bg-[#0F172A] p-4 rounded-xl text-[#F8FAFC] text-xs leading-relaxed border border-[#64748B]/20 overflow-y-auto max-h-40 custom-scrollbar">
-                  {selectedEventDetail.description || "No detailed description provided."}
+                <h3 className="text-lg font-bold text-[#F8FAFC]">{selectedEventDetail.title}</h3>
+                <p className="text-xs text-[#FB923C] font-semibold mt-0.5">{selectedEventDetail.category || "General"}</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-xs bg-slate-900/60 p-3.5 rounded-xl border border-[#64748B]/20">
+                <div>
+                  <span className="text-[#94A3B8]">Organizer:</span>
+                  <p className="text-[#F8FAFC] font-semibold">{org.orgName || org.fullName || "Unknown"}</p>
+                </div>
+                <div>
+                  <span className="text-[#94A3B8]">Date & Time:</span>
+                  <p className="text-[#F8FAFC] font-semibold">{selectedEventDetail.date} {selectedEventDetail.time}</p>
+                </div>
+                <div>
+                  <span className="text-[#94A3B8]">Location:</span>
+                  <p className="text-[#F8FAFC] font-semibold">{selectedEventDetail.location}</p>
+                </div>
+                <div>
+                  <span className="text-[#94A3B8]">Ticket Price:</span>
+                  <p className="text-[#F8FAFC] font-semibold">{selectedEventDetail.price || "0"} ETB</p>
+                </div>
+                <div>
+                  <span className="text-[#94A3B8]">Booked Tickets:</span>
+                  <p className="text-[#F8FAFC] font-semibold">{bookedCount} tickets</p>
+                </div>
+                <div>
+                  <span className="text-[#94A3B8]">Status:</span>
+                  <p className="text-[#F8FAFC] font-semibold uppercase">{selectedEventDetail.status || "pending"}</p>
                 </div>
               </div>
 
-              <div className="pt-2 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 border-t border-[#64748B]/20">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">{selectedEventDetail.description}</p>
+
+              <div className="flex justify-end gap-2 pt-2">
                 <Button
-                  onClick={() => setDeleteModalEvent(selectedEventDetail)}
+                  onClick={() => {
+                    setDeleteModalEvent(selectedEventDetail);
+                  }}
                   variant="danger"
-                  className="w-full sm:w-auto"
+                  size="sm"
                 >
                   <Trash2 className="w-4 h-4" /> Delete Event
                 </Button>
                 <Button
                   onClick={() => setSelectedEventDetail(null)}
                   variant="secondary"
-                  className="w-full sm:w-auto"
+                  size="sm"
                 >
                   Close
                 </Button>
@@ -426,32 +387,54 @@ export default function AllEventsPage() {
       <Modal
         isOpen={deleteModalEvent !== null}
         onClose={() => setDeleteModalEvent(null)}
-        title="Delete Event"
+        title={
+          deleteModalEvent && (bookingsCountMap[deleteModalEvent.id] || 0) > 0
+            ? "Cannot Delete Event"
+            : "Delete Event"
+        }
       >
-        {deleteModalEvent && (
-          <div className="space-y-4">
-            <p className="text-sm text-[#94A3B8]">
-              Are you sure you want to permanently delete event{" "}
-              <span className="text-[#F8FAFC] font-semibold">&quot;{deleteModalEvent.title}&quot;</span>?
-            </p>
-            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
-              <Button
-                onClick={() => setDeleteModalEvent(null)}
-                variant="secondary"
-                className="w-full sm:flex-1"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleDeleteEvent}
-                variant="danger"
-                className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
-              >
-                Permanently Delete
-              </Button>
+        {deleteModalEvent && (() => {
+          const bookedCount = bookingsCountMap[deleteModalEvent.id] || 0;
+          const hasBookings = bookedCount > 0;
+
+          return (
+            <div className="space-y-4">
+              {hasBookings ? (
+                <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300 text-sm">
+                  <p className="font-bold text-red-400 mb-1">Active Bookings Safeguard</p>
+                  <p className="text-xs">
+                    This event has <strong className="text-white">{bookedCount} active attendee booking(s)</strong>.
+                    Active events with booked tickets cannot be deleted.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-[#94A3B8]">
+                  Are you sure you want to permanently delete event{" "}
+                  <span className="text-[#F8FAFC] font-semibold">&quot;{deleteModalEvent.title}&quot;</span>?
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+                <Button
+                  onClick={() => setDeleteModalEvent(null)}
+                  variant="secondary"
+                  className="w-full sm:flex-1"
+                >
+                  {hasBookings ? "OK, Close" : "Cancel"}
+                </Button>
+                {!hasBookings && (
+                  <Button
+                    onClick={handleDeleteEvent}
+                    variant="danger"
+                    className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    Permanently Delete
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
     </div>
   );

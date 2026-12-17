@@ -51,6 +51,22 @@ class EventPulseMessagingService : FirebaseMessagingService() {
             channelId = channelId
         )
 
+        // Save notification to user's Firestore collection for NotificationScreen
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (!uid.isNullOrBlank()) {
+            val db = FirebaseFirestore.getInstance()
+            val docRef = db.collection("users").document(uid).collection("notifications").document()
+            val notificationMap = mapOf(
+                "id" to docRef.id,
+                "title" to title,
+                "message" to body,
+                "type" to type,
+                "timestamp" to System.currentTimeMillis(),
+                "isRead" to false
+            )
+            docRef.set(notificationMap)
+        }
+
         // Reschedule local WorkManager reminder if an event update is received
         val eventId = remoteMessage.data["eventId"] ?: ""
         if (type == "EVENT_UPDATE" && eventId.isNotBlank()) {

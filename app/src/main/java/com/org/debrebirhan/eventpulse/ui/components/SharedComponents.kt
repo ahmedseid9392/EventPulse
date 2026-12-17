@@ -52,6 +52,7 @@ fun AppTopBar(
     profileImageUrl: String? = null,
     onProfileClick: (() -> Unit)? = null,
     onNotificationClick: (() -> Unit)? = null,
+    hasUnreadNotifications: Boolean = false,
     showLogo: Boolean = (onBackClick == null),
     actions: @Composable RowScope.() -> Unit = {}
 ) {
@@ -100,12 +101,23 @@ fun AppTopBar(
                     onClick = onNotificationClick,
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Notifications,
-                        contentDescription = "Notifications",
-                        tint = IvoryLight,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Notifications",
+                            tint = IvoryLight,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        if (hasUnreadNotifications) {
+                            Box(
+                                modifier = Modifier
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFE74C3C))
+                                    .align(Alignment.TopEnd)
+                            )
+                        }
+                    }
                 }
             }
             actions()

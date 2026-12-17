@@ -9,6 +9,8 @@ interface AuthContextType {
   user: User | null;
   userData: Record<string, unknown> | null;
   isAdmin: boolean;
+  isOrganizer: boolean;
+  role: string;
   loading: boolean;
   logout: () => Promise<void>;
 }
@@ -17,6 +19,8 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   userData: null,
   isAdmin: false,
+  isOrganizer: false,
+  role: "",
   loading: true,
   logout: async () => {},
 });
@@ -25,6 +29,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<Record<string, unknown> | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isOrganizer, setIsOrganizer] = useState<boolean>(false);
+  const [role, setRole] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -36,17 +42,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (userDoc.exists()) {
             const data = userDoc.data();
             setUserData(data);
-            setIsAdmin(data.role === "admin");
+            const userRole = (data.role as string) || "";
+            setRole(userRole);
+            setIsAdmin(userRole === "admin");
+            setIsOrganizer(userRole === "Organizer");
           } else {
             setIsAdmin(false);
+            setIsOrganizer(false);
+            setRole("");
           }
         } catch (error) {
           console.error("Error fetching user data:", error);
           setIsAdmin(false);
+          setIsOrganizer(false);
+          setRole("");
         }
       } else {
         setUserData(null);
         setIsAdmin(false);
+        setIsOrganizer(false);
+        setRole("");
       }
       setLoading(false);
     });
@@ -59,10 +74,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     setUserData(null);
     setIsAdmin(false);
+    setIsOrganizer(false);
+    setRole("");
   };
 
   return (
-    <AuthContext.Provider value={{ user, userData, isAdmin, loading, logout }}>
+    <AuthContext.Provider value={{ user, userData, isAdmin, isOrganizer, role, loading, logout }}>
       {children}
     </AuthContext.Provider>
   );

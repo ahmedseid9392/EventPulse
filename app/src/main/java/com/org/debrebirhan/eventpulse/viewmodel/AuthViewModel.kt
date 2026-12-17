@@ -11,6 +11,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.org.debrebirhan.eventpulse.BuildConfig
+import com.org.debrebirhan.eventpulse.data.AppNotification
 import com.org.debrebirhan.eventpulse.data.Booking
 import com.org.debrebirhan.eventpulse.data.local.EventPulseDatabase
 import com.org.debrebirhan.eventpulse.data.local.TicketDao
@@ -42,6 +44,9 @@ class AuthViewModel : ViewModel() {
     private val _userTickets = MutableStateFlow<List<Booking>>(emptyList())
     val userTickets: StateFlow<List<Booking>> = _userTickets.asStateFlow()
 
+    private val _notifications = MutableStateFlow<List<AppNotification>>(emptyList())
+    val notifications: StateFlow<List<AppNotification>> = _notifications.asStateFlow()
+
     var loginError by mutableStateOf<String?>(null)
         private set
 
@@ -49,6 +54,7 @@ class AuthViewModel : ViewModel() {
         if (isUserLoggedIn()) {
             fetchUserProfile()
             fetchUserTickets()
+            fetchUserNotifications()
             syncFcmToken()
         }
     }
@@ -96,10 +102,70 @@ class AuthViewModel : ViewModel() {
         db.collection("users").document(uid)
             .addSnapshotListener { document, error ->
                 if (error == null && document != null && document.exists()) {
-                    _userData.value = document.data
+                    val data = document.data
+                    _userData.value = data
+                    if (data != null) {
+                        checkSubscriptionExpiration(data)
+                    }
                 } else if (error != null) {
                     _userData.value = null
                 }
+            }
+    }
+
+    private fun checkSubscriptionExpiration(data: Map<String, Any>) {
+        val isSubscribed = data["isSubscribed"] as? Boolean ?: false
+        val expiryDate = (data["subscriptionExpiryDate"] as? Long) ?: (data["subscriptionExpiryDate"] as? Double)?.toLong() ?: 0L
+
+        if (isSubscribed && expiryDate > 0L && System.currentTimeMillis() > expiryDate) {
+            val uid = auth.currentUser?.uid ?: return
+            val updates = mapOf(
+                "isSubscribed" to false,
+                "subscriptionPlan" to "free",
+                "subscriptionExpiryDate" to 0L
+            )
+            db.collection("users").document(uid).update(updates)
+        }
+    }
+
+    fun fetchUserNotifications() {
+        val uid = currentUserId ?: return
+        db.collection("users")
+            .document(uid)
+            .collection("notifications")
+            .orderBy("timestamp", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (error == null && snapshot != null) {
+                    val list = snapshot.documents.mapNotNull { doc ->
+                        doc.toObject(AppNotification::class.java)?.copy(id = doc.id)
+                    }
+                    _notifications.value = list
+                }
+            }
+    }
+
+    fun markNotificationAsRead(notificationId: String) {
+        val uid = currentUserId ?: return
+        if (notificationId.isBlank()) return
+        db.collection("users")
+            .document(uid)
+            .collection("notifications")
+            .document(notificationId)
+            .update("isRead", true)
+    }
+
+    fun clearAllNotifications() {
+        val uid = currentUserId ?: return
+        db.collection("users")
+            .document(uid)
+            .collection("notifications")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val batch = db.batch()
+                snapshot.documents.forEach { doc ->
+                    batch.delete(doc.reference)
+                }
+                batch.commit()
             }
     }
 
@@ -142,7 +208,7 @@ class AuthViewModel : ViewModel() {
     }
 
     fun uploadImage(context: Context, imageUri: Uri, onResult: (String?) -> Unit) {
-        val apiKey = "60b3c6cbf5294deb0a5aea8b1c90a7d0"
+        val apiKey = BuildConfig.IMGBB_API_KEY
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         try {
             val inputStream = context.contentResolver.openInputStream(imageUri)
@@ -304,17 +370,23 @@ class AuthViewModel : ViewModel() {
             }
     }
 
-    fun activateOrganizerSubscription(onResult: (Boolean, String?) -> Unit) {
+    fun activateOrganizerSubscription(
+        planKey: String = "monthly",
+        durationDays: Int = 30,
+        onResult: (Boolean, String?) -> Unit
+    ) {
         val uid = auth.currentUser?.uid
         if (uid.isNullOrEmpty()) {
             onResult(false, "User not authenticated")
             return
         }
 
+        val expiryDate = System.currentTimeMillis() + (durationDays * 86400000L)
         val updates = mapOf(
             "isSubscribed" to true,
-            "subscriptionPlan" to "pro",
-            "subscriptionDate" to System.currentTimeMillis()
+            "subscriptionPlan" to planKey,
+            "subscriptionDate" to System.currentTimeMillis(),
+            "subscriptionExpiryDate" to expiryDate
         )
 
         db.collection("users").document(uid).update(updates)
