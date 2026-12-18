@@ -84,8 +84,8 @@ export default function LoginPage() {
           <div className="inline-flex p-2 bg-white rounded-2xl text-white mb-4 shadow-lg shadow-black/20">
             <img src="/logo.png" alt="HahuEvents Logo" className="w-16 h-16 rounded-xl object-contain" />
           </div>
-          <h1 className="text-2xl font-bold text-[#F2F0EB]">HahuEvents Admin</h1>
-          <p className="text-sm text-[#A9B1C2] mt-1">Log in to manage platform events, users and approvals</p>
+          <h1 className="text-2xl font-bold text-[#F2F0EB]">HahuEvents Web Portal</h1>
+          <p className="text-sm text-[#A9B1C2] mt-1">Log in to your Administrator or Organizer Portal</p>
         </div>
 
         {error && (
@@ -100,12 +100,12 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-5">
           <Input
-            label="Admin Email"
+            label="Email Address"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@hahuevents.com"
+            placeholder="user@hahuevents.com"
           />
 
           <Input
@@ -122,7 +122,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full mt-2"
           >
-            {loading ? "Signing in..." : "Log In to Dashboard"}
+            {loading ? "Signing in..." : "Log In to Portal"}
           </Button>
         </form>
       </Card>

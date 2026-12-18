@@ -11,6 +11,48 @@
   --border-color: #8B95AB;
 }
 
+/* Light Theme Overrides */
+html.light, body.light {
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --card-bg: #FFFFFF;
+  --text-secondary: #475569;
+  --border-color: #CBD5E1;
+
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light aside {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+}
+
+html.light aside h1, html.light aside p, html.light aside span {
+  color: #0F172A !important;
+}
+
+html.light .bg-\[\#1E293B\], html.light .bg-\[\#121826\], html.light .bg-\[\#0F172A\] {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+}
+
+html.light .text-\[\#F8FAFC\], html.light .text-\[\#F2F0EB\] {
+  color: #0F172A !important;
+}
+
+html.light .text-\[\#94A3B8\], html.light .text-\[\#A9B1C2\] {
+  color: #64748B !important;
+}
+
+html.light select, html.light input, html.light textarea {
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
+import { collection, onSnapshot, doc, updateDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { Check, X, Trash2, Eye, AlertCircle, ExternalLink } from "lucide-react";
+import { Check, X, Eye, AlertCircle, ExternalLink, Power, UserCheck, UserX } from "lucide-react";
 import { PageHeader, Card, Button, Input, Select, Badge, Modal } from "@/components/ui/UIComponents";
 
 interface UserRecord {
@@ -19,6 +19,7 @@ interface UserRecord {
   approvalNotes?: string;
   orgName?: string;
   orgPhone?: string;
+  isActive?: boolean;
 }
 
 export default function UsersPage() {
@@ -31,7 +32,6 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
 
   const [selectedUserDetail, setSelectedUserDetail] = useState<UserRecord | null>(null);
-  const [deleteModalUser, setDeleteModalUser] = useState<UserRecord | null>(null);
 
   useEffect(() => {
     if (!loading && (!currentUser || !isAdmin)) {
@@ -95,17 +95,19 @@ export default function UsersPage() {
     }
   };
 
-  const handleDeleteUser = async () => {
-    if (!deleteModalUser) return;
+  const handleToggleUserActive = async (targetUser: UserRecord) => {
+    const nextActive = targetUser.isActive === false ? true : false;
     try {
-      await deleteDoc(doc(db, "users", deleteModalUser.uid));
-      if (selectedUserDetail?.uid === deleteModalUser.uid) {
-        setSelectedUserDetail(null);
+      await updateDoc(doc(db, "users", targetUser.uid), {
+        isActive: nextActive,
+        updatedAt: Date.now(),
+      });
+      if (selectedUserDetail?.uid === targetUser.uid) {
+        setSelectedUserDetail((prev) => (prev ? { ...prev, isActive: nextActive } : null));
       }
-      setDeleteModalUser(null);
     } catch (err) {
       console.error(err);
-      alert("Failed to delete user document.");
+      alert("Failed to change user activation status.");
     }
   };
 
@@ -125,7 +127,8 @@ export default function UsersPage() {
       statusFilter === "ALL" ||
       (statusFilter === "PENDING" && u.role === "Organizer" && u.isApproved !== true) ||
       (statusFilter === "APPROVED" && u.role === "Organizer" && u.isApproved === true) ||
-      (statusFilter === "REJECTED" && u.role === "Organizer" && u.approvalStatus === "rejected");
+      (statusFilter === "REJECTED" && u.role === "Organizer" && u.approvalStatus === "rejected") ||
+      (statusFilter === "DEACTIVATED" && u.isActive === false);
 
     return matchesSearch && matchesRole && matchesStatus;
   });
@@ -133,10 +136,10 @@ export default function UsersPage() {
   if (loading) return <div className="text-[#94A3B8]">Loading user database...</div>;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-7xl mx-auto">
       <PageHeader
         title="User & Organizer Management"
-        subtitle="Search, filter, view details, and manage account permissions"
+        subtitle="Search, filter, view details, approve credentials, and activate or deactivate user accounts"
       />
 
       {/* Search and Filters Bar */}
@@ -170,22 +173,23 @@ export default function UsersPage() {
               { label: "All Statuses", value: "ALL" },
               { label: "Pending Organizers", value: "PENDING" },
               { label: "Approved Organizers", value: "APPROVED" },
-              { label: "Rejected Organizers", value: "REJECTED" }
+              { label: "Rejected Organizers", value: "REJECTED" },
+              { label: "Deactivated Users", value: "DEACTIVATED" }
             ]}
           />
         </div>
       </Card>
 
-      {/* Users Data Table with Horizontal Scroll */}
+      {/* Users Data Table */}
       <Card className="p-0 overflow-hidden">
         <div className="overflow-x-auto w-full">
           <table className="w-full text-left text-sm text-[#F8FAFC]">
             <thead className="bg-[#0F172A] text-xs uppercase font-semibold text-[#94A3B8] border-b border-[#64748B]/20">
               <tr>
-                <th className="px-6 py-4">User</th>
+                <th className="px-6 py-4">User Details</th>
                 <th className="px-6 py-4">Role</th>
-                <th className="px-6 py-4">Verification Files</th>
-                <th className="px-6 py-4">Status</th>
+                <th className="px-6 py-4">Verification</th>
+                <th className="px-6 py-4">Account Status</th>
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -198,8 +202,9 @@ export default function UsersPage() {
                 </tr>
               ) : (
                 filteredUsers.map((u) => {
-                  const isOrganizer = u.role === "Organizer";
-                  const isPending = isOrganizer && u.isApproved !== true;
+                  const isOrganizerRole = u.role === "Organizer";
+                  const isPending = isOrganizerRole && u.isApproved !== true;
+                  const isDeactivated = u.isActive === false;
                   const hasVerification = Boolean(
                     u.approvalDocumentUrl || (u.approvalNotes && u.approvalNotes.trim().length > 0)
                   );
@@ -216,7 +221,7 @@ export default function UsersPage() {
                           className={`inline-block px-2.5 py-1 rounded-lg text-xs font-semibold uppercase ${
                             u.role === "admin"
                               ? "bg-red-500/15 text-red-400 border border-red-500/20"
-                              : isOrganizer
+                              : isOrganizerRole
                               ? "bg-[#FB923C]/15 text-[#FB923C] border border-[#FB923C]/20"
                               : "bg-blue-500/15 text-blue-400 border border-blue-500/20"
                           }`}
@@ -226,7 +231,7 @@ export default function UsersPage() {
                       </td>
 
                       <td className="px-6 py-4">
-                        {isOrganizer ? (
+                        {isOrganizerRole ? (
                           hasVerification ? (
                             <span className="text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
                               Files Attached
@@ -242,7 +247,9 @@ export default function UsersPage() {
                       </td>
 
                       <td className="px-6 py-4">
-                        {isOrganizer ? (
+                        {isDeactivated ? (
+                          <Badge variant="danger">Deactivated</Badge>
+                        ) : isOrganizerRole ? (
                           <Badge status={u.isApproved ? "approved" : u.approvalStatus === "rejected" ? "rejected" : "pending"} />
                         ) : (
                           <Badge status="active" />
@@ -270,11 +277,22 @@ export default function UsersPage() {
                           )}
 
                           <Button
-                            onClick={() => setDeleteModalUser(u)}
-                            variant="danger"
-                            className="py-1.5 px-2.5 text-xs min-h-[36px]"
+                            onClick={() => handleToggleUserActive(u)}
+                            variant={isDeactivated ? "secondary" : "danger"}
+                            className={`py-1.5 px-3 text-xs min-h-[36px] ${
+                              isDeactivated ? "bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border-emerald-500/30" : ""
+                            }`}
+                            title={isDeactivated ? "Activate User Account" : "Deactivate User Account"}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            {isDeactivated ? (
+                              <>
+                                <UserCheck className="w-3.5 h-3.5 mr-1" /> Activate
+                              </>
+                            ) : (
+                              <>
+                                <UserX className="w-3.5 h-3.5 mr-1" /> Deactivate
+                              </>
+                            )}
                           </Button>
                         </div>
                       </td>
@@ -301,8 +319,10 @@ export default function UsersPage() {
                 <span className="text-[#F8FAFC] font-medium">{selectedUserDetail.email || "N/A"}</span>
               </div>
               <div>
-                <span className="text-xs font-semibold text-[#94A3B8] block uppercase">Role</span>
-                <span className="text-[#F8FAFC] font-medium">{selectedUserDetail.role || "Attendee"}</span>
+                <span className="text-xs font-semibold text-[#94A3B8] block uppercase">Role & Status</span>
+                <span className="text-[#F8FAFC] font-medium">
+                  {selectedUserDetail.role || "Attendee"} ({selectedUserDetail.isActive === false ? "Deactivated" : "Active"})
+                </span>
               </div>
             </div>
 
@@ -383,38 +403,6 @@ export default function UsersPage() {
                 )}
               </div>
             )}
-          </div>
-        )}
-      </Modal>
-
-      {/* DELETE CONFIRMATION MODAL */}
-      <Modal
-        isOpen={deleteModalUser !== null}
-        onClose={() => setDeleteModalUser(null)}
-        title="Delete User Account"
-      >
-        {deleteModalUser && (
-          <div className="space-y-4">
-            <p className="text-sm text-[#A9B1C2]">
-              Are you sure you want to delete the user record for{" "}
-              <span className="text-[#F2F0EB] font-semibold">{deleteModalUser.fullName || deleteModalUser.email}</span>?
-            </p>
-            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
-              <Button
-                onClick={() => setDeleteModalUser(null)}
-                variant="secondary"
-                className="w-full sm:flex-1"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleDeleteUser}
-                variant="danger"
-                className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
-              >
-                Permanently Delete
-              </Button>
-            </div>
           </div>
         )}
       </Modal>

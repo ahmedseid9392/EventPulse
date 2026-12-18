@@ -35,7 +35,7 @@ interface UserMap {
 }
 
 export default function AllEventsPage() {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, isOrganizer, loading } = useAuth();
   const router = useRouter();
 
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -52,13 +52,13 @@ export default function AllEventsPage() {
   const [deleteModalEvent, setDeleteModalEvent] = useState<EventItem | null>(null);
 
   useEffect(() => {
-    if (!loading && (!user || !isAdmin)) {
+    if (!loading && (!user || (!isAdmin && !isOrganizer))) {
       router.push("/login");
     }
-  }, [user, isAdmin, loading, router]);
+  }, [user, isAdmin, isOrganizer, loading, router]);
 
   useEffect(() => {
-    if (!user || !isAdmin) return;
+    if (!user) return;
 
     const unsubUsers = onSnapshot(collection(db, "users"), (snapshot) => {
       const map: UserMap = {};
@@ -69,10 +69,10 @@ export default function AllEventsPage() {
     });
 
     return () => unsubUsers();
-  }, [user, isAdmin]);
+  }, [user]);
 
   useEffect(() => {
-    if (!user || !isAdmin) return;
+    if (!user) return;
 
     const unsubEvents = onSnapshot(collection(db, "events"), (snapshot) => {
       const list: EventItem[] = [];
@@ -83,10 +83,10 @@ export default function AllEventsPage() {
     });
 
     return () => unsubEvents();
-  }, [user, isAdmin]);
+  }, [user]);
 
   useEffect(() => {
-    if (!user || !isAdmin) return;
+    if (!user) return;
 
     const unsubBookings = onSnapshot(collection(db, "bookings"), (snapshot) => {
       const countMap: { [eventId: string]: number } = {};
@@ -102,7 +102,7 @@ export default function AllEventsPage() {
     });
 
     return () => unsubBookings();
-  }, [user, isAdmin]);
+  }, [user]);
 
   const isEventActive = (dateStr?: string) => {
     if (!dateStr) return true;
@@ -160,13 +160,13 @@ export default function AllEventsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
       <PageHeader
-        title="Event Management"
-        subtitle="Review, approve, and manage all events published across the platform"
+        title="All Events Directory"
+        subtitle="Review and browse events published across the platform"
       />
 
-      <Card className="space-y-5 p-4 sm:space-y-6 sm:p-6">
+      <Card className="p-6 space-y-6">
         {/* Filters */}
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="w-full md:w-80">
@@ -289,14 +289,16 @@ export default function AllEventsPage() {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={() => setDeleteModalEvent(evt)}
-                            title="Delete Event"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          {(isAdmin || evt.organizerId === user?.uid) && (
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => setDeleteModalEvent(evt)}
+                              title="Delete Event"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -363,15 +365,17 @@ export default function AllEventsPage() {
               <p className="text-xs text-[#94A3B8] leading-relaxed">{selectedEventDetail.description}</p>
 
               <div className="flex justify-end gap-2 pt-2">
-                <Button
-                  onClick={() => {
-                    setDeleteModalEvent(selectedEventDetail);
-                  }}
-                  variant="danger"
-                  size="sm"
-                >
-                  <Trash2 className="w-4 h-4" /> Delete Event
-                </Button>
+                {(isAdmin || selectedEventDetail.organizerId === user?.uid) && (
+                  <Button
+                    onClick={() => {
+                      setDeleteModalEvent(selectedEventDetail);
+                    }}
+                    variant="danger"
+                    size="sm"
+                  >
+                    <Trash2 className="w-4 h-4" /> Delete Event
+                  </Button>
+                )}
                 <Button
                   onClick={() => setSelectedEventDetail(null)}
                   variant="secondary"

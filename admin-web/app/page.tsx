@@ -6,7 +6,7 @@ import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Calendar, Users, ArrowRight, ShieldCheck, UserCheck, TrendingUp, PieChart as PieIcon } from "lucide-react";
+import { Calendar, Users, ArrowRight, ShieldCheck, UserCheck, TrendingUp, PieChart as PieIcon, Ticket } from "lucide-react";
 import { PageHeader, Card } from "@/components/ui/UIComponents";
 import {
   BarChart,
@@ -27,6 +27,7 @@ export default function DashboardPage() {
 
   const [totalApprovedEvents, setTotalApprovedEvents] = useState(0);
   const [totalUsers, setTotalUsers] = useState(0);
+  const [totalBookings, setTotalBookings] = useState(0);
   const [pendingOrganizersCount, setPendingOrganizersCount] = useState(0);
 
   // Breakdown Data for Charts
@@ -60,6 +61,15 @@ export default function DashboardPage() {
       ]);
     });
 
+    const unsubBookings = onSnapshot(collection(db, "bookings"), (snapshot) => {
+      let count = 0;
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data.status !== "cancelled") count++;
+      });
+      setTotalBookings(count);
+    });
+
     const unsubUsers = onSnapshot(collection(db, "users"), (snapshot) => {
       setTotalUsers(snapshot.size);
       let attendees = 0;
@@ -89,6 +99,7 @@ export default function DashboardPage() {
 
     return () => {
       unsubEvents();
+      unsubBookings();
       unsubUsers();
     };
   }, [user, isAdmin]);
@@ -101,11 +112,11 @@ export default function DashboardPage() {
     );
   }
 
-  // Shades of our 3 core colors
+  // Shades of core colors
   const PIE_COLORS = ["#FB923C", "#EA580C", "#1E293B"];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-7xl mx-auto">
       <PageHeader
         title="System Overview"
         subtitle="Real-time statistics, analytics charts, and operational metrics"
@@ -114,7 +125,7 @@ export default function DashboardPage() {
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Approved Events */}
-        <Card className="flex flex-col justify-between">
+        <Card className="flex flex-col justify-between p-6">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
               Live Approved Events
@@ -130,7 +141,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Total Registered Users */}
-        <Card className="flex flex-col justify-between">
+        <Card className="flex flex-col justify-between p-6">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
               Registered Users
@@ -145,10 +156,24 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-
+        {/* Total Tickets Booked */}
+        <Card className="flex flex-col justify-between p-6">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+              Total Tickets Booked
+            </span>
+            <div className="p-2.5 bg-emerald-500/15 text-emerald-400 rounded-xl">
+              <Ticket className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h2 className="text-3xl font-extrabold text-[#F8FAFC]">{totalBookings}</h2>
+            <p className="text-xs text-emerald-400 font-medium mt-1">Confirmed Passes</p>
+          </div>
+        </Card>
 
         {/* Pending Organizers */}
-        <Card className="flex flex-col justify-between">
+        <Card className="flex flex-col justify-between p-6">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
               Pending Organizers
@@ -167,7 +192,7 @@ export default function DashboardPage() {
       {/* ANALYTICS CHARTS SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Event Distribution Bar Chart */}
-        <Card className="space-y-4">
+        <Card className="space-y-4 p-6">
           <div className="flex items-center justify-between border-b border-[#64748B]/20 pb-4">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-[#FB923C]" />
@@ -190,7 +215,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* User Roles Pie Chart */}
-        <Card className="space-y-4">
+        <Card className="space-y-4 p-6">
           <div className="flex items-center justify-between border-b border-[#64748B]/20 pb-4">
             <div className="flex items-center gap-2">
               <PieIcon className="w-5 h-5 text-[#FB923C]" />
@@ -226,7 +251,6 @@ export default function DashboardPage() {
 
       {/* Quick Access Action Banners */}
       <div className="grid grid-cols-1 gap-6">
-
         <Link
           href="/users"
           className="bg-[#1E293B] hover:bg-[#1E293B]/80 active:bg-[#1E293B]/90 border border-[#64748B]/20 rounded-2xl p-6 transition group flex items-center justify-between cursor-pointer active:scale-[0.99] touch-manipulation select-none"
@@ -236,7 +260,7 @@ export default function DashboardPage() {
               Manage Users & Verification ({pendingOrganizersCount} Pending)
             </h3>
             <p className="text-sm text-[#94A3B8] mt-1">
-              Verify organizer credentials or manage user accounts
+              Verify organizer credentials or activate/deactivate user accounts
             </p>
           </div>
           <ArrowRight className="w-6 h-6 text-[#94A3B8] group-hover:text-[#FB923C] group-hover:translate-x-1 transition" />
@@ -244,7 +268,7 @@ export default function DashboardPage() {
       </div>
 
       {/* System Status Indicator */}
-      <Card className="flex items-center gap-4">
+      <Card className="flex items-center gap-4 p-6">
         <div className="p-3 bg-emerald-500/15 text-emerald-400 rounded-xl">
           <ShieldCheck className="w-6 h-6" />
         </div>
