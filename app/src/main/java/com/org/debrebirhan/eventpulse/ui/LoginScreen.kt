@@ -5,24 +5,37 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.org.debrebirhan.eventpulse.R
+import com.org.debrebirhan.eventpulse.ui.components.AppTextField
+import com.org.debrebirhan.eventpulse.ui.components.PrimaryButton
 import com.org.debrebirhan.eventpulse.viewmodel.AuthViewModel
 
 @Composable
@@ -100,7 +113,7 @@ fun LoginScreen(
     var passwordError by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
-    val eventPulseOrange = Color(0xFFD35400)
+    val scrollState = rememberScrollState()
 
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -145,7 +158,9 @@ fun LoginScreen(
             .build()
 
         val googleSignInClient = GoogleSignIn.getClient(context, gso)
-        googleSignInLauncher.launch(googleSignInClient.signInIntent)
+        googleSignInClient.signOut().addOnCompleteListener {
+            googleSignInLauncher.launch(googleSignInClient.signInIntent)
+        }
     }
 
     LaunchedEffect(email, password) {
@@ -154,150 +169,174 @@ fun LoginScreen(
         if (passwordError != null && password.isNotBlank()) passwordError = null
     }
 
-    Column(
+    fun handleLogin() {
+        var valid = true
+        if (email.isBlank() || !isValidEmail(email)) {
+            emailError = "Please enter a valid email address"
+            valid = false
+        }
+        if (password.isBlank()) {
+            passwordError = "Please enter your password"
+            valid = false
+        }
+
+        if (valid) {
+            isLoading = true
+            errorMessage = ""
+
+            viewModel.signIn(email, password) { success, error ->
+                isLoading = false
+                if (success) {
+                    onLoginSuccess()
+                } else {
+                    errorMessage = error ?: "Incorrect email or password. Please try again."
+                }
+            }
+        }
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
     ) {
-        Text(
-            text = "Welcome Back",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = eventPulseOrange,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
-
-        // Email Field
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it; emailError = null },
-            label = { Text("Email") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            singleLine = true,
-            isError = emailError != null,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = eventPulseOrange,
-                focusedLabelColor = eventPulseOrange
-            )
-        )
-        if (emailError != null) {
-            Text(
-                text = emailError!!,
-                color = Color.Red,
-                fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Password Field
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it; passwordError = null },
-            label = { Text("Password") },
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            singleLine = true,
-            isError = passwordError != null,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = eventPulseOrange,
-                focusedLabelColor = eventPulseOrange
-            )
-        )
-        if (passwordError != null) {
-            Text(
-                text = passwordError!!,
-                color = Color.Red,
-                fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.Start).padding(start = 4.dp, top = 2.dp)
-            )
-        }
-
-        if (errorMessage.isNotEmpty()) {
-            Text(
-                text = errorMessage,
-                color = Color.Red,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(top = 12.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        if (isLoading) {
-            CircularProgressIndicator(color = eventPulseOrange)
-        } else {
-            Button(
-                onClick = {
-                    var valid = true
-                    if (email.isBlank() || !isValidEmail(email)) {
-                        emailError = "Please enter a valid email address"
-                        valid = false
-                    }
-                    if (password.isBlank()) {
-                        passwordError = "Please enter your password"
-                        valid = false
-                    }
-
-                    if (valid) {
-                        isLoading = true
-                        errorMessage = ""
-
-                        viewModel.signIn(email, password) { success, error ->
-                            isLoading = false
-                            if (success) {
-                                onLoginSuccess()
-                            } else {
-                                errorMessage = error ?: "Incorrect email or password. Please try again."
-                            }
-                        }
-                    }
-                },
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .verticalScroll(scrollState),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_app_logo),
+                contentDescription = "HahuEvents Logo",
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = eventPulseOrange)
-            ) {
-                Text("Login", fontSize = 18.sp, color = Color.White, fontWeight = FontWeight.Bold)
-            }
+                    .size(112.dp)
+                    .padding(bottom = 12.dp)
+            )
+
+            Text(
+                text = "HahuEvents",
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                ),
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+
+            Text(
+                text = "Welcome back! Sign in to access your tickets and events",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                modifier = Modifier.padding(bottom = 32.dp)
+            )
+
+            // Email Field
+            AppTextField(
+                value = email,
+                onValueChange = { email = it; emailError = null },
+                label = "Email Address",
+                placeholder = "name@example.com",
+                isError = emailError != null,
+                errorMessage = emailError,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                )
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
+            // Password Field
+            AppTextField(
+                value = password,
+                onValueChange = { password = it; passwordError = null },
+                label = "Password",
+                placeholder = "••••••••",
+                isError = passwordError != null,
+                errorMessage = passwordError,
+                visualTransformation = PasswordVisualTransformation(),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onDone = { handleLogin() })
+            )
+
+            if (errorMessage.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "  OR  ",
-                    color = Color.Gray,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Medium
+                    )
                 )
-                HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Google Sign-In Button (Attendee only)
+            PrimaryButton(
+                text = stringResource(R.string.login),
+                onClick = { handleLogin() },
+                isLoading = isLoading,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                Text(
+                    text = "  OR  ",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Google Sign-In Button
             OutlinedButton(
                 onClick = { launchGoogleSignIn() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFAFAFA))
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -307,17 +346,27 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Continue with Google",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF333333)
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            TextButton(onClick = onNavigateToSignUp) {
-                Text("Don't have an account? Sign Up", color = eventPulseOrange)
+            TextButton(
+                onClick = onNavigateToSignUp,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = "Don't have an account? Sign Up",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
             }
         }
     }

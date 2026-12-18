@@ -1,9 +1,20 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.gms.google-services")
+    id("com.google.devtools.ksp")
 }
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+val chapaSecretKey: String = localProperties.getProperty("CHAPA_SECRET_KEY") ?: "CHASECK_TEST-xxxxxx"
+val imgbbKey: String = localProperties.getProperty("IMGBB_API_KEY") ?: "60b3c6cbf5294deb0a5aea8b1c90a7d0"
 
 android {
     namespace = "com.org.debrebirhan.eventpulse"
@@ -17,6 +28,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "CHAPA_SECRET_KEY", "\"$chapaSecretKey\"")
+        buildConfigField("String", "IMGBB_API_KEY", "\"$imgbbKey\"")
     }
 
     buildTypes {
@@ -41,6 +55,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -52,10 +67,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     // ✅ የ Compose BOM ስሪትን በግልጽ መጥራት (ለተሻለ መጣጣም)
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation(platform(libs.androidx.compose.bom))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.ui:ui-text-google-fonts")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
@@ -79,10 +95,31 @@ dependencies {
     // Image Loading
     implementation("io.coil-kt:coil-compose:2.6.0")
 
+    // OpenStreetMap (OsmDroid)
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
+
     // Utilities
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("androidx.browser:browser:1.8.0")
     implementation("com.google.zxing:core:3.5.1")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+
+    // CameraX & ML Kit Barcode Scanning
+    val cameraVersion = "1.4.1"
+    implementation("androidx.camera:camera-core:$cameraVersion")
+    implementation("androidx.camera:camera-camera2:$cameraVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraVersion")
+    implementation("androidx.camera:camera-view:$cameraVersion")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
+    // Room Database Caching
+    val roomVersion = "2.6.1"
+    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")
+    ksp("androidx.room:room-compiler:$roomVersion")
 
     // Testing
     testImplementation(libs.junit)

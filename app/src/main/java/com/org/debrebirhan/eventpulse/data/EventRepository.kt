@@ -1,10 +1,24 @@
 package com.org.debrebirhan.eventpulse.data
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.PersistentCacheSettings
+import com.org.debrebirhan.eventpulse.data.local.TicketDao
 
-class EventRepository {
+class EventRepository(private val ticketDao: TicketDao? = null) {
 
     private val db = FirebaseFirestore.getInstance()
+
+    init {
+        try {
+            val settings = FirebaseFirestoreSettings.Builder()
+                .setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
+                .build()
+            db.firestoreSettings = settings
+        } catch (_: Exception) {
+            // Settings already initialized by Firebase SDK
+        }
+    }
 
     // GET ALL EVENTS
     fun getAllEvents(onResult: (List<Event>) -> Unit) {
@@ -24,6 +38,8 @@ class EventRepository {
                             date = doc.getString("date") ?: "",
                             time = doc.getString("time") ?: "",
                             location = doc.getString("location") ?: "",
+                            latitude = doc.getDouble("latitude"),
+                            longitude = doc.getDouble("longitude"),
                             organizerId = doc.getString("organizerId") ?: "",
                             category = doc.getString("category") ?: "",
                             imageUrl = doc.getString("imageUrl") ?: "",
@@ -95,16 +111,31 @@ class EventRepository {
 
     // DELETE EVENT
     fun deleteEvent(eventId: String, onComplete: (Boolean) -> Unit) {
+        db.collection("bookings")
+            .whereEqualTo("eventId", eventId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val activeBookings = snapshot.documents.filter { doc ->
+                    val status = doc.getString("status") ?: ""
+                    !status.equals("cancelled", ignoreCase = true)
+                }
 
-        db.collection("events")
-            .document(eventId)
-            .delete()
-            .addOnSuccessListener {
+                if (activeBookings.isNotEmpty()) {
+                    onComplete(false)
+                    return@addOnSuccessListener
+                }
 
-                onComplete(true)
+                db.collection("events")
+                    .document(eventId)
+                    .delete()
+                    .addOnSuccessListener {
+                        onComplete(true)
+                    }
+                    .addOnFailureListener {
+                        onComplete(false)
+                    }
             }
             .addOnFailureListener {
-
                 onComplete(false)
             }
     }

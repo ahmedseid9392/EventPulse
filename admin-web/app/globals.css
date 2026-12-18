@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+:root {
+  --background: #121826;
+  --foreground: #F2F0EB;
+  --card-bg: #1E2A44;
+  --navy: #1E2A44;
+  --orange: #B84700;
+  --orange-light: #FF9A52;
+  --text-secondary: #A9B1C2;
+  --border-color: #8B95AB;
+}
+
+/* Light Theme Overrides */
+html.light, body.light {
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --card-bg: #FFFFFF;
+  --text-secondary: #475569;
+  --border-color: #CBD5E1;
+
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light aside {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+}
+
+html.light aside h1, html.light aside p, html.light aside span {
+  color: #0F172A !important;
+}
+
+html.light .bg-\[\#1E293B\], html.light .bg-\[\#121826\], html.light .bg-\[\#0F172A\] {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+}
+
+html.light .text-\[\#F8FAFC\], html.light .text-\[\#F2F0EB\] {
+  color: #0F172A !important;
+}
+
+html.light .text-\[\#94A3B8\], html.light .text-\[\#A9B1C2\] {
+  color: #64748B !important;
+}
+
+html.light select, html.light input, html.light textarea {
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: #1E2A44;
+  --color-accent: #B84700;
+  --color-accent-light: #FF9A52;
+  --color-card: #1E2A44;
+  --color-secondary-text: #A9B1C2;
+  --color-border-subtle: #8B95AB;
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  min-width: 320px;
+}
+
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
+button, [role="button"], a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
