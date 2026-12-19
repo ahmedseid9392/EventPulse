@@ -1,144 +1,263 @@
-# HahuEvents
+<div align="center">
 
-HahuEvents is a modern Android application designed for discovering local events, booking tickets, managing event listings, and handling administrative approvals. Built with Kotlin and Jetpack Compose, it supports multi-role user workflows (Attendees, Organizers, and Administrators) powered by Firebase Authentication and Cloud Firestore.
+  # ⚡ EventPulse (HahuEvents)
+
+  **A Modern, Role-Based Android Event Discovery, Ticketing & Management Platform**
+
+  [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.20-7F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+  [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
+  [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Firestore-FFCA28.svg?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)
+  [![Android SDK](https://img.shields.io/badge/Android%20SDK-35-3DDC84.svg?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/)
+  [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+
+  <p align="center">
+    EventPulse is a feature-packed native Android application built with <b>Kotlin</b> and <b>Jetpack Compose</b>. It enables seamless event discovery, ticket purchasing with QR generation, event creation for organizers, and comprehensive platform moderation for administrators.
+  </p>
+
+</div>
 
 ---
 
 ## 📱 Application Screenshots
 
-### Login & Registration
-*Authenticate securely with Email/Password or Google Sign-In, or sign up as an Attendee or Event Organizer.*
-![Login Screen](Docs/login.png)
-![Registration Screen](Docs/register.png)
+<div align="center">
 
-### Home & Event Listing
-*Browse upcoming events, search by category or keyword, and filter active listings.*
-![Home and Event Listing Screens](Docs/home_event.png)
+### 🔐 1. Authentication & User Profile
+*Secure login with Email/Password & Google Sign-In, multi-role registration, and user settings.*
 
-### Event Details & Booking
-*View comprehensive event information, date, venue, price, and complete ticket bookings with simulated checkout.*
-![Event Details and Booking Screens](Docs/event_detail_booking.png)
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="Docs/login.png" width="240" alt="Login Screen" /><br/>
+      <sub><b>Login Screen</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="Docs/signup.png" width="240" alt="Registration Screen" /><br/>
+      <sub><b>Registration & Role Selection</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="Docs/profile.png" width="240" alt="User Profile Screen" /><br/>
+      <sub><b>Profile & Settings</b></sub>
+    </td>
+  </tr>
+</table>
 
-### Organizer & Administrator Dashboards
-*Organizers can create and manage their events. Administrators can review event approvals, manage users, and oversee all system activities.*
-![Organizer and Administrator Dashboards](Docs/dashboards.png)
+<br/>
 
-### Ticket & QR Code
-*Access booked tickets offline with dynamically generated QR codes for event check-in, along with automated local notifications.*
-![Ticket and QR Code Screens](Docs/ticket_qrcode.png)
+### 🎪 2. Event Discovery & Ticket Booking
+*Explore upcoming events, filter by categories, view event maps, and complete ticket checkout.*
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="Docs/home.png" width="240" alt="Home Screen" /><br/>
+      <sub><b>Home & Event Discovery</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="Docs/eventdetail.png" width="240" alt="Event Details Screen" /><br/>
+      <sub><b>Event Details & Map</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="Docs/checkout.png" width="240" alt="Checkout Screen" /><br/>
+      <sub><b>Payment & Ticket Checkout</b></sub>
+    </td>
+  </tr>
+</table>
+
+<br/>
+
+### 🎟️ 3. Digital Tickets & QR Verification
+*Access booked tickets offline with dynamically generated QR codes for check-in.*
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="Docs/ticket.png" width="240" alt="My Tickets Screen" /><br/>
+      <sub><b>My Booked Tickets</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="Docs/QRcode.png" width="240" alt="QR Code Modal" /><br/>
+      <sub><b>Digital Ticket QR Code</b></sub>
+    </td>
+  </tr>
+</table>
+
+<br/>
+
+### 📊 4. Organizer & Administrator Management
+*Organizers manage event listings and track sales; Administrators review approvals and govern users.*
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="Docs/orgDashboard.png" width="240" alt="Organizer Dashboard" /><br/>
+      <sub><b>Organizer Dashboard</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="Docs/createEvent.png" width="240" alt="Create Event Screen" /><br/>
+      <sub><b>Create Event & Uploader</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="Docs/admindashboard.png" width="240" alt="Admin Dashboard" /><br/>
+      <sub><b>Administrator Dashboard</b></sub>
+    </td>
+  </tr>
+</table>
+
+</div>
 
 ---
 
-## 🎥 Demo Video
+## 🎥 Video Walkthrough Demo
 
-Watch a complete walkthrough of the EventPulse application workflow:
+Watch a complete walkthrough video of the EventPulse application workflow:
 
-<video src="Docs/current_implemented_demo.mp4" controls width="100%"></video>
-
-> 🎬 [Watch / Download Video Demo (`Docs/current_implemented_demo.mp4`)](Docs/current_implemented_demo.mp4)
-
----
-
-## 🔄 Application Workflow
-
-EventPulse follows a structured, role-based workflow:
-
-1. **Authentication & Role Routing (`check_role`):**
-   - Users log in via Email/Password or Google Sign-In.
-   - Upon successful authentication, Firestore is queried for the user's role (`Attendee`, `Organizer`, or `admin`).
-   - The app dynamically routes the user to their appropriate dashboard:
-     - **Admin** $\rightarrow$ Admin Dashboard (approvals, user management, CRUD operations).
-     - **Organizer** $\rightarrow$ Organizer Dashboard (create and manage owned events).
-     - **Attendee** $\rightarrow$ Home Screen (explore events, search, book, view tickets).
-
-2. **Attendee Flow:**
-   - **Discovery:** Browse the Home screen or search for specific events.
-   - **Details & Checkout:** Tap an event to view full details, then proceed to payment checkout.
-   - **Tickets & QR:** View confirmed bookings in the "My Tickets" tab, featuring QR codes for entry and local notification reminders.
-
-3. **Organizer Flow:**
-   - Create new events with titles, descriptions, dates, prices, and banner images (uploaded via ImgBB API).
-   - Track active events and attendee interest.
-
-4. **Administrator Flow:**
-   - Review and approve/reject pending events submitted by organizers.
-   - Manage platform users and maintain system integrity.
+<div align="center">
+  <video src="Docs/current_implemented_demo.mp4" controls width="80%"></video>
+  <p>
+    🎬 <i><a href="Docs/current_implemented_demo.mp4">Click here to watch or download the demo video directly (Docs/current_implemented_demo.mp4)</a></i>
+  </p>
+</div>
 
 ---
 
-## Features
+## ✨ Key Features
 
-- **Attendees:** Create account, browse/search events, view details, book tickets, generate QR codes, and receive local notifications.
-- **Organizers:** Create events and manage event activity via dedicated dashboard.
-- **Administrators:** Review event approvals, manage users, and manage all platform events.
-- **Reminders:** Schedule local notification reminders before booked events using WorkManager.
+### 👤 For Attendees
+- **Event Discovery:** Browse upcoming events, filter by category (*Music, Tech, Sports, Arts, Community*), and search by location or title.
+- **Detailed Event Cards:** View venue location map previews, event pricing, dates, and organizer information.
+- **Ticket Booking & Payment:** Select ticket quantities and complete checkout with simulated payment flows.
+- **Digital Tickets & QR Codes:** Instant offline ticket generation featuring dynamic QR codes for event check-in.
+- **Smart Reminders:** Automatic background notification reminders scheduled before event dates via WorkManager.
+- **Personalized Profile:** Toggle themes (*Light / Dark Mode*), select language preferences (*English / Amharic*), and manage bookings.
 
-## Tech Stack
+### 🎪 For Event Organizers
+- **Organizer Dashboard:** Track total events, ticket sales metrics, and total revenue summaries.
+- **Event Management:** Create and update event listings with dates, capacity limits, pricing, and banner image hosting via ImgBB API.
+- **QR Entry Verification:** Integrated camera QR scanner to scan and validate attendee entry tickets on-site.
 
-- **UI:** Kotlin, Jetpack Compose, Material 3, Navigation Compose
-- **Backend & Database:** Firebase Authentication (Email + Google Sign-In), Cloud Firestore
-- **Networking & Media:** OkHttpClient, ImgBB API for image hosting
-- **Background Tasks:** WorkManager for event reminders
-- **Utilities:** ZXing for QR code generation
+### 🛡️ For Administrators
+- **Admin Dashboard:** Platform-wide oversight and management statistics.
+- **Event Moderation:** Review, approve, or reject pending organizer event submissions.
+- **User Governance:** View all registered accounts, manage user roles, and enforce platform rules.
 
-## Requirements
+---
 
-- Android Studio with Android SDK 35 installed
-- JDK 17
-- An Android device or emulator running Android 7.0 (API 24) or later
-- A Firebase project configured for the app
+## 🔄 Application Architecture & Workflow
 
-## Firebase Setup
+EventPulse employs modern **MVVM (Model-View-ViewModel)** architecture with declarative **Jetpack Compose** UI and real-time **Firebase** services:
 
-1. Create a Firebase project and register an Android app with the package name `com.org.debrebirhan.eventpulse`.
-2. Download that app's `google-services.json` and place it in the `app/` directory.
-3. Enable **Email/Password** and **Google** sign-in in Firebase Authentication and create a Cloud Firestore database.
-4. Configure Firestore security rules for your app using the included [`firestore.rules`](./firestore.rules) file.
+```mermaid
+graph TD
+    A[User Launch] --> B{Firebase Auth Check}
+    B -->|Unauthenticated| C[Login / Sign Up Screen]
+    B -->|Authenticated| D[Query User Role from Firestore]
+    
+    D -->|Role: Attendee| E[Attendee Home Screen]
+    D -->|Role: Organizer| F[Organizer Dashboard]
+    D -->|Role: Admin| G[Admin Dashboard]
 
-### Deploying Firestore Security Rules
+    E --> H[Search & Browse Events]
+    H --> I[Event Details & Map]
+    I --> J[Checkout & Payment]
+    J --> K[Generate Ticket & QR Code]
+    K --> L[WorkManager Reminder Scheduled]
 
-You can deploy the [`firestore.rules`](./firestore.rules) security rules using either method below:
+    F --> M[Create / Edit Events]
+    F --> N[Scan Attendee QR Codes]
 
-* **Option A (Firebase Console):**
-  1. Open your [Firebase Console](https://console.firebase.google.com/) and navigate to **Firestore Database** > **Rules**.
-  2. Copy the contents of [`firestore.rules`](./firestore.rules) and paste them into the online editor.
-  3. Click **Publish**.
+    G --> O[Approve / Reject Pending Events]
+    G --> P[User Role & System Management]
+```
 
-* **Option B (Firebase CLI):**
-  1. Install Firebase CLI: `npm install -g firebase-tools`
-  2. Log in and deploy rules:
-     ```bash
-     firebase login
-     firebase deploy --only firestore:rules
-     ```
+---
 
-## Build and Run
+## 🛠️ Tech Stack & Libraries
 
-Open the project in Android Studio and run the `app` configuration on a device or emulator. You can also build a debug APK from the project root:
+| Category | Technology / Library | Description |
+| :--- | :--- | :--- |
+| **Language** | Kotlin 1.9 | Modern, idiomatic Android development |
+| **UI Toolkit** | Jetpack Compose & Material 3 | Declarative UI, dynamic theming, and responsive components |
+| **Navigation** | Navigation Compose | Type-safe in-app navigation and deep linking |
+| **State & Async** | ViewModel, StateFlow, Coroutines | Reactive state management and asynchronous operations |
+| **Authentication** | Firebase Auth | Email/Password and Google Sign-In support |
+| **Database** | Cloud Firestore | Real-time NoSQL database for events, users, and tickets |
+| **Local Storage** | Room Database | Local caching of ticket summaries and user preferences |
+| **Background Tasks**| WorkManager | Reliable background scheduling for event reminders |
+| **Networking & Media**| OkHttp3 & ImgBB API | Image upload and REST API communication |
+| **Utilities** | ZXing (Zebra Crossing) | QR code generation and barcode scanning |
 
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Android Studio:** Jellyfish | Ladybug or newer
+- **Android SDK:** Version 35 (Target SDK 35, Min SDK 24)
+- **JDK:** Java 17
+- **Firebase Project:** Configured with Auth & Firestore enabled
+
+### Firebase Setup
+1. Create a Firebase Project in the [Firebase Console](https://console.firebase.google.com/).
+2. Register an Android App with package name `com.org.debrebirhan.eventpulse`.
+3. Download `google-services.json` and place it in the `app/` directory.
+4. Enable **Email/Password** and **Google** sign-in methods under **Authentication**.
+5. Enable **Cloud Firestore** database.
+6. Deploy the security rules using [`firestore.rules`](./firestore.rules):
+
+#### Deploying Security Rules via Firebase CLI
 ```bash
+firebase login
+firebase deploy --only firestore:rules
+```
+
+---
+
+## 💻 Building and Running
+
+### Build Debug APK
+```bash
+# Clone the repository
+git clone https://github.com/your-username/EventPulse.git
+cd EventPulse
+
+# Build the debug APK
 ./gradlew assembleDebug
 ```
 
-Run local unit tests with:
-
+### Run Unit Tests
 ```bash
 ./gradlew test
 ```
 
-## Project Layout
+---
+
+## 📁 Project Structure
 
 ```text
-├── firestore.rules # Production Firestore Security Rules
+EventPulse/
+├── firestore.rules               # Production Firestore Security Rules
+├── Docs/                         # App Screenshots & Video Demo
 └── app/src/main/java/com/org/debrebirhan/eventpulse/
-    ├── data/          # Models and Firebase repositories
-    ├── navigation/    # Navigation items
-    ├── notification/  # Notification helper and reminder worker
-    ├── ui/            # Compose screens and app navigation
-    └── viewmodel/     # Authentication, event, and admin state
+    ├── data/                     # Data Repositories, Models & Preferences
+    │   ├── local/                # Room Database Entities & DAOs
+    │   └── ...                   # Auth, Event, and Payment Repositories
+    ├── navigation/               # Bottom Navigation items & Routing
+    ├── notification/             # WorkManager Reminders & Notification Helper
+    ├── ui/                       # Jetpack Compose Screens & Components
+    │   ├── components/           # Shared UI Cards, Maps, & Buttons
+    │   └── theme/                # Material 3 Color Schemes & Typography
+    └── viewmodel/                # AuthViewModel, EventViewModel, AdminViewModel
 ```
 
-## Payment Status
+---
 
-The checkout screen currently presents payment choices but does not connect to a real payment gateway. Tapping **Pay Now** runs a simulated success flow and saves a confirmed booking in Firestore.
+## 💳 Payment Status Note
 
+The checkout screen currently presents payment options (including Chapa & Mobile Money integration UI) and executes a simulated checkout flow to confirm ticket bookings and persist records to Firestore.
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ by Group 9 for Debre Birhan University Mobile Application Engineering</sub>
+</div>
